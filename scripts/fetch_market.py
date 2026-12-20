@@ -8,13 +8,14 @@
   - 미국 3대 지수 (다우존스 · S&P 500 · 나스닥)
   - VIX, CNN Fear & Greed, 미국채 10년·30년 금리, 원/달러 환율, WTI 유가
   - 코스피 · 코스닥 지수와 투자자별(개인·외국인·기관) 순매수·순매도
-  - 코스피 시가총액 1~3위 종목(보통주)
+  - 코스피 시가총액 1~10위 종목(보통주)
+  - 미국 시가총액 상위 10개 종목 (Yahoo Finance 시세·시총)
   - scripts/events.json의 경제지표 일정 D-day 계산 (당월+다음달 예정 / 지난 발표 기록)
   - scripts/us_earnings.json의 미국 주요 기업 실적 일정·최근 발표 결과
 
 갱신 모드(MARKET_MODE 환경변수 또는 --mode 인자):
-  - us    : 미국증시 3대 지수·지표 + 미국 실적 + 미국증시 요약
-  - kr    : 국내증시 지수·수급·시총 1~3위 + 국내증시 요약
+  - us    : 미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~10위 + 미국증시 요약
+  - kr    : 국내증시 지수·수급·시총 1~10위 + 국내증시 요약
   - macro : 경제지표 캘린더(hub_macro_upcoming · hub_macro_past)만 갱신
   - all   : 세 모드를 모두 갱신 (기본값)
   선택한 모드의 키만 새로 쓰고 나머지 영역(예: macro가 us·kr 수치)은 기존 값을 그대로 보존한다.
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import http.cookiejar
 import json
 import os
 import pathlib
@@ -43,6 +45,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -70,14 +73,35 @@ URL_FX_USDKRW = "https://stock.naver.com/api/securityService/marketindex/exchang
 URL_WTI_POLL = "https://polling.finance.naver.com/api/realtime/marketindex/energy/CLcv1,LCOcv1"
 URL_WTI_DETAIL = "https://stock.naver.com/api/securityService/marketindex/energy/CLcv1"
 URL_CNN_FEAR_GREED = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+URL_YAHOO_COOKIE = "https://fc.yahoo.com"
+URL_YAHOO_CRUMB = "https://query1.finance.yahoo.com/v1/test/getcrumb"
+URL_YAHOO_QUOTE = "https://query1.finance.yahoo.com/v7/finance/quote"
 URL_KR_INDEX = "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ"
 URL_KR_TREND = (
     "https://stock.naver.com/api/domestic/market/trend/daily"
     "?tradeType=KRX&marketType=KOSPI&bizdate={bizdate}&startIdx=0&pageSize=20"
 )
-URL_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=15"
+URL_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=30"
 
 US_INDEX_NAMES = [(".DJI", "다우존스"), (".INX", "S&P 500"), (".IXIC", "나스닥")]
+
+# 미국 시가총액 상위 후보 풀 (Yahoo 심볼, 한국어 표시 이름).
+# 이 중에서 실제 시가총액 내림차순 1~10위를 골라 hub_us_top_stocks에 저장한다.
+US_TOP_POOL = [
+    ("NVDA", "엔비디아"), ("AAPL", "애플"), ("MSFT", "마이크로소프트"),
+    ("GOOGL", "알파벳"), ("AMZN", "아마존"), ("META", "메타"),
+    ("AVGO", "브로드컴"), ("TSM", "TSMC"), ("TSLA", "테슬라"),
+    ("BRK-B", "버크셔 해서웨이"), ("WMT", "월마트"), ("LLY", "일라이 릴리"),
+    ("ORCL", "오라클"), ("JPM", "JP모건"), ("V", "비자"), ("MA", "마스터카드"),
+    ("XOM", "엑슨모빌"), ("COST", "코스트코"), ("NFLX", "넷플릭스"),
+    ("UNH", "유나이티드헬스"), ("JNJ", "존슨앤존슨"), ("PG", "P&G"),
+    ("HD", "홈디포"), ("KO", "코카콜라"), ("BAC", "뱅크오브아메리카"),
+    ("AMD", "AMD"), ("PLTR", "팔란티어"), ("MU", "마이크론"),
+    ("CRM", "세일즈포스"), ("IBM", "IBM"), ("ABBV", "애브비"),
+    ("CVX", "셰브런"), ("MRK", "머크"), ("PEP", "펩시코"),
+    ("TMO", "써모피셔"), ("ADBE", "어도비"), ("CSCO", "시스코"),
+    ("ACN", "액센츄어"), ("WFC", "웰스파고"),
+]
 
 
 def log(msg: str) -> None:
@@ -218,6 +242,71 @@ def _old_indicator(old_items, name: str):
 
 def _indicator(name, val, prev, chg, direction):
     return {"name": name, "val": val, "prev": prev, "chg": chg, "dir": direction}
+
+
+def _yahoo_quotes(symbols):
+    """Yahoo Finance v7 quote로 여러 종목의 시세·시가총액을 한 번에 읽는다.
+    v7 API는 쿠키와 crumb이 있어야 응답하므로 쿠키를 받아 함께 보낸다."""
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    opener.addheaders = [
+        ("User-Agent", UA_PC),
+        ("Accept", "application/json, text/plain, */*"),
+        ("Accept-Language", "ko-KR,ko;q=0.9,en;q=0.8"),
+    ]
+    try:
+        opener.open(URL_YAHOO_COOKIE, timeout=15)  # 404여도 쿠키가 먼저 내려온다
+    except Exception:  # noqa: BLE001
+        pass
+    with opener.open(URL_YAHOO_CRUMB, timeout=15) as resp:
+        crumb = resp.read().decode("utf-8", "replace").strip()
+    if not crumb:
+        raise RuntimeError("Yahoo crumb 없음")
+    query = urllib.parse.quote(",".join(symbols), safe=",")
+    url = f"{URL_YAHOO_QUOTE}?symbols={query}&crumb={urllib.parse.quote(crumb)}"
+    with opener.open(url, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    return (data.get("quoteResponse") or {}).get("result") or []
+
+
+def build_us_top_stocks():
+    """미국 시가총액 상위 10개 종목(시총 내림차순)."""
+    quotes = _yahoo_quotes([sym for sym, _ in US_TOP_POOL])
+    name_by_symbol = dict(US_TOP_POOL)
+    rows = []
+    for q in quotes:
+        sym = q.get("symbol")
+        cap = to_num(q.get("marketCap"))
+        price = to_num(q.get("regularMarketPrice"))
+        change = to_num(q.get("regularMarketChange"))
+        ratio = to_num(q.get("regularMarketChangePercent"))
+        if not sym or cap is None or price is None or change is None:
+            continue
+        rows.append((sym, cap, price, change, ratio or 0.0))
+    if len(rows) < 10:
+        raise RuntimeError(f"미국 시총 상위 후보가 10개 미만 ({len(rows)}개)")
+    rows.sort(key=lambda r: r[1], reverse=True)
+
+    items = []
+    for i, (sym, cap, price, change, ratio) in enumerate(rows[:10]):
+        if cap >= 1e12:
+            cap_text = f"${cap / 1e12:.2f}T"
+        else:
+            cap_text = f"${cap / 1e9:,.0f}B"
+        if abs(change) < 0.005:
+            chg = "$0.00 (0.00%)"
+        else:
+            arrow = "▲" if change > 0 else "▼"
+            chg = f"{arrow}${abs(change):,.2f} ({signed(ratio, 2)}%)"
+        items.append({
+            "rank": f"시총{i + 1}위",
+            "name": name_by_symbol.get(sym, sym),
+            "cap": cap_text,
+            "val": f"${price:,.2f}",
+            "chg": chg,
+            "dir": sign_dir(change),
+        })
+    return items
 
 
 def build_us_indicators(old_items=None):
@@ -432,7 +521,7 @@ PREFERRED_NAME_RE = re.compile(r"(?:\d*우B?|우선주)$")
 
 
 def build_kr_top_stocks():
-    """코스피 보통주 시가총액 1~3위."""
+    """코스피 보통주 시가총액 1~10위."""
     data = fetch_json(
         URL_KR_TOP,
         headers={"Referer": "https://m.stock.naver.com/"},
@@ -449,10 +538,10 @@ def build_kr_top_stocks():
         if PREFERRED_NAME_RE.search(name) or not code.endswith("0"):
             continue
         picked.append(s)
-        if len(picked) == 3:
+        if len(picked) == 10:
             break
-    if len(picked) < 3:
-        raise RuntimeError("시가총액 상위 종목이 3개 미만")
+    if len(picked) < 10:
+        raise RuntimeError("시가총액 상위 종목이 10개 미만")
 
     items = []
     for i, s in enumerate(picked):
@@ -467,8 +556,8 @@ def build_kr_top_stocks():
         items.append({
             "rank": f"시총{i + 1}위",
             "name": s.get("stockName"),
-            "val": f"{close:,.0f}",
             "cap": cap_text,
+            "price": f"{close:,.0f}",
             "chg": chg_text(change, ratio, 0, space_after_arrow=False),
             "dir": sign_dir(change),
         })
@@ -707,7 +796,7 @@ def make_kr_summary(indices, flows, top_stocks):
             bits.append(f"{short} {f['val']}")
         points.append(" · ".join(bits))
     if top_stocks:
-        points.append("시총 1~3위: " + " · ".join(s["name"] for s in top_stocks))
+        points.append("시총 1~3위: " + " · ".join(s["name"] for s in top_stocks[:3]))
 
     conclusion = {"banner": banner, "points": points}
     return headline, conclusion
@@ -760,7 +849,7 @@ def parse_mode(argv=None) -> str:
 
 
 def update_us(old: dict, new: dict) -> int:
-    """미국증시 3대 지수·지표 + 미국 실적 + 미국증시 요약."""
+    """미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~10위 + 미국증시 요약."""
     ok = 0
 
     # 1) 미국 3대 지수
@@ -794,7 +883,16 @@ def update_us(old: dict, new: dict) -> int:
     except Exception as err:  # noqa: BLE001
         log(f"미국 실적 실패 → 기존 값 유지: {err}")
 
-    # 4) 숫자로 만드는 자동 요약(헤드라인·결론·체크포인트)
+    # 4) 미국 시가총액 상위 10개 종목
+    try:
+        tops = build_us_top_stocks()
+        new["hub_us_top_stocks"] = tops
+        ok += 1
+        log("미국 시총 1~10위 갱신: " + ", ".join(f"{x['name']} {x['cap']}" for x in tops))
+    except Exception as err:  # noqa: BLE001
+        log(f"미국 시총 1~10위 실패 → 기존 값 유지: {err}")
+
+    # 5) 숫자로 만드는 자동 요약(헤드라인·결론·체크포인트)
     if new.get("hub_us_indices") and new.get("hub_us_indicators"):
         try:
             headline, conclusion, issues = make_us_summary(
@@ -810,7 +908,7 @@ def update_us(old: dict, new: dict) -> int:
 
 
 def update_kr(old: dict, new: dict) -> int:
-    """국내증시 지수·수급·시총 1~3위 + 국내증시 요약."""
+    """국내증시 지수·수급·시총 1~10위 + 국내증시 요약."""
     ok = 0
     bizdate = ""
 
@@ -835,14 +933,14 @@ def update_kr(old: dict, new: dict) -> int:
         except Exception as err:  # noqa: BLE001
             log(f"수급 실패 → 기존 값 유지: {err}")
 
-    # 3) 시총 1~3위
+    # 3) 시총 1~10위
     try:
         tops = build_kr_top_stocks()
         new["hub_kr_top_stocks"] = tops
         ok += 1
-        log("시총 1~3위 갱신: " + ", ".join(f"{x['name']} {x['val']}" for x in tops))
+        log("시총 1~10위 갱신: " + ", ".join(f"{x['name']} {x.get('price', x.get('val'))}" for x in tops))
     except Exception as err:  # noqa: BLE001
-        log(f"시총 1~3위 실패 → 기존 값 유지: {err}")
+        log(f"시총 1~10위 실패 → 기존 값 유지: {err}")
 
     # 4) 숫자로 만드는 자동 요약
     if new.get("hub_kr_indices"):

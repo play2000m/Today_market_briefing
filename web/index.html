@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FAF8F3">
+<meta name="theme-color" content="#F2F5F9">
 <title>3분증시</title>
 <script>
   if (location.hostname === "localhost" || location.protocol === "capacitor:" || window.Capacitor) {
@@ -13,17 +13,18 @@
 <meta name="description" content="미국증시·국내증시·경제지표를 한 화면에서 보는 참고용 증시 브리핑 앱">
 <style>
   :root {
-    --bg: #FAF8F3;
+    --bg: #F2F5F9;
     --paper: #FFFFFF;
-    --ivory: #F4F0E6;
+    --ivory: #F4F6FA;
+    --navy: #10284B;
     --ink: #16181D;
     --ink-2: #343A46;
     --muted: #6E7685;
-    --line: #E4DFD3;
+    --line: #E2E7F0;
     --up: #D63A3A;
     --down: #2463EB;
     --flat: #5A6270;
-    --accent: #1E293B;
+    --accent: #10284B;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -53,7 +54,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 2px 2px 10px;
+    padding: 0 2px 7px;
   }
   .brand-name {
     font-size: 16px;
@@ -74,8 +75,8 @@
   }
   .load-note {
     display: none;
-    margin: 0 0 10px;
-    padding: 10px 12px;
+    margin: 0 0 8px;
+    padding: 8px 10px;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -98,8 +99,8 @@
     cursor: pointer;
   }
   .disclaimer {
-    margin-top: 8px;
-    padding: 10px 12px;
+    margin-top: 6px;
+    padding: 8px 10px;
     font-size: 11.5px;
     color: var(--muted);
     line-height: 1.5;
@@ -143,7 +144,7 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 4px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     position: sticky;
     top: 8px;
     z-index: 10;
@@ -158,7 +159,7 @@
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 800;
-    padding: 9px 6px;
+    padding: 7px 6px;
     border-radius: 9px;
     cursor: pointer;
     white-space: nowrap;
@@ -174,31 +175,33 @@
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 15px 14px;
-    margin-bottom: 10px;
+    padding: 11px 12px;
+    margin-bottom: 7px;
   }
   .head-row {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--ink);
-    margin-bottom: 12px;
+    gap: 4px;
+    padding-bottom: 7px;
+    border-bottom: 2.5px solid var(--navy);
+    margin-bottom: 8px;
   }
   .head-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
   }
   .head-left { min-width: 0; flex: 1; }
   .head-title {
     margin: 0;
-    font-size: clamp(17px, 4.5vw, 20px);
+    font-size: clamp(18px, 4.8vw, 22px);
     font-weight: 900;
     letter-spacing: -0.02em;
     line-height: 1.25;
     white-space: nowrap;
+    color: var(--ink);
   }
   .head-meta-row {
     display: flex;
@@ -221,82 +224,114 @@
   }
   .date-badge {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--ink-2);
+    box-shadow: 0 1px 2px rgba(16, 40, 75, 0.05);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .mood-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--ink-2);
     background: var(--ivory);
     border: 1px solid var(--line);
-    padding: 2px 6px;
-    border-radius: 6px;
-    white-space: nowrap;
+    flex-shrink: 0;
   }
-  .mood-badge {
-    font-size: 11.5px;
+  .mood-pill.up { color: var(--up); background: #FFF5F5; border-color: #FAD2D2; }
+  .mood-pill.down { color: var(--down); background: #F0F6FF; border-color: #C7DCFF; }
+  .us-headline-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--navy);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
+  }
+  .us-headline-text {
+    font-size: clamp(14px, 3.9vw, 16px);
     font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    text-align: right;
-    white-space: pre-line;
-    line-height: 1.25;
-    background: var(--ivory);
+    color: var(--ink);
+    line-height: 1.35;
+    word-break: keep-all;
   }
-  .mood-badge.up { color: var(--up); }
-  .mood-badge.down { color: var(--down); }
 
   /* 3-col US indices */
   .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .idx-box {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 9px 5px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 0 0 7px;
     min-width: 0;
     overflow: hidden;
+    box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
   }
+  .idx-box.up { border-color: var(--up); }
+  .idx-box.down { border-color: var(--down); }
   .idx-name {
-    font-size: clamp(11px, 3vw, 12px);
+    font-size: clamp(11.5px, 3.1vw, 13px);
     font-weight: 800;
-    color: var(--ink-2);
+    color: #FFFFFF;
+    background: var(--navy);
     text-align: center;
-    margin-bottom: 4px;
+    padding: 4px 4px;
+    margin-bottom: 5px;
     white-space: nowrap;
   }
   .idx-val {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(15px, 4.1vw, 21px);
+    font-size: clamp(16px, 4.3vw, 22px);
     font-weight: 800;
     text-align: center;
     letter-spacing: -0.02em;
     line-height: 1.15;
     white-space: nowrap;
+    padding: 0 4px;
   }
   .idx-prev-left {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--muted);
-    text-align: left;
-    margin-top: 4px;
+    text-align: center;
+    margin-top: 2px;
     white-space: nowrap;
   }
   .idx-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(11px, 3vw, 12px);
+    font-size: clamp(10.5px, 2.8vw, 12px);
     font-weight: 700;
     text-align: center;
-    margin-top: 3px;
-    line-height: 1.25;
+    margin-top: 2px;
+    line-height: 1.2;
     white-space: normal;
     word-break: keep-all;
+    padding: 0 3px;
   }
   .up { color: var(--up); }
   .down { color: var(--down); }
@@ -304,17 +339,21 @@
 
   /* Indicators 2-col */
   .ind-box {
-    background: var(--bg);
+    background: #FFFFFF;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 9px 10px;
+    border-radius: 14px;
+    padding: 8px 9px;
     min-width: 0;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
   }
   .ind-name {
-    font-size: 11.5px;
-    font-weight: 800;
+    font-size: 12px;
+    font-weight: 700;
     color: var(--muted);
     margin-bottom: 3px;
+    text-align: center;
+    white-space: nowrap;
   }
   .ind-val-row {
     display: flex;
@@ -339,14 +378,14 @@
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: 12px;
     font-weight: 700;
-    margin-top: 2px;
+    margin-top: 1px;
   }
 
   .sec-title {
     font-size: 13px;
     font-weight: 800;
     color: var(--ink);
-    margin: 0 0 8px;
+    margin: 0 0 5px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -359,17 +398,17 @@
     line-height: 1.55;
     word-break: keep-all;
   }
-  .bullet-list li { margin-bottom: 4px; }
+  .bullet-list li { margin-bottom: 3px; }
 
   .banner-box {
     background: var(--ivory);
     border-left: 4px solid var(--ink);
     border-radius: 0 10px 10px 0;
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-size: 14px;
     font-weight: 800;
     color: var(--ink);
-    margin-bottom: 10px;
+    margin-bottom: 7px;
     word-break: keep-all;
   }
 
@@ -378,38 +417,41 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 6px;
+    padding: 4px 8px;
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 9px;
-    margin-bottom: 6px;
+    margin-bottom: 3px;
   }
   .stock-left {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
     min-width: 0;
   }
   .rank-tag {
-    font-size: 11px;
+    font-size: 9.5px;
     font-weight: 800;
     color: var(--muted);
     background: var(--ivory);
-    padding: 2px 6px;
-    border-radius: 5px;
+    padding: 1px 4px;
+    border-radius: 4px;
     flex-shrink: 0;
+    white-space: nowrap;
   }
   .stock-name {
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 800;
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
   .stock-cap {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 12px;
+    font-size: 10.5px;
     color: var(--muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .stock-right {
     text-align: right;
@@ -417,36 +459,38 @@
   }
   .stock-val {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
+    line-height: 1.1;
   }
   .stock-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
+    line-height: 1.12;
   }
 
   .theme-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
   }
   .theme-col {
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 10px;
+    padding: 7px;
     min-width: 0;
   }
   .theme-col-title {
     font-size: 12px;
     font-weight: 800;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .theme-item {
     font-size: 12.5px;
     line-height: 1.45;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     word-break: keep-all;
   }
 
@@ -455,11 +499,11 @@
     display: block;
     text-decoration: none;
     color: inherit;
-    padding: 8px 10px;
+    padding: 6px 9px;
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 9px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .news-meta {
     font-size: 11px;
@@ -468,10 +512,21 @@
     margin-bottom: 2px;
   }
   .news-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
     font-size: 13.5px;
     font-weight: 700;
     color: var(--ink);
     word-break: keep-all;
+  }
+  .news-title::after {
+    content: "↗";
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--down);
+    flex-shrink: 0;
   }
 
   /* Upcoming calendar */
@@ -480,11 +535,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 10px;
+    padding: 6px 9px;
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 9px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .cal-when {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -516,7 +571,7 @@
     border-color: var(--ink);
   }
   .cal-subtitle {
-    margin: -2px 0 8px;
+    margin: -2px 0 5px;
     font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
@@ -524,8 +579,8 @@
   .cal-toggle {
     display: block;
     width: 100%;
-    margin-top: 8px;
-    padding: 9px 10px;
+    margin-top: 5px;
+    padding: 7px 10px;
     background: var(--ivory);
     border: 1px solid var(--line);
     border-radius: 9px;
@@ -536,9 +591,9 @@
     text-align: center;
     cursor: pointer;
   }
-  .cal-toggle:active { background: #ECE6D8; }
+  .cal-toggle:active { background: #E7ECF5; }
   .cal-toggle-arrow { font-size: 11px; margin-left: 2px; }
-  .cal-past { margin-top: 8px; }
+  .cal-past { margin-top: 5px; }
   .cal-past .cal-row { background: var(--bg); }
   .cal-result {
     display: block;
@@ -556,14 +611,14 @@
     padding: 4px 2px 6px;
   }
   .cal-month {
-    margin: 10px 0 6px;
+    margin: 7px 0 4px;
     font-size: 12px;
     font-weight: 800;
     color: var(--ink-2);
   }
   .cal-month:first-of-type { margin-top: 0; }
   .earn-label {
-    margin: 10px 0 6px;
+    margin: 7px 0 4px;
     font-size: 12px;
     font-weight: 800;
     color: var(--muted);
@@ -654,44 +709,63 @@
     var earnings = get("hub_us_earnings", {}) || {};
     var earnUpcoming = earnings.upcoming || [];
     var earnRecent = earnings.recent || [];
+    var topStocks = get("hub_us_top_stocks", []) || [];
 
     el.innerHTML = `
-      <div class="card">
-        <div class="head-row">
-          <div class="head-top">
-            <h1 class="head-title">미국증시 마감 브리핑</h1>
-            ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
-          </div>
-          <div class="head-meta-row">
-            <span class="head-sub">${esc(headline.sub || "")}</span>
-            <span class="date-badge">${esc(updated)}</span>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          ${indices.map(function(x) { return `
-            <div class="idx-box">
-              <div class="idx-name">${esc(x.name)}</div>
-              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
-              <div class="idx-chg ${esc(x.dir)}">${fmtChg(x.chg)}</div>
-              ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
-            </div>
-          `; }).join("")}
-        </div>
-
-        <div class="grid-2">
-          ${indicators.map(function(x) { return `
-            <div class="ind-box">
-              <div class="ind-name">${esc(x.name)}</div>
-              <div class="ind-val-row">
-                <span class="ind-val">${esc(x.val)}</span>
-                ${x.prev ? `<span class="ind-prev-right">전일 ${esc(x.prev)}</span>` : ""}
-              </div>
-              <div class="ind-chg ${esc(x.dir)}">${esc(x.chg)}</div>
-            </div>
-          `; }).join("")}
+      <div class="head-row">
+        <div class="head-top">
+          <h1 class="head-title">오늘의 미국증시</h1>
+          <span class="date-badge">${esc(updated)}</span>
         </div>
       </div>
+
+      ${(headline.sub || headline.mood) ? `
+      <div class="us-headline-card">
+        <div class="us-headline-text">${esc(headline.sub || "")}</div>
+        ${headline.mood ? `<span class="mood-pill ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
+      </div>` : ""}
+
+      <div class="grid-3">
+        ${indices.map(function(x) { return `
+          <div class="idx-box ${esc(x.dir)}">
+            <div class="idx-name">${esc(x.name)}</div>
+            <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
+            ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
+            <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+          </div>
+        `; }).join("")}
+      </div>
+
+      <div class="grid-2">
+        ${indicators.map(function(x) { return `
+          <div class="ind-box">
+            <div class="ind-name">${esc(x.name)}</div>
+            <div class="ind-val-row" style="justify-content:center;">
+              <span class="ind-val">${esc(x.val)}</span>
+              ${x.prev ? `<span class="ind-prev-right">전일 ${esc(x.prev)}</span>` : ""}
+            </div>
+            <div class="ind-chg ${esc(x.dir)}" style="text-align:center;">${esc(x.chg)}</div>
+          </div>
+        `; }).join("")}
+      </div>
+
+      ${topStocks.length ? `
+      <div class="card">
+        <h2 class="sec-title">미국 시총 상위 10개 종목</h2>
+        ${topStocks.map(function(s) { return `
+          <div class="stock-row">
+            <div class="stock-left">
+              <span class="rank-tag">${esc(s.rank)}</span>
+              <span class="stock-name">${esc(s.name)}</span>
+              <span class="stock-cap">${esc(s.cap)}</span>
+            </div>
+            <div class="stock-right">
+              <div class="stock-val">${esc(s.val != null ? s.val : s.price)}</div>
+              <div class="stock-chg ${esc(s.dir)}">${esc(s.chg)}</div>
+            </div>
+          </div>
+        `; }).join("")}
+      </div>` : ""}
 
       ${conclusion.banner ? `
       <div class="card">
@@ -753,44 +827,49 @@
     var conclusion = get("hub_kr_conclusion", {}) || {};
     var news = get("hub_kr_news", []) || [];
 
+    var moodHtml = (headline.mood || "").split("\n").filter(Boolean).map(function(line) {
+      var cls = /상승|강세/.test(line) ? "up" : /하락|약세/.test(line) ? "down" : (headline.dir || "");
+      return `<div class="${esc(cls)}">${esc(line)}</div>`;
+    }).join("");
+
     el.innerHTML = `
-      <div class="card">
-        <div class="head-row">
-          <div class="head-top">
-            <h1 class="head-title">국내증시 마감 브리핑</h1>
-            ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
-          </div>
-          <div class="head-meta-row">
-            <span class="head-sub">${esc(headline.sub || "")}</span>
-            <span class="date-badge">${esc(updated)}</span>
-          </div>
+      <div class="head-row">
+        <div class="head-top">
+          <h1 class="head-title">오늘의 국내증시</h1>
+          <span class="date-badge">${esc(updated)}</span>
         </div>
+      </div>
 
-        <div class="grid-2">
-          ${indices.map(function(x) { return `
-            <div class="idx-box">
-              <div class="idx-name">${esc(x.name)}</div>
-              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
-              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
-              ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
-            </div>
-          `; }).join("")}
-        </div>
+      ${(headline.sub || moodHtml) ? `
+      <div class="us-headline-card">
+        <div class="us-headline-text">${esc(headline.sub || "")}</div>
+        ${moodHtml ? `<span class="mood-pill" style="background:#FFFFFF;border-color:var(--line);text-align:center;line-height:1.3;">${moodHtml}</span>` : ""}
+      </div>` : ""}
 
-        <div class="grid-3">
-          ${indicators.map(function(x) { return `
-            <div class="idx-box">
-              <div class="idx-name">${esc(x.name)}</div>
-              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
-              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
-            </div>
-          `; }).join("")}
-        </div>
+      <div class="grid-2">
+        ${indices.map(function(x) { return `
+          <div class="idx-box ${esc(x.dir)}">
+            <div class="idx-name">${esc(x.name)}</div>
+            <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
+            ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
+            <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+          </div>
+        `; }).join("")}
+      </div>
+
+      <div class="grid-3">
+        ${indicators.map(function(x) { return `
+          <div class="ind-box">
+            <div class="ind-name">${esc(x.name)}</div>
+            <div class="ind-val ${esc(x.dir)}" style="text-align:center;">${esc(x.val)}</div>
+            <div class="ind-chg ${esc(x.dir)}" style="text-align:center;">${esc(x.chg)}</div>
+          </div>
+        `; }).join("")}
       </div>
 
       ${topStocks.length ? `
       <div class="card">
-        <h2 class="sec-title">시총 상위 종목</h2>
+        <h2 class="sec-title">시총 상위 10개 종목</h2>
         ${topStocks.map(function(s) { return `
           <div class="stock-row">
             <div class="stock-left">
@@ -799,7 +878,7 @@
               <span class="stock-cap">${esc(s.cap)}</span>
             </div>
             <div class="stock-right">
-              <div class="stock-val">${esc(s.val)}</div>
+              <div class="stock-val">${esc(s.price != null ? s.price : s.val)}</div>
               <div class="stock-chg ${esc(s.dir)}">${esc(s.chg)}</div>
             </div>
           </div>
