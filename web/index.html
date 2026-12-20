@@ -436,42 +436,53 @@
     min-width: 0;
   }
   .rank-tag {
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 800;
     color: var(--muted);
     background: var(--ivory);
-    padding: 1px 4px;
+    padding: 1px 0;
+    width: 39px;
+    text-align: center;
     border-radius: 4px;
     flex-shrink: 0;
     white-space: nowrap;
   }
   .stock-name {
-    font-size: 12.5px;
+    font-size: clamp(11px, 3vw, 12.5px);
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .stock-cap {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--muted);
     white-space: nowrap;
     flex-shrink: 0;
   }
   .stock-right {
+    display: grid;
+    grid-template-columns: 50px 96px;
+    align-items: baseline;
+    justify-items: end;
+    gap: 8px;
     text-align: right;
     flex-shrink: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .stock-val {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 13px;
+    font-size: clamp(11.5px, 3.1vw, 13px);
     font-weight: 800;
     line-height: 1.1;
     white-space: nowrap;
   }
   .stock-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.12;
     white-space: nowrap;
@@ -784,7 +795,7 @@
 
       ${topStocks.length ? `
       <div class="card">
-        <h2 class="sec-title">미국 시총 상위 10개 종목</h2>
+        <h2 class="sec-title">시총 Top10</h2>
         ${topStocks.map(function(s) { return `
           <div class="stock-row">
             <div class="stock-left">
@@ -902,7 +913,7 @@
 
       ${topStocks.length ? `
       <div class="card">
-        <h2 class="sec-title">시총 상위 10개 종목</h2>
+        <h2 class="sec-title">시총 Top10</h2>
         ${topStocks.map(function(s) { return `
           <div class="stock-row">
             <div class="stock-left">
