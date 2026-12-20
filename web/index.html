@@ -26,6 +26,31 @@
     --flat: #5A6270;
     --accent: #10284B;
   }
+  html[data-theme="ivory"] {
+    --bg: #FAF7F2;
+    --paper: #FFFDF9;
+    --ivory: #F3EDE2;
+    --line: #E6DFD3;
+  }
+  html[data-theme="dark"] {
+    --bg: #0F141E;
+    --paper: #18202F;
+    --ivory: #212B3E;
+    --navy: #2D5BFF;
+    --ink: #F1F5F9;
+    --ink-2: #CBD5E1;
+    --muted: #94A3B8;
+    --line: #2A3548;
+    --up: #F87171;
+    --down: #60A5FA;
+    --flat: #94A3B8;
+    --accent: #3B82F6;
+  }
+  html[data-font="large"] body { font-size: 15.5px; }
+  html[data-font="large"] .stock-name { font-size: 13.5px; }
+  html[data-font="large"] .bullet-list li { font-size: 13.5px; }
+  html[data-font="large"] .news-title { font-size: 13.5px; }
+  html[data-font="large"] .us-guide { font-size: 12px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
@@ -668,13 +693,213 @@
     color: var(--muted);
   }
   .sec-title + .earn-label { margin-top: 0; }
+
+  .us-guide {
+    margin-top: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .us-guide div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Brand bar gear & settings modal */
+  .brand-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .gear-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .settings-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 18, 32, 0.45);
+    z-index: 90;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .settings-backdrop.open { display: flex; }
+  .settings-sheet {
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(0,0,0,.18);
+  }
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .settings-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .settings-close {
+    border: 0;
+    background: var(--ivory);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .set-sec { margin-bottom: 14px; }
+  .set-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-row.two { grid-template-columns: repeat(2, 1fr); }
+  .seg-btn {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .order-btns { display: flex; gap: 4px; }
+  .ord-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .switch-inp { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
+  .set-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .set-foot a { color: var(--down); font-weight: 700; text-decoration: none; }
+
+  /* Splash Screen */
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: linear-gradient(135deg, #F3FAFF 0%, #ECFCF6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  .splash-overlay.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-badge {
+    background: #DDF7EE;
+    color: #0D9488;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .splash-icon {
+    width: 108px;
+    height: 108px;
+    border-radius: 26px;
+    box-shadow: 0 12px 28px rgba(14, 165, 233, 0.22);
+    margin-bottom: 16px;
+  }
+  .splash-title {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: #111827;
+    margin: 0 0 6px;
+  }
+  .splash-title span { color: #0284C7; }
+  .splash-sub {
+    font-size: 16px;
+    font-weight: 700;
+    color: #374151;
+    margin: 0 0 18px;
+  }
+  .splash-pill {
+    border: 1px solid #B7E4DA;
+    background: rgba(255,255,255,0.75);
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
 </style>
 </head>
 <body>
+<div class="splash-overlay" id="splashScreen" aria-hidden="true">
+  <div class="splash-badge">매일 3회 자동 업데이트</div>
+  <img class="splash-icon" src="./icon-3min.png" alt="3분증시 아이콘">
+  <h1 class="splash-title"><span>3분</span>증시</h1>
+  <p class="splash-sub">미국·국내 증시 한눈에</p>
+  <div class="splash-pill">아침 미국장 · 오후 국내장 · 경제지표 D-day</div>
+</div>
 <div class="wrap">
   <div class="brand-bar">
     <span class="brand-name">3분증시</span>
-    <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · 지표 22:50</span>
+    <div class="brand-right">
+      <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · 지표 22:50</span>
+      <button type="button" class="gear-btn" id="openSettingsBtn" aria-label="설정">⚙️</button>
+    </div>
   </div>
   <div class="load-note" id="loadNote" role="status">
     <span id="loadNoteText">데이터를 불러오는 중…</span>
@@ -697,6 +922,53 @@
 
 <div class="ad-bar" aria-label="하단 배너 광고 영역">
   <div class="ad-slot">하단 배너 광고 영역 (Google AdMob 320×50)</div>
+</div>
+
+<div class="settings-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="앱 설정">
+  <div class="settings-sheet">
+    <div class="settings-head">
+      <h2 class="settings-title">⚙️ 앱 설정</h2>
+      <button type="button" class="settings-close" id="closeSettingsBtn">닫기</button>
+    </div>
+    <div class="set-sec">
+      <div class="set-label">배경색 (테마)</div>
+      <div class="seg-row" id="themeBtns">
+        <button type="button" class="seg-btn" data-theme="default">기본</button>
+        <button type="button" class="seg-btn" data-theme="ivory">아이보리</button>
+        <button type="button" class="seg-btn" data-theme="dark">다크</button>
+      </div>
+    </div>
+    <div class="set-sec">
+      <div class="set-label">글자 크기</div>
+      <div class="seg-row two" id="fontBtns">
+        <button type="button" class="seg-btn" data-font="normal">보통</button>
+        <button type="button" class="seg-btn" data-font="large">크게</button>
+      </div>
+    </div>
+    <div class="set-sec">
+      <div class="set-label">탭 순서 (첫 번째 탭이 시작 화면)</div>
+      <div id="tabOrderList"></div>
+    </div>
+    <div class="set-sec">
+      <div class="set-label">업데이트 알림 (안드로이드 앱 전용)</div>
+      <label class="set-row">
+        <span>미국증시 마감 (화~토 06:15)</span>
+        <input type="checkbox" class="switch-inp" id="notiUs">
+      </label>
+      <label class="set-row">
+        <span>국내증시 마감 (월~금 15:55)</span>
+        <input type="checkbox" class="switch-inp" id="notiKr">
+      </label>
+      <label class="set-row">
+        <span>미국 경제지표 (매일 22:55)</span>
+        <input type="checkbox" class="switch-inp" id="notiMacro">
+      </label>
+    </div>
+    <div class="set-foot">
+      <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+      <span>3분증시 v1.0.0</span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -857,6 +1129,12 @@
           </a>
         `; }).join("")}
       </div>` : ""}
+
+      <div class="us-guide">
+        <div>· VIX(공포지수): 20 이하 안정 · 20~30 주의 · 30 이상 공포</div>
+        <div>· 미 국채 금리: 장기 대출·투자 기준 · 오르면 기술주 부담</div>
+        <div>· 공포·탐욕(F&amp;G): 25 이하 공포 · 45~55 중립 · 75 이상 탐욕</div>
+      </div>
     `;
   }
 
@@ -1307,6 +1585,128 @@
   loadData(true);
   // 데이터 갱신 시각(매일 3회)에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
   setInterval(function() { if (!document.hidden) loadData(false); }, 10 * 60 * 1000);
+
+  // ── 스플래시 (1.5초 후 페이드아웃) & 설정 관리 ──────────────────────
+  (function() {
+    var sp = document.getElementById("splashScreen");
+    if (sp) {
+      setTimeout(function() { sp.classList.add("hide"); }, 1500);
+    }
+  })();
+
+  var TAB_NAMES = { us: "미국증시", kr: "국내증시", macro: "경제지표" };
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem("hub_prefs_v1") || "{}");
+      return {
+        theme: p.theme || "default",
+        font: p.font || "normal",
+        order: Array.isArray(p.order) && p.order.length === 3 ? p.order : ["us", "kr", "macro"],
+        noti: p.noti || { us: false, kr: false, macro: false }
+      };
+    } catch (e) {
+      return { theme: "default", font: "normal", order: ["us", "kr", "macro"], noti: { us: false, kr: false, macro: false } };
+    }
+  }
+  var prefs = loadPrefs();
+  function savePrefs() {
+    try { localStorage.setItem("hub_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    document.documentElement.setAttribute("data-font", prefs.font);
+    tabOrder.splice(0, tabOrder.length, prefs.order[0], prefs.order[1], prefs.order[2]);
+    prefs.order.forEach(function(k) {
+      var btn = topTabs.querySelector('.top-tab[data-tab="' + k + '"]');
+      if (btn) topTabs.appendChild(btn);
+    });
+    document.querySelectorAll("#themeBtns .seg-btn").forEach(function(b) {
+      b.classList.toggle("active", b.dataset.theme === prefs.theme);
+    });
+    document.querySelectorAll("#fontBtns .seg-btn").forEach(function(b) {
+      b.classList.toggle("active", b.dataset.font === prefs.font);
+    });
+    var ol = document.getElementById("tabOrderList");
+    if (ol) {
+      ol.innerHTML = prefs.order.map(function(k, idx) {
+        return '<div class="set-row"><span>' + (idx + 1) + '. ' + TAB_NAMES[k] + '</span>' +
+          '<div class="order-btns">' +
+          '<button type="button" class="ord-btn" data-move="' + idx + '" data-dir="-1"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+          '<button type="button" class="ord-btn" data-move="' + idx + '" data-dir="1"' + (idx === 2 ? ' disabled' : '') + '>▼</button>' +
+          '</div></div>';
+      }).join("");
+      ol.querySelectorAll(".ord-btn").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var i = Number(b.dataset.move), d = Number(b.dataset.dir), j = i + d;
+          if (j < 0 || j >= 3) return;
+          var tmp = prefs.order[i]; prefs.order[i] = prefs.order[j]; prefs.order[j] = tmp;
+          savePrefs();
+          applyPrefs();
+        });
+      });
+    }
+    ["Us", "Kr", "Macro"].forEach(function(name) {
+      var el = document.getElementById("noti" + name);
+      if (el) el.checked = !!prefs.noti[name.toLowerCase()];
+    });
+  }
+
+  function syncLocalNotifications() {
+    var cap = window.Capacitor;
+    var ln = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+    if (!ln) return;
+    Promise.resolve()
+      .then(function() { return ln.requestPermissions ? ln.requestPermissions() : { display: "granted" }; })
+      .then(function(res) {
+        if (res && res.display && res.display !== "granted") return;
+        return ln.cancel({ notifications: [{ id: 101 }, { id: 102 }, { id: 103 }, { id: 104 }, { id: 105 }, { id: 201 }, { id: 202 }, { id: 203 }, { id: 204 }, { id: 205 }, { id: 301 }] })
+          .catch(function() {})
+          .then(function() {
+            var list = [];
+            if (prefs.noti.us) {
+              [3,4,5,6,7].forEach(function(wd, idx) {
+                list.push({ id: 101 + idx, title: "3분증시 · 미국증시 업데이트", body: "간밤 미국증시 마감 브리핑이 도착했어요.", schedule: { on: { weekday: wd, hour: 6, minute: 15 }, repeats: true } });
+              });
+            }
+            if (prefs.noti.kr) {
+              [2,3,4,5,6].forEach(function(wd, idx) {
+                list.push({ id: 201 + idx, title: "3분증시 · 국내증시 마감", body: "오늘 코스피·코스닥 마감 브리핑을 확인해 보세요.", schedule: { on: { weekday: wd, hour: 15, minute: 55 }, repeats: true } });
+              });
+            }
+            if (prefs.noti.macro) {
+              list.push({ id: 301, title: "3분증시 · 경제지표 업데이트", body: "미국 주요 경제지표 발표 결과가 반영됐어요.", schedule: { on: { hour: 22, minute: 55 }, repeats: true } });
+            }
+            if (list.length) return ln.schedule({ notifications: list });
+          });
+      })
+      .catch(function(err) { console.warn("알림 설정 오류:", err); });
+  }
+
+  var modal = document.getElementById("settingsModal");
+  document.getElementById("openSettingsBtn").addEventListener("click", function() { modal.classList.add("open"); });
+  document.getElementById("closeSettingsBtn").addEventListener("click", function() { modal.classList.remove("open"); });
+  modal.addEventListener("click", function(e) { if (e.target === modal) modal.classList.remove("open"); });
+  document.querySelectorAll("#themeBtns .seg-btn").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.theme = b.dataset.theme; savePrefs(); applyPrefs(); });
+  });
+  document.querySelectorAll("#fontBtns .seg-btn").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.font = b.dataset.font; savePrefs(); applyPrefs(); });
+  });
+  ["Us", "Kr", "Macro"].forEach(function(name) {
+    var el = document.getElementById("noti" + name);
+    if (!el) return;
+    el.addEventListener("change", function() {
+      prefs.noti[name.toLowerCase()] = el.checked;
+      savePrefs();
+      syncLocalNotifications();
+    });
+  });
+
+  applyPrefs();
+  if (!sessionStorage.getItem("hub_tab")) {
+    switchTab(prefs.order[0]);
+  }
 })();
 </script>
 
