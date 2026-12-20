@@ -825,8 +825,12 @@
     macro: document.getElementById("paneMacro")
   };
 
+  var tabOrder = ["us", "kr", "macro"];
+  var currentTab = "us";
+
   function switchTab(t) {
     if (!panes[t]) t = "us";
+    currentTab = t;
     try { sessionStorage.setItem("hub_tab", t); } catch (e) { /* 저장 못 해도 동작 */ }
     topTabs.querySelectorAll(".top-tab").forEach(function(b) {
       b.classList.toggle("active", b.dataset.tab === t);
@@ -837,6 +841,33 @@
   topTabs.querySelectorAll(".top-tab").forEach(function(b) {
     b.addEventListener("click", function() { switchTab(b.dataset.tab); });
   });
+
+  // 좌우 스와이프(슬라이드)로 미국증시 ↔ 국내증시 ↔ 경제지표 탭 전환
+  (function() {
+    var sx = 0, sy = 0, st = 0, tracking = false;
+    document.addEventListener("touchstart", function(e) {
+      if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      st = Date.now();
+      tracking = true;
+    }, { passive: true });
+    document.addEventListener("touchend", function(e) {
+      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = e.changedTouches[0].clientY - sy;
+      var dt = Date.now() - st;
+      if (dt > 600 || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.35) return;
+      var idx = tabOrder.indexOf(currentTab);
+      if (idx < 0) return;
+      var next = dx < 0 ? idx + 1 : idx - 1;
+      if (next >= 0 && next < tabOrder.length) {
+        switchTab(tabOrder[next]);
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+      }
+    }, { passive: true });
+  })();
 
   // ── 불러오기 ─────────────────────────────────────────────────────────
   var loadNote = document.getElementById("loadNote");
