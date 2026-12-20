@@ -1026,6 +1026,7 @@
     var earnUpcoming = earnings.upcoming || [];
     var earnRecent = earnings.recent || [];
     var topStocks = get("hub_us_top_stocks", []) || [];
+    var themes = get("hub_us_themes", { up: [], down: [] }) || { up: [], down: [] };
 
     el.innerHTML = `
       <div class="head-row">
@@ -1063,6 +1064,29 @@
         `; }).join("")}
       </div>
 
+      ${conclusion.banner ? `
+      <div class="card">
+        <div class="banner-box">${esc(conclusion.banner)}</div>
+        <ul class="bullet-list">
+          ${(conclusion.points || []).map(function(p) { return `<li>${esc(p)}</li>`; }).join("")}
+        </ul>
+      </div>` : ""}
+
+      ${((themes.up && themes.up.length) || (themes.down && themes.down.length)) ? `
+      <div class="card">
+        <h2 class="sec-title">강세 · 약세 업종</h2>
+        <div class="theme-grid">
+          <div class="theme-col">
+            <div class="theme-col-title up">강세 업종</div>
+            ${(themes.up || []).map(function(t) { return `<div class="theme-item"><b>${esc(t.name)}</b> ${t.reason ? `· ${esc(t.reason)}` : ""}</div>`; }).join("")}
+          </div>
+          <div class="theme-col">
+            <div class="theme-col-title down">약세 업종</div>
+            ${(themes.down || []).map(function(t) { return `<div class="theme-item"><b>${esc(t.name)}</b> ${t.reason ? `· ${esc(t.reason)}` : ""}</div>`; }).join("")}
+          </div>
+        </div>
+      </div>` : ""}
+
       ${topStocks.length ? `
       <div class="card">
         <h2 class="sec-title">시총 Top10</h2>
@@ -1079,14 +1103,6 @@
             </div>
           </div>
         `; }).join("")}
-      </div>` : ""}
-
-      ${conclusion.banner ? `
-      <div class="card">
-        <div class="banner-box">${esc(conclusion.banner)}</div>
-        <ul class="bullet-list">
-          ${(conclusion.points || []).map(function(p) { return `<li>${esc(p)}</li>`; }).join("")}
-        </ul>
       </div>` : ""}
 
       ${issues.length ? `
