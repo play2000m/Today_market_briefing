@@ -639,6 +639,7 @@ def build_macro_calendar(today: datetime.date | None = None):
         status, is_today = _dday_status(start, today)
         upcoming_rows.append((start, {
             "month": f"{start.year}년 {start.month}월",
+            "date": f"{start:%Y-%m-%d}",
             "when": when,
             "name": name,
             "status": status,
@@ -956,11 +957,24 @@ def update_kr(old: dict, new: dict) -> int:
     return ok
 
 
+def link_macro_briefings(upcoming: list, past: list, briefings) -> tuple[list, list]:
+    """지난 발표 항목에 시트별 브리핑(hub_macro_briefings) 링크 여부를 표시한다."""
+    keys = set()
+    for b in briefings or []:
+        if isinstance(b, dict) and b.get("date") and b.get("name"):
+            keys.add((str(b["date"]), str(b["name"])))
+    for row in past:
+        if (str(row.get("date", "")), str(row.get("name", ""))) in keys:
+            row["has_briefing"] = True
+    return upcoming, past
+
+
 def update_macro(old: dict, new: dict) -> int:
     """경제지표 캘린더만 갱신한다. 미국·국내 증시 수치는 건드리지 않는다."""
     ok = 0
     try:
         upcoming, past = build_macro_calendar()
+        upcoming, past = link_macro_briefings(upcoming, past, new.get("hub_macro_briefings"))
         new["hub_macro_upcoming"] = upcoming
         new["hub_macro_past"] = past
         ok += 1

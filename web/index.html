@@ -564,12 +564,28 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .cal-name.has-result {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    word-break: keep-all;
+  .cal-result-inline {
+    font-weight: 600;
+    color: var(--muted);
   }
+  .cal-row.clickable { cursor: pointer; }
+  .cal-row.clickable:active { background: var(--ivory); }
+  .cal-row.selected { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy) inset; }
+  .cal-row.selected .cal-status.view { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+  .macro-back {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 5px 11px;
+    border: 1px solid var(--navy);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .macro-back:active { background: var(--ivory); }
   .cal-status {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: clamp(11px, 2.8vw, 12.5px);
@@ -937,7 +953,42 @@
     `;
   }
 
-  var macroPastOpen = false;   // '지난 발표 기록 보기' 펼침 상태
+  var macroSelected = null;   // 캘린더에서 선택한 지난 발표 {date, name}
+  var macroOlderOpen = false; // 지난달 이전 기록 펼침 상태
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function macroDateLabel(dateStr) {
+    var parts = String(dateStr || "").split("-");
+    if (parts.length !== 3) return String(dateStr || "");
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()] || "";
+    return parts[0] + "." + parts[1] + "." + parts[2] + " (" + wd + ")";
+  }
+
+  function findMacroBriefing(list, date, name) {
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].date || "") === String(date || "") && String(list[i].name || "") === String(name || "")) return list[i];
+    }
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].name || "") === String(name || "")) return list[i];
+    }
+    return null;
+  }
+
+  function upcomingRowDate(u) {
+    if (u.date) return String(u.date);
+    var mm = String(u.month || "").match(/(\d{4})년\s*(\d{1,2})월/);
+    var dm = String(u.when || "").match(/(\d{1,2})\/(\d{1,2})/);
+    if (mm && dm) return mm[1] + "-" + pad2(Number(mm[2])) + "-" + pad2(Number(dm[1]));
+    return "";
+  }
+
+  function macroSortKey(r) {
+    var tm = String(r.when || "").match(/(\d{1,2}):(\d{2})/);
+    return String(r.date || "") + " " + (tm ? pad2(Number(tm[1])) + ":" + tm[2] : "00:00");
+  }
 
   function renderMacro() {
     var el = document.getElementById("paneMacro");
@@ -948,89 +999,153 @@
     var issues = get("hub_macro_issues", []) || [];
     var upcoming = get("hub_macro_upcoming", []) || [];
     var past = get("hub_macro_past", []) || [];
+    var briefings = get("hub_macro_briefings", []) || [];
+
+    // 표시할 브리핑: 기본은 항상 최신 발표, 캘린더의 지난 발표를 누르면 그 발표로 전환
+    var active = { updated: updated, headline: headline, rates: rates, insight: insight, issues: issues };
+    if (macroSelected) {
+      var picked = findMacroBriefing(briefings, macroSelected.date, macroSelected.name);
+      if (!picked) {
+        var prow = null;
+        past.forEach(function(p) { if (String(p.date || "") === String(macroSelected.date) && String(p.name || "") === String(macroSelected.name)) prow = p; });
+        if (prow) {
+          picked = {
+            updated: macroDateLabel(prow.date),
+            headline: prow.name + (prow.result ? " — " + prow.result : " 발표"),
+            rates: [], insight: [], issues: []
+          };
+        }
+      }
+      if (picked) active = picked; else macroSelected = null;
+    }
+
+    // 캘린더 구성: 당월(1일~말일, 지난 발표 포함) → 다음 달. 지난달 이전은 접어 둔다.
+    var now = new Date();
+    var curPrefix = now.getFullYear() + "-" + pad2(now.getMonth() + 1);
+    var curLabel = now.getFullYear() + "년 " + (now.getMonth() + 1) + "월";
+    var hasCur = false;
+    past.forEach(function(p) { if (String(p.date || "").slice(0, 7) === curPrefix) hasCur = true; });
+    upcoming.forEach(function(u) { if (u.month === curLabel || upcomingRowDate(u).slice(0, 7) === curPrefix) hasCur = true; });
+    if (!hasCur) {
+      var firstMonth = "";
+      upcoming.forEach(function(u) { if (!firstMonth && u.month) firstMonth = u.month; });
+      var fm = firstMonth.match(/(\d{4})년\s*(\d{1,2})월/);
+      if (fm) { curLabel = firstMonth; curPrefix = fm[1] + "-" + pad2(Number(fm[2])); }
+    }
+    var curRows = [], nextGroups = [], olderPast = [];
+    past.forEach(function(p) {
+      var row = { kind: "past", date: String(p.date || ""), when: p.when || p.date || "", name: String(p.name || ""), result: String(p.result || "발표 완료") };
+      var pref = row.date.slice(0, 7);
+      if (pref && pref < curPrefix) olderPast.push(row);
+      else curRows.push(row);
+    });
+    upcoming.forEach(function(u) {
+      var udate = upcomingRowDate(u);
+      var row = { kind: "upcoming", date: udate, when: u.when || "", name: String(u.name || ""), status: String(u.status || ""), month: String(u.month || "") };
+      if (row.month === curLabel || (udate && udate.slice(0, 7) === curPrefix)) curRows.push(row);
+      else {
+        var last = nextGroups.length ? nextGroups[nextGroups.length - 1] : null;
+        if (!last || last.key !== row.month) { last = { key: row.month, items: [] }; nextGroups.push(last); }
+        last.items.push(row);
+      }
+    });
+    function bySortKey(a, b) { var ka = macroSortKey(a), kb = macroSortKey(b); return ka < kb ? -1 : ka > kb ? 1 : 0; }
+    curRows.sort(bySortKey);
+    olderPast.sort(bySortKey);
+    nextGroups.forEach(function(g) { g.items.sort(bySortKey); });
+
+    function calRowHtml(r) {
+      if (r.kind === "past") {
+        var isSel = !!(macroSelected && String(macroSelected.date) === r.date && String(macroSelected.name) === r.name);
+        return `<div class="cal-row clickable${isSel ? " selected" : ""}" data-brief-date="${esc(r.date)}" data-brief-name="${esc(r.name)}" role="button" tabindex="0">
+          <span class="cal-when">${esc(r.when)}</span>
+          <span class="cal-name">${esc(r.name)}${r.result ? ` <span class="cal-result-inline">· ${esc(r.result)}</span>` : ""}</span>
+          <span class="cal-status view">${isSel ? "선택" : "보기"}</span>
+        </div>`;
+      }
+      return `<div class="cal-row">
+        <span class="cal-when">${esc(r.when)}</span>
+        <span class="cal-name">${esc(r.name)}</span>
+        <span class="cal-status ${r.status.indexOf("D-") === 0 ? "dday" : ""}">${esc(r.status)}</span>
+      </div>`;
+    }
 
     el.innerHTML = `
+      ${macroSelected ? `<button type="button" class="macro-back" id="macroBackBtn">← 최신 발표로 돌아가기</button>` : ""}
       <div class="head-row">
         <div class="head-top">
           <h1 class="head-title">오늘의 경제지표</h1>
-          <span class="date-badge">${esc(updated)}</span>
+          <span class="date-badge">${esc(active.updated || "")}</span>
         </div>
       </div>
 
-      ${headline ? `
+      ${active.headline ? `
       <div class="us-headline-card">
-        <div class="us-headline-text">${esc(headline)}</div>
+        <div class="us-headline-text">${esc(active.headline)}</div>
       </div>` : ""}
 
+      ${(active.rates && active.rates.length) ? `
       <div class="grid-2">
-        ${rates.map(function(r) { return `
+        ${active.rates.map(function(r) { return `
           <div class="ind-box">
             <div class="ind-name">${esc(r.name)}</div>
             <div class="ind-val ${r.cls === "is-up" ? "up" : r.cls === "is-down" ? "down" : ""}">${esc(r.val)}</div>
             <div class="ind-chg ${esc(r.chgCls || "")}">${esc(r.chg)}</div>
           </div>
         `; }).join("")}
-      </div>
+      </div>` : ""}
 
-      ${insight.length ? `
+      ${(active.insight && active.insight.length) ? `
       <div class="card">
         <h2 class="sec-title">쉬운 해설 · 예상 흐름</h2>
-        <ul class="bullet-list">${insight.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+        <ul class="bullet-list">${active.insight.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
       </div>` : ""}
 
-      ${issues.length ? `
+      ${(active.issues && active.issues.length) ? `
       <div class="card">
         <h2 class="sec-title">시장 영향 포인트</h2>
-        <ul class="bullet-list">${issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+        <ul class="bullet-list">${active.issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
       </div>` : ""}
 
-      ${(upcoming.length || past.length) ? `
       <div class="card">
-        <h2 class="sec-title">예정된 주요 지표 · 실적 일정 (당월 · 다음달)</h2>
-        ${upcoming.length ? (function() {
-          // 당월(M0) → 다음달(M+1) 순서로 월 머리글을 붙여 모두 보여 준다.
-          var groups = [];
-          upcoming.forEach(function(u) {
-            var key = u.month || "";
-            var g = groups[groups.length - 1];
-            if (!g || g.key !== key) { g = { key: key, items: [] }; groups.push(g); }
-            g.items.push(u);
-          });
-          return groups.map(function(g) { return `
-            ${g.key ? `<div class="cal-month">${esc(g.key)}</div>` : ""}
-            ${g.items.map(function(u) { return `
-              <div class="cal-row">
-                <span class="cal-when">${esc(u.when)}</span>
-                <span class="cal-name">${esc(u.name)}</span>
-                <span class="cal-status ${String(u.status || "").startsWith("D-") ? "dday" : ""}">${esc(u.status)}</span>
-              </div>
-            `; }).join("")}
-          `; }).join("");
-        })() : `<div class="cal-empty">당월·다음달 예정된 일정이 없습니다.</div>`}
-        ${past.length ? `
-        <button type="button" class="cal-toggle" id="pastToggle" aria-expanded="${macroPastOpen ? "true" : "false"}" aria-controls="pastList">${macroPastOpen ? "접기" : `지난 발표 기록 보기 (${past.length}건)`}<span class="cal-toggle-arrow">${macroPastOpen ? "▴" : "▾"}</span></button>
-        <div class="cal-past" id="pastList"${macroPastOpen ? "" : " hidden"}>
-          ${past.map(function(p) { return `
-            <div class="cal-row">
-              <span class="cal-when">${esc(p.when || p.date || "")}</span>
-              <span class="cal-name has-result">${esc(p.name)}<span class="cal-result">${esc(p.result || "발표 완료")}</span></span>
-            </div>
-          `; }).join("")}
+        <h2 class="sec-title">경제지표 · 실적 일정 (${esc(curLabel)})</h2>
+        ${curRows.length ? curRows.map(calRowHtml).join("") : `<div class="cal-empty">이번 달 일정이 없습니다.</div>`}
+        ${nextGroups.map(function(g) { return `
+          <div class="cal-month">${esc(g.key)}</div>
+          ${g.items.map(calRowHtml).join("")}
+        `; }).join("")}
+        ${olderPast.length ? `
+        <button type="button" class="cal-toggle" id="olderToggle" aria-expanded="${macroOlderOpen ? "true" : "false"}" aria-controls="olderList">${macroOlderOpen ? "접기" : `지난달 이전 기록 보기 (${olderPast.length}건)`}<span class="cal-toggle-arrow">${macroOlderOpen ? "▴" : "▾"}</span></button>
+        <div class="cal-past" id="olderList"${macroOlderOpen ? "" : " hidden"}>
+          ${olderPast.map(calRowHtml).join("")}
         </div>` : ""}
-      </div>` : ""}
+      </div>
     `;
 
-    var pastToggle = document.getElementById("pastToggle");
-    if (pastToggle) {
-      pastToggle.addEventListener("click", function() {
-        macroPastOpen = !macroPastOpen;
-        var list = document.getElementById("pastList");
-        if (list) list.hidden = !macroPastOpen;
-        pastToggle.setAttribute("aria-expanded", macroPastOpen ? "true" : "false");
-        pastToggle.innerHTML = (macroPastOpen ? "접기" : `지난 발표 기록 보기 (${past.length}건)`) +
-          '<span class="cal-toggle-arrow">' + (macroPastOpen ? "▴" : "▾") + "</span>";
+    var backBtn = document.getElementById("macroBackBtn");
+    if (backBtn) backBtn.addEventListener("click", function() {
+      macroSelected = null;
+      renderMacro();
+    });
+    var olderToggle = document.getElementById("olderToggle");
+    if (olderToggle) olderToggle.addEventListener("click", function() {
+      macroOlderOpen = !macroOlderOpen;
+      renderMacro();
+    });
+    el.querySelectorAll(".cal-row.clickable").forEach(function(rowEl) {
+      function pickRow() {
+        var dt = rowEl.getAttribute("data-brief-date");
+        var nm = rowEl.getAttribute("data-brief-name");
+        if (macroSelected && String(macroSelected.date) === dt && String(macroSelected.name) === nm) macroSelected = null;
+        else macroSelected = { date: dt, name: nm };
+        renderMacro();
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      }
+      rowEl.addEventListener("click", pickRow);
+      rowEl.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickRow(); }
       });
-    }
+    });
   }
 
   var topTabs = document.getElementById("topTabs");
