@@ -567,27 +567,37 @@
   }
   .cal-when {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 13px;
+    font-size: clamp(11.5px, 3vw, 13px);
     font-weight: 700;
     color: var(--muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .cal-name {
     flex: 1;
     min-width: 0;
-    font-size: clamp(12px, 3.4vw, 13.5px);
+    font-size: clamp(11.5px, 3vw, 12.5px);
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-name.has-result {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
     word-break: keep-all;
   }
   .cal-status {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 12.5px;
+    font-size: clamp(11px, 2.8vw, 12.5px);
     font-weight: 800;
-    padding: 2px 8px;
+    padding: 1px 7px;
     border-radius: 999px;
     background: var(--ivory);
     border: 1px solid var(--line);
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .cal-status.dday {
     background: var(--ink);
@@ -822,7 +832,7 @@
         ${earnRecent.map(function(e) { return `
           <div class="cal-row">
             <span class="cal-when">${esc(e.when)}</span>
-            <span class="cal-name">${esc(e.name)}<span class="cal-result">${esc(e.result)}</span></span>
+            <span class="cal-name has-result">${esc(e.name)}<span class="cal-result">${esc(e.result)}</span></span>
           </div>
         `; }).join("")}` : ""}
       </div>` : ""}
@@ -1027,7 +1037,7 @@
           ${past.map(function(p) { return `
             <div class="cal-row">
               <span class="cal-when">${esc(p.when || p.date || "")}</span>
-              <span class="cal-name">${esc(p.name)}<span class="cal-result">${esc(p.result || "발표 완료")}</span></span>
+              <span class="cal-name has-result">${esc(p.name)}<span class="cal-result">${esc(p.result || "발표 완료")}</span></span>
             </div>
           `; }).join("")}
         </div>` : ""}
