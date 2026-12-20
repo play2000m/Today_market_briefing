@@ -952,10 +952,18 @@
   var tabOrder = ["us", "kr", "macro"];
   var currentTab = "us";
 
+  var tabUpdateLabels = {
+    us: "업데이트 기준: 화~토 06:10",
+    kr: "업데이트 기준: 월~금 15:50",
+    macro: "업데이트 기준: 매일 09:00 · 22:50"
+  };
+
   function switchTab(t) {
     if (!panes[t]) t = "us";
     currentTab = t;
     try { sessionStorage.setItem("hub_tab", t); } catch (e) { /* 저장 못 해도 동작 */ }
+    var tagEl = document.getElementById("updateTag");
+    if (tagEl) tagEl.textContent = tabUpdateLabels[t] || tabUpdateLabels.us;
     topTabs.querySelectorAll(".top-tab").forEach(function(b) {
       b.classList.toggle("active", b.dataset.tab === t);
     });
