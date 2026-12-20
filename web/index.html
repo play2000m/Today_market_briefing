@@ -263,33 +263,15 @@
     box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
   }
   .us-headline-text {
-    font-size: clamp(14px, 3.9vw, 16px);
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(12.5px, 3.4vw, 14.5px);
     font-weight: 800;
     color: var(--ink);
     line-height: 1.35;
-    word-break: keep-all;
-  }
-  .macro-title {
-    font-size: clamp(14px, 3.9vw, 16px);
-    font-weight: 800;
-    color: var(--ink);
-    line-height: 1.3;
-    word-break: keep-all;
-  }
-  .macro-sub {
-    margin-top: 2px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    word-break: keep-all;
-  }
-  .macro-headline {
-    margin-top: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink-2);
-    line-height: 1.45;
-    word-break: keep-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* 3-col US indices */
@@ -960,8 +942,6 @@
   function renderMacro() {
     var el = document.getElementById("paneMacro");
     var updated = get("hub_macro_updated", "");
-    var title = get("hub_macro_title", "주요 경제지표");
-    var subtitle = get("hub_macro_subtitle", "");
     var headline = get("hub_macro_headline", "");
     var rates = get("hub_macro_rates", []) || [];
     var insight = get("hub_macro_insight", []) || [];
@@ -977,13 +957,9 @@
         </div>
       </div>
 
-      ${(title || subtitle || headline) ? `
+      ${headline ? `
       <div class="us-headline-card">
-        <div class="us-headline-text">
-          ${title ? `<div class="macro-title">${esc(title)}</div>` : ""}
-          ${subtitle ? `<div class="macro-sub">${esc(subtitle)}</div>` : ""}
-          ${headline ? `<div class="macro-headline">${esc(headline)}</div>` : ""}
-        </div>
+        <div class="us-headline-text">${esc(headline)}</div>
       </div>` : ""}
 
       <div class="grid-2">
