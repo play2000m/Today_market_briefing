@@ -40,7 +40,8 @@ playstore-market-hub/
 ├─ .github/workflows/update-market.yml   자동 갱신 + GitHub Pages 배포
 ├─ scripts/
 │  ├─ fetch_market.py                    시세·지표 수집 스크립트 (파이썬 표준 라이브러리만 사용)
-│  └─ events.json                        경제지표 일정 목록 (여기만 고치면 D-day 자동 계산)
+│  ├─ events.json                        경제지표·실적 일정 목록 (여기만 고치면 D-day·지난 기록 자동 계산)
+│  └─ us_earnings.json                   미국 주요 기업 실적 일정·최근 발표 결과
 ├─ web/
 │  ├─ index.html                         앱 화면 (미국증시 · 국내증시 · 경제지표 3개 탭)
 │  ├─ privacy.html                       개인정보처리방침 (플레이 콘솔 제출용)
@@ -51,16 +52,19 @@ playstore-market-hub/
 
 ### 자동 갱신 시간 (한국시간 KST)
 
-| 시각 | 요일 | 하는 일 |
-|---|---|---|
-| 06:10 | 화~토 | 미국증시 정규장 마감 직후 (뉴욕 3대 지수·VIX·금리·환율·WTI) |
-| 09:00 | 매일 | 아침 점검 갱신 (경제지표 D-day 등) |
-| 15:50 | 월~금 | 국내증시 정규장 마감 후 (코스피·코스닥·수급·시총 1~3위) |
+| 시각 | 요일 | 모드 | 하는 일 |
+|---|---|---|---|
+| 06:10 | 화~토 | `us` | 미국증시 정규장 마감 직후 (뉴욕 3대 지수·VIX·금리·환율·WTI) + 미국 주요 기업 실적 |
+| 15:50 | 월~금 | `kr` | 국내증시 정규장 마감 후 (코스피·코스닥·수급·시총 1~3위) |
+| 22:50 | 매일 | `macro` | 미국 경제지표 + 경제지표 캘린더 (당월·다음달 예정, 지난 발표 기록) |
+| 09:00 | 매일 | `macro` | 아침 점검 갱신 (D-day 카운트·당일 캘린더 정리) |
 
-- GitHub Actions의 예약(cron)은 UTC 기준이라 파일에는 `10 21 * * 1-5`(06:10 KST), `0 0 * * *`(09:00 KST), `50 6 * * 1-5`(15:50 KST)로 적혀 있습니다.
+- 모드마다 자기 영역만 새로 씁니다. 예를 들어 `macro`(경제지표) 실행은 **미국·국내 증시 수치를 절대 건드리지 않고** 기존 `market.json` 값을 그대로 보존합니다.
+- GitHub Actions의 예약(cron)은 UTC 기준이라 파일에는 `10 21 * * 1-5`(06:10 KST), `50 6 * * 1-5`(15:50 KST), `50 13 * * *`(22:50 KST), `0 0 * * *`(09:00 KST)로 적혀 있습니다.
 - 무료 Actions 예약은 정각에 몰리지 않게 분산되어 **몇 분~수십 분 늦게** 돌 수 있습니다.
-- `main` 브랜치에 파일을 올리면(push)도 한 번 실행되어 웹에 바로 반영됩니다. (Actions가 자동으로 남기는 시세 커밋은 다시 실행을 유발하지 않습니다.)
-- Actions 탭에서 **Run workflow** 버튼으로 언제든 수동 실행할 수 있습니다.
+- `main` 브랜치에 파일을 올리면(push)도 한 번 실행되어(`all` 모드) 웹에 바로 반영됩니다. (Actions가 자동으로 남기는 시세 커밋은 다시 실행을 유발하지 않습니다.)
+- Actions 탭에서 **Run workflow** 버튼으로 언제든 수동 실행할 수 있고, `all` / `us` / `kr` / `macro` 모드를 골라 돌릴 수 있습니다.
+- 직접 실행할 때: `python3 scripts/fetch_market.py --mode us` 또는 `MARKET_MODE=macro python3 scripts/fetch_market.py` (옵션 없으면 `all`).
 
 ---
 
@@ -109,7 +113,8 @@ playstore-market-hub/
 이제부터는 **아무것도 안 해도** 위 시간표대로 Actions가 알아서 시세를 받아 저장하고 Pages를 다시 배포합니다.
 
 ### 7. 내용을 직접 고치고 싶을 때
-- **경제지표 일정**: `scripts/events.json` — `{"date":"YYYY-MM-DD","time":"HH:MM","name":"..."}` 형식. 여러 날에 걸친 일정은 `"end":"YYYY-MM-DD"` 추가. 지난 날짜는 자동으로 화면에서 빠지고, D-day는 실행할 때마다 다시 계산됩니다.
+- **경제지표 일정**: `scripts/events.json` — `{"date":"YYYY-MM-DD","time":"HH:MM","name":"..."}` 형식. 여러 날에 걸친 일정은 `"end":"YYYY-MM-DD"` 추가, 지난 일정의 결과는 `"result":"..."`로 적습니다. 예정 표에는 당월·다음달 일정만 나오고, 지난 날짜는 `hub_macro_past`("지난 발표 기록 보기")로 자동 분리되며 D-day는 실행할 때마다 다시 계산됩니다.
+- **미국 실적**: `scripts/us_earnings.json` — 같은 형식. 날짜가 지나면 자동으로 '최근 발표'로 옮겨지고 결과(`"result"`)를 적으면 화면에 표시됩니다.
 - **뉴스 · 강세/약세 업종 · 해설**: `web/data/market.json`의 `hub_us_news`, `hub_kr_news`, `hub_kr_themes`, `hub_macro_*` 를 직접 수정.
   (스크립트가 자동으로 새로 쓰는 것은 숫자·지수·수급·시총·D-day와, 숫자로 만드는 헤드라인·요약 문구입니다. 뉴스와 해설 문장은 직접 편집하는 영역이라 자동으로 지워지지 않습니다.)
 - 저장(Commit)하면 Actions가 다시 돌면서 GitHub Pages에 반영됩니다. (또는 Actions → Run workflow)

@@ -52,6 +52,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 2px 2px 10px;
   }
   .brand-name {
@@ -59,11 +60,17 @@
     font-weight: 900;
     letter-spacing: -0.02em;
     color: var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
+  /* 정규장 마감 기준(탭 헤더의 date-badge)과 구분되는 자동 업데이트 기준 시각 */
   .brand-tag {
-    font-size: 11px;
+    font-size: clamp(9px, 2.75vw, 10.5px);
     font-weight: 700;
+    letter-spacing: -0.03em;
     color: var(--muted);
+    white-space: nowrap;
+    text-align: right;
   }
   .load-note {
     display: none;
@@ -508,13 +515,67 @@
     color: #FFFFFF;
     border-color: var(--ink);
   }
+  .cal-subtitle {
+    margin: -2px 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .cal-toggle {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 10px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+  }
+  .cal-toggle:active { background: #ECE6D8; }
+  .cal-toggle-arrow { font-size: 11px; margin-left: 2px; }
+  .cal-past { margin-top: 8px; }
+  .cal-past .cal-row { background: var(--bg); }
+  .cal-result {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .cal-empty {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 2px 6px;
+  }
+  .cal-month {
+    margin: 10px 0 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-2);
+  }
+  .cal-month:first-of-type { margin-top: 0; }
+  .earn-label {
+    margin: 10px 0 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .sec-title + .earn-label { margin-top: 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="brand-bar">
     <span class="brand-name">3분증시</span>
-    <span class="brand-tag">미국 · 국내 · 경제지표</span>
+    <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · 지표 22:50</span>
   </div>
   <div class="load-note" id="loadNote" role="status">
     <span id="loadNoteText">데이터를 불러오는 중…</span>
@@ -590,6 +651,9 @@
     var issues = get("hub_us_issues", []) || [];
     var conclusion = get("hub_us_conclusion", {}) || {};
     var news = get("hub_us_news", []) || [];
+    var earnings = get("hub_us_earnings", {}) || {};
+    var earnUpcoming = earnings.upcoming || [];
+    var earnRecent = earnings.recent || [];
 
     el.innerHTML = `
       <div class="card">
@@ -641,6 +705,28 @@
       <div class="card">
         <h2 class="sec-title">핵심 체크포인트</h2>
         <ul class="bullet-list">${issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+      </div>` : ""}
+
+      ${(earnUpcoming.length || earnRecent.length) ? `
+      <div class="card">
+        <h2 class="sec-title">미국 주요 실적 일정 · 최근 발표</h2>
+        ${earnUpcoming.length ? `
+        <div class="earn-label">예정</div>
+        ${earnUpcoming.map(function(e) { return `
+          <div class="cal-row">
+            <span class="cal-when">${esc(e.when)}</span>
+            <span class="cal-name">${esc(e.name)}</span>
+            <span class="cal-status ${String(e.status || "").startsWith("D-") ? "dday" : ""}">${esc(e.status)}</span>
+          </div>
+        `; }).join("")}` : ""}
+        ${earnRecent.length ? `
+        <div class="earn-label">최근 발표</div>
+        ${earnRecent.map(function(e) { return `
+          <div class="cal-row">
+            <span class="cal-when">${esc(e.when)}</span>
+            <span class="cal-name">${esc(e.name)}<span class="cal-result">${esc(e.result)}</span></span>
+          </div>
+        `; }).join("")}` : ""}
       </div>` : ""}
 
       ${news.length ? `
@@ -756,6 +842,8 @@
     `;
   }
 
+  var macroPastOpen = false;   // '지난 발표 기록 보기' 펼침 상태
+
   function renderMacro() {
     var el = document.getElementById("paneMacro");
     var updated = get("hub_macro_updated", "");
@@ -766,6 +854,7 @@
     var insight = get("hub_macro_insight", []) || [];
     var issues = get("hub_macro_issues", []) || [];
     var upcoming = get("hub_macro_upcoming", []) || [];
+    var past = get("hub_macro_past", []) || [];
 
     el.innerHTML = `
       <div class="card">
@@ -804,18 +893,53 @@
         <ul class="bullet-list">${issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
       </div>` : ""}
 
-      ${upcoming.length ? `
+      ${(upcoming.length || past.length) ? `
       <div class="card">
-        <h2 class="sec-title">예정된 주요 지표 · 실적 일정</h2>
-        ${upcoming.map(function(u) { return `
-          <div class="cal-row">
-            <span class="cal-when">${esc(u.when)}</span>
-            <span class="cal-name">${esc(u.name)}</span>
-            <span class="cal-status ${String(u.status || "").startsWith("D-") ? "dday" : ""}">${esc(u.status)}</span>
-          </div>
-        `; }).join("")}
+        <h2 class="sec-title">예정된 주요 지표 · 실적 일정 (당월 · 다음달)</h2>
+        ${upcoming.length ? (function() {
+          // 당월(M0) → 다음달(M+1) 순서로 월 머리글을 붙여 모두 보여 준다.
+          var groups = [];
+          upcoming.forEach(function(u) {
+            var key = u.month || "";
+            var g = groups[groups.length - 1];
+            if (!g || g.key !== key) { g = { key: key, items: [] }; groups.push(g); }
+            g.items.push(u);
+          });
+          return groups.map(function(g) { return `
+            ${g.key ? `<div class="cal-month">${esc(g.key)}</div>` : ""}
+            ${g.items.map(function(u) { return `
+              <div class="cal-row">
+                <span class="cal-when">${esc(u.when)}</span>
+                <span class="cal-name">${esc(u.name)}</span>
+                <span class="cal-status ${String(u.status || "").startsWith("D-") ? "dday" : ""}">${esc(u.status)}</span>
+              </div>
+            `; }).join("")}
+          `; }).join("");
+        })() : `<div class="cal-empty">당월·다음달 예정된 일정이 없습니다.</div>`}
+        ${past.length ? `
+        <button type="button" class="cal-toggle" id="pastToggle" aria-expanded="${macroPastOpen ? "true" : "false"}" aria-controls="pastList">${macroPastOpen ? "접기" : `지난 발표 기록 보기 (${past.length}건)`}<span class="cal-toggle-arrow">${macroPastOpen ? "▴" : "▾"}</span></button>
+        <div class="cal-past" id="pastList"${macroPastOpen ? "" : " hidden"}>
+          ${past.map(function(p) { return `
+            <div class="cal-row">
+              <span class="cal-when">${esc(p.when || p.date || "")}</span>
+              <span class="cal-name">${esc(p.name)}<span class="cal-result">${esc(p.result || "발표 완료")}</span></span>
+            </div>
+          `; }).join("")}
+        </div>` : ""}
       </div>` : ""}
     `;
+
+    var pastToggle = document.getElementById("pastToggle");
+    if (pastToggle) {
+      pastToggle.addEventListener("click", function() {
+        macroPastOpen = !macroPastOpen;
+        var list = document.getElementById("pastList");
+        if (list) list.hidden = !macroPastOpen;
+        pastToggle.setAttribute("aria-expanded", macroPastOpen ? "true" : "false");
+        pastToggle.innerHTML = (macroPastOpen ? "접기" : `지난 발표 기록 보기 (${past.length}건)`) +
+          '<span class="cal-toggle-arrow">' + (macroPastOpen ? "▴" : "▾") + "</span>";
+      });
+    }
   }
 
   var topTabs = document.getElementById("topTabs");
@@ -884,10 +1008,31 @@
     retryBtn.hidden = true;
   }
 
+  function fmtStamp(iso) {
+    if (!iso) return "";
+    return String(iso).replace("T", " ").slice(0, 16);
+  }
+
+  // 우측 상단 업데이트 태그에는 보이는 글자(스케줄)와 별개로,
+  // 실제 데이터가 갱신된 시각(hub_*_updated_at)을 마우스 오버 설명으로 붙인다.
+  function renderUpdateTagMeta() {
+    var tag = document.getElementById("updateTag");
+    if (!tag) return;
+    var bits = [];
+    var us = fmtStamp(get("hub_us_updated_at", ""));
+    var kr = fmtStamp(get("hub_kr_updated_at", ""));
+    var mc = fmtStamp(get("hub_macro_updated_at", ""));
+    if (us) bits.push("미국 " + us);
+    if (kr) bits.push("국내 " + kr);
+    if (mc) bits.push("지표 " + mc);
+    tag.title = bits.length ? ("마지막 데이터 갱신 — " + bits.join(" · ")) : "자동 업데이트 기준 시각 (KST)";
+  }
+
   function renderAll() {
     renderUS();
     renderKR();
     renderMacro();
+    renderUpdateTagMeta();
   }
 
   function loadData(showLoading) {

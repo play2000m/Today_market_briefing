@@ -9,7 +9,16 @@
   - VIX, CNN Fear & Greed, 미국채 10년·30년 금리, 원/달러 환율, WTI 유가
   - 코스피 · 코스닥 지수와 투자자별(개인·외국인·기관) 순매수·순매도
   - 코스피 시가총액 1~3위 종목(보통주)
-  - scripts/events.json의 경제지표 일정 D-day 계산
+  - scripts/events.json의 경제지표 일정 D-day 계산 (당월+다음달 예정 / 지난 발표 기록)
+  - scripts/us_earnings.json의 미국 주요 기업 실적 일정·최근 발표 결과
+
+갱신 모드(MARKET_MODE 환경변수 또는 --mode 인자):
+  - us    : 미국증시 3대 지수·지표 + 미국 실적 + 미국증시 요약
+  - kr    : 국내증시 지수·수급·시총 1~3위 + 국내증시 요약
+  - macro : 경제지표 캘린더(hub_macro_upcoming · hub_macro_past)만 갱신
+  - all   : 세 모드를 모두 갱신 (기본값)
+  선택한 모드의 키만 새로 쓰고 나머지 영역(예: macro가 us·kr 수치)은 기존 값을 그대로 보존한다.
+  각 모드가 실제로 갱신되면 hub_<모드>_updated_at에 실행 시각을 남긴다.
 
 원리는 간단하다.
   1) 기존 web/data/market.json을 읽는다.
@@ -18,11 +27,14 @@
      (중간에 끊겨도 JSON이 깨지지 않는다)
 
 실행:
-    python3 scripts/fetch_market.py
+    python3 scripts/fetch_market.py                 # all
+    python3 scripts/fetch_market.py --mode us
+    MARKET_MODE=kr python3 scripts/fetch_market.py
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import json
 import os
@@ -36,6 +48,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "web" / "data" / "market.json"
 EVENTS_PATH = ROOT / "scripts" / "events.json"
+US_EARNINGS_PATH = ROOT / "scripts" / "us_earnings.json"
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 WEEKDAY_KR = ["월", "화", "수", "목", "금", "토", "일"]
@@ -462,36 +475,134 @@ def build_kr_top_stocks():
     return items
 
 
-# ── 경제지표 D-day ──────────────────────────────────────────────────────
-def build_upcoming(today: datetime.date | None = None):
+# ── 경제지표 캘린더 · 미국 실적 ─────────────────────────────────────────
+def _month_span(today: datetime.date) -> tuple[datetime.date, datetime.date]:
+    """오늘이 속한 달의 1일과 다음 달의 마지막 날."""
+    first = today.replace(day=1)
+    if first.month == 12:
+        after = datetime.date(first.year + 1, 2, 1)
+    else:
+        after = datetime.date(first.year, first.month + 2, 1)
+    return first, after - datetime.timedelta(days=1)
+
+
+def _when_text(start: datetime.date, end: datetime.date | None, time_text: str) -> str:
+    if end and end != start:
+        return f"{start:%m/%d}~{end:%d}"
+    return f"{start:%m/%d} {time_text}".strip()
+
+
+def _load_event_list(path: pathlib.Path, label: str) -> list:
+    if not path.exists():
+        raise FileNotFoundError(f"scripts/{label} 없음")
+    events = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(events, list):
+        raise ValueError(f"scripts/{label} 형식이 목록이 아님")
+    return events
+
+
+def _dday_status(start: datetime.date, today: datetime.date) -> tuple[str, bool]:
+    days = (start - today).days
+    if days > 0:
+        return f"D-{days}", False
+    return "D-DAY", True
+
+
+def build_macro_calendar(today: datetime.date | None = None):
+    """경제지표 일정을 '당월·다음달 예정'(upcoming)과 '지난 발표 기록'(past)으로 나눈다."""
     today = today or datetime.datetime.now(KST).date()
-    if not EVENTS_PATH.exists():
-        raise FileNotFoundError("scripts/events.json 없음")
-    events = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
-    out = []
+    events = _load_event_list(EVENTS_PATH, "events.json")
+    _, month_end = _month_span(today)
+    past_floor = today - datetime.timedelta(days=62)
+
+    upcoming_rows, past_rows = [], []
     for ev in events:
-        start = datetime.date.fromisoformat(ev["date"])
-        end = datetime.date.fromisoformat(ev["end"]) if ev.get("end") else None
+        try:
+            start = datetime.date.fromisoformat(ev["date"])
+        except Exception:  # noqa: BLE001 - 날짜가 없는 줄은 건너뛴다
+            continue
+        name = str(ev.get("name") or "").strip()
+        if not name:
+            continue
+        try:
+            end = datetime.date.fromisoformat(ev["end"]) if ev.get("end") else None
+        except ValueError:
+            end = None
         last_day = end or start
-        if last_day < today:
-            continue  # 지난 일정은 뺀다
         time_text = str(ev.get("time") or "").strip()
-        if end and end != start:
-            when = f"{start:%m/%d}~{end:%d}"
-        else:
-            when = f"{start:%m/%d} {time_text}".strip()
-        days = (start - today).days
-        if days > 0:
-            status, is_today = f"D-{days}", False
-        else:
-            status, is_today = "D-DAY", True
-        out.append({
+        when = _when_text(start, end, time_text)
+
+        if last_day < today:
+            # 지난 일정은 결과·상태와 함께 hub_macro_past로 (최근 2개월분만)
+            if start >= past_floor:
+                result = str(ev.get("result") or "").strip() or "발표 완료"
+                past_rows.append((start, {
+                    "date": f"{start:%Y-%m-%d}",
+                    "when": when,
+                    "name": name,
+                    "result": result,
+                }))
+            continue
+
+        # 예정 표에는 당월·다음달 일정만 올린다.
+        if start > month_end:
+            continue
+        status, is_today = _dday_status(start, today)
+        upcoming_rows.append((start, {
+            "month": f"{start.year}년 {start.month}월",
             "when": when,
-            "name": ev["name"],
+            "name": name,
             "status": status,
             "today": is_today,
-        })
-    return out
+        }))
+
+    upcoming_rows.sort(key=lambda r: r[0])
+    past_rows.sort(key=lambda r: r[0], reverse=True)
+    return [r[1] for r in upcoming_rows], [r[1] for r in past_rows]
+
+
+def build_us_earnings(today: datetime.date | None = None) -> dict:
+    """미국 주요 기업 실적 일정(예정)과 최근 발표 결과."""
+    today = today or datetime.datetime.now(KST).date()
+    events = _load_event_list(US_EARNINGS_PATH, "us_earnings.json")
+    horizon = today + datetime.timedelta(days=92)
+    recent_floor = today - datetime.timedelta(days=45)
+
+    upcoming_rows, recent_rows = [], []
+    for ev in events:
+        try:
+            start = datetime.date.fromisoformat(ev["date"])
+        except Exception:  # noqa: BLE001
+            continue
+        name = str(ev.get("name") or "").strip()
+        if not name:
+            continue
+        time_text = str(ev.get("time") or "").strip()
+        when = _when_text(start, None, time_text)
+
+        if start < today:
+            if start >= recent_floor:
+                result = str(ev.get("result") or "").strip() or "발표 완료"
+                recent_rows.append((start, {"when": when, "name": name, "result": result}))
+            continue
+
+        if start > horizon:
+            continue
+        status, is_today = _dday_status(start, today)
+        upcoming_rows.append((start, {
+            "when": when,
+            "name": name,
+            "status": status,
+            "today": is_today,
+        }))
+
+    upcoming_rows.sort(key=lambda r: r[0])
+    recent_rows.sort(key=lambda r: r[0], reverse=True)
+    return {
+        "updated_at": datetime.datetime.now(KST).isoformat(timespec="seconds"),
+        "upcoming": [r[1] for r in upcoming_rows],
+        "recent": [r[1] for r in recent_rows],
+    }
 
 
 # ── 자동 요약 문구 (숫자만 보고 만드는 사실 문장) ───────────────────────
@@ -623,9 +734,33 @@ def save_atomic(data: dict) -> None:
     os.replace(tmp, DATA_PATH)
 
 
-def main() -> int:
-    old = load_existing()
-    new = dict(old)
+VALID_MODES = ("us", "kr", "macro", "all")
+MODE_LABELS = {
+    "us": "미국증시·미국 실적",
+    "kr": "국내증시",
+    "macro": "경제지표 캘린더",
+    "all": "전체",
+}
+
+
+def parse_mode(argv=None) -> str:
+    """--mode 인자 → 환경변수 MARKET_MODE → 기본 'all' 순서로 모드를 정한다."""
+    parser = argparse.ArgumentParser(description="3분증시 데이터 수집")
+    parser.add_argument(
+        "--mode", choices=VALID_MODES, default=None,
+        help="갱신 범위: us(미국증시·실적) / kr(국내증시) / macro(경제지표 캘린더) / all(전체). "
+             "생략하면 환경변수 MARKET_MODE, 그것도 없으면 all",
+    )
+    args = parser.parse_args(argv)
+    mode = (args.mode or os.environ.get("MARKET_MODE") or "all").strip().lower()
+    if mode not in VALID_MODES:
+        log(f"알 수 없는 MARKET_MODE '{mode}' → all로 진행")
+        mode = "all"
+    return mode
+
+
+def update_us(old: dict, new: dict) -> int:
+    """미국증시 3대 지수·지표 + 미국 실적 + 미국증시 요약."""
     ok = 0
 
     # 1) 미국 3대 지수
@@ -649,46 +784,17 @@ def main() -> int:
     except Exception as err:  # noqa: BLE001
         log(f"미국 지표 실패 → 기존 값 유지: {err}")
 
-    # 3) 국내 지수 + 수급
-    bizdate = ""
+    # 3) 미국 주요 기업 실적 일정·최근 발표 결과
     try:
-        items, updated, bizdate = build_kr_indices()
-        new["hub_kr_indices"] = items
-        if updated:
-            new["hub_kr_updated"] = updated
+        earnings = build_us_earnings()
+        new["hub_us_earnings"] = earnings
         ok += 1
-        log("국내 지수 갱신: " + ", ".join(f"{x['name']} {x['val']}" for x in items))
+        log("미국 실적 갱신: 예정 "
+            f"{len(earnings.get('upcoming', []))}건 · 최근 발표 {len(earnings.get('recent', []))}건")
     except Exception as err:  # noqa: BLE001
-        log(f"국내 지수 실패 → 기존 값 유지: {err}")
+        log(f"미국 실적 실패 → 기존 값 유지: {err}")
 
-    if bizdate:
-        try:
-            flows = build_kr_flows(bizdate)
-            new["hub_kr_indicators"] = flows
-            ok += 1
-            log("수급 갱신: " + ", ".join(f"{x['name']} {x['val']}({x['chg']})" for x in flows))
-        except Exception as err:  # noqa: BLE001
-            log(f"수급 실패 → 기존 값 유지: {err}")
-
-    # 4) 시총 1~3위
-    try:
-        tops = build_kr_top_stocks()
-        new["hub_kr_top_stocks"] = tops
-        ok += 1
-        log("시총 1~3위 갱신: " + ", ".join(f"{x['name']} {x['val']}" for x in tops))
-    except Exception as err:  # noqa: BLE001
-        log(f"시총 1~3위 실패 → 기존 값 유지: {err}")
-
-    # 5) 경제지표 D-day
-    try:
-        upcoming = build_upcoming()
-        new["hub_macro_upcoming"] = upcoming
-        ok += 1
-        log("경제지표 D-day 갱신: " + ", ".join(f"{x['name']}({x['status']})" for x in upcoming))
-    except Exception as err:  # noqa: BLE001
-        log(f"경제지표 D-day 실패 → 기존 값 유지: {err}")
-
-    # 6) 숫자로 만드는 자동 요약(헤드라인·결론·체크포인트)
+    # 4) 숫자로 만드는 자동 요약(헤드라인·결론·체크포인트)
     if new.get("hub_us_indices") and new.get("hub_us_indicators"):
         try:
             headline, conclusion, issues = make_us_summary(
@@ -700,6 +806,45 @@ def main() -> int:
         except Exception as err:  # noqa: BLE001
             log(f"미국증시 요약 문구 실패 → 기존 값 유지: {err}")
 
+    return ok
+
+
+def update_kr(old: dict, new: dict) -> int:
+    """국내증시 지수·수급·시총 1~3위 + 국내증시 요약."""
+    ok = 0
+    bizdate = ""
+
+    # 1) 국내 지수
+    try:
+        items, updated, bizdate = build_kr_indices()
+        new["hub_kr_indices"] = items
+        if updated:
+            new["hub_kr_updated"] = updated
+        ok += 1
+        log("국내 지수 갱신: " + ", ".join(f"{x['name']} {x['val']}" for x in items))
+    except Exception as err:  # noqa: BLE001
+        log(f"국내 지수 실패 → 기존 값 유지: {err}")
+
+    # 2) 투자자별 수급
+    if bizdate:
+        try:
+            flows = build_kr_flows(bizdate)
+            new["hub_kr_indicators"] = flows
+            ok += 1
+            log("수급 갱신: " + ", ".join(f"{x['name']} {x['val']}({x['chg']})" for x in flows))
+        except Exception as err:  # noqa: BLE001
+            log(f"수급 실패 → 기존 값 유지: {err}")
+
+    # 3) 시총 1~3위
+    try:
+        tops = build_kr_top_stocks()
+        new["hub_kr_top_stocks"] = tops
+        ok += 1
+        log("시총 1~3위 갱신: " + ", ".join(f"{x['name']} {x['val']}" for x in tops))
+    except Exception as err:  # noqa: BLE001
+        log(f"시총 1~3위 실패 → 기존 값 유지: {err}")
+
+    # 4) 숫자로 만드는 자동 요약
     if new.get("hub_kr_indices"):
         try:
             headline, conclusion = make_kr_summary(
@@ -710,14 +855,57 @@ def main() -> int:
         except Exception as err:  # noqa: BLE001
             log(f"국내증시 요약 문구 실패 → 기존 값 유지: {err}")
 
+    return ok
+
+
+def update_macro(old: dict, new: dict) -> int:
+    """경제지표 캘린더만 갱신한다. 미국·국내 증시 수치는 건드리지 않는다."""
+    ok = 0
+    try:
+        upcoming, past = build_macro_calendar()
+        new["hub_macro_upcoming"] = upcoming
+        new["hub_macro_past"] = past
+        ok += 1
+        log(f"경제지표 캘린더 갱신: 예정 {len(upcoming)}건 · 지난 기록 {len(past)}건")
+    except Exception as err:  # noqa: BLE001
+        log(f"경제지표 캘린더 실패 → 기존 값 유지: {err}")
+    return ok
+
+
+def main(argv=None) -> int:
+    mode = parse_mode(argv)
+    log(f"갱신 모드: {mode} ({MODE_LABELS[mode]})")
+    old = load_existing()
+    new = dict(old)
+    now = datetime.datetime.now(KST).isoformat(timespec="seconds")
+    ok = 0
+
+    if mode in ("us", "all"):
+        n = update_us(old, new)
+        if n:
+            new["hub_us_updated_at"] = now
+        ok += n
+
+    if mode in ("kr", "all"):
+        n = update_kr(old, new)
+        if n:
+            new["hub_kr_updated_at"] = now
+        ok += n
+
+    if mode in ("macro", "all"):
+        n = update_macro(old, new)
+        if n:
+            new["hub_macro_updated_at"] = now
+        ok += n
+
     if ok == 0:
-        log("모든 수집에 실패했습니다. 기존 market.json을 그대로 둡니다.")
+        log(f"[{mode}] 모든 수집에 실패했습니다. 기존 market.json을 그대로 둡니다.")
         return 1
 
     new["schema"] = new.get("schema", 1)
-    new["updated_at"] = datetime.datetime.now(KST).isoformat(timespec="seconds")
+    new["updated_at"] = now
     save_atomic(new)
-    log(f"저장 완료: {DATA_PATH} (성공 {ok}개 항목)")
+    log(f"저장 완료: {DATA_PATH} · 모드 {mode} · 성공 {ok}개 항목")
     return 0
 
 

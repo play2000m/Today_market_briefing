@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-20T15:08:49+09:00",
+  "updated_at": "2026-12-20T15:31:38+09:00",
   "hub_us_updated": "2026.12.19 (토) KST 06:00 정규장 마감 기준",
   "hub_us_headline": {
     "sub": "다우 +1.23% · 나스닥 +1.92%",
@@ -291,46 +291,215 @@
   ],
   "hub_macro_upcoming": [
     {
+      "month": "2026년 12월",
       "when": "12/23 22:30",
       "name": "미국 11월 PCE 물가 · 3Q GDP 확정치",
       "status": "D-3",
       "today": false
     },
     {
+      "month": "2026년 12월",
       "when": "12/30 08:00",
       "name": "한국 11월 산업활동동향",
       "status": "D-10",
       "today": false
     },
     {
+      "month": "2026년 12월",
+      "when": "12/31 04:00",
+      "name": "미국 12월 FOMC 의사록",
+      "status": "D-11",
+      "today": false
+    },
+    {
+      "month": "2026년 12월",
       "when": "12/31 08:00",
       "name": "한국 12월 소비자물가(CPI)",
       "status": "D-11",
       "today": false
     },
     {
+      "month": "2027년 1월",
+      "when": "01/01 09:00",
+      "name": "한국 12월 수출입동향",
+      "status": "D-12",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/07~08",
+      "name": "삼성전자 4Q 잠정실적 (추정)",
+      "status": "D-18",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
       "when": "01/08 22:30",
       "name": "미국 12월 고용보고서(NFP)",
       "status": "D-19",
       "today": false
     },
     {
+      "month": "2027년 1월",
       "when": "01/13 22:30",
       "name": "미국 12월 소비자물가(CPI)",
       "status": "D-24",
       "today": false
     },
     {
+      "month": "2027년 1월",
       "when": "01/14 10:00",
-      "name": "한국은행 금통위 · TSMC 실적",
+      "name": "한국은행 금통위 기준금리 결정",
       "status": "D-25",
       "today": false
     },
     {
-      "when": "01/28~29",
-      "name": "테슬라·메타·MS·애플 빅테크 실적",
+      "month": "2027년 1월",
+      "when": "01/14 15:00",
+      "name": "TSMC 4Q26 실적 (추정)",
+      "status": "D-25",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/14 22:30",
+      "name": "미국 12월 생산자물가(PPI)",
+      "status": "D-25",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/28 04:00",
+      "name": "미국 1월 FOMC 금리 결정",
       "status": "D-39",
       "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/28 06:00",
+      "name": "MS·메타·테슬라·인텔 4Q 실적 (추정 · 1/27 장 마감 후)",
+      "status": "D-39",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/28 22:30",
+      "name": "미국 4Q GDP 속보치 · 12월 PCE 물가",
+      "status": "D-39",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/28",
+      "name": "SK하이닉스·삼성전자 4Q 확정실적·컨콜 (추정)",
+      "status": "D-39",
+      "today": false
+    },
+    {
+      "month": "2027년 1월",
+      "when": "01/29 06:00",
+      "name": "애플 1Q 실적 (추정 · 1/28 장 마감 후)",
+      "status": "D-40",
+      "today": false
     }
-  ]
+  ],
+  "hub_us_earnings": {
+    "updated_at": "2026-12-20T15:31:41+09:00",
+    "upcoming": [
+      {
+        "when": "01/14 15:00",
+        "name": "TSMC (TSM) 4Q26 실적 (추정)",
+        "status": "D-25",
+        "today": false
+      },
+      {
+        "when": "01/28 06:00",
+        "name": "마이크로소프트·메타·테슬라 4Q 실적 (추정 · 1/27 장 마감 후)",
+        "status": "D-39",
+        "today": false
+      },
+      {
+        "when": "01/28 06:00",
+        "name": "인텔 (INTC) 4Q 실적 (추정 · 1/27 장 마감 후)",
+        "status": "D-39",
+        "today": false
+      },
+      {
+        "when": "01/29 06:00",
+        "name": "애플 (AAPL) FY27 1Q 실적 (추정 · 1/28 장 마감 후)",
+        "status": "D-40",
+        "today": false
+      }
+    ],
+    "recent": [
+      {
+        "when": "12/18 06:00",
+        "name": "마이크론 (MU) FY27 1Q 실적",
+        "result": "매출 $636.1억 · EPS $39.93 (예상 상회)"
+      },
+      {
+        "when": "12/15 06:00",
+        "name": "오라클 (ORCL) FY27 2Q 실적",
+        "result": "매출 $220.9억 · EPS $2.04 (예상 상회)"
+      },
+      {
+        "when": "12/10 06:00",
+        "name": "브로드컴 (AVGO) FY26 4Q 실적",
+        "result": "매출 $354.4억 (+97%) · Non-GAAP EPS $3.91"
+      }
+    ]
+  },
+  "hub_us_updated_at": "2026-12-20T15:31:38+09:00",
+  "hub_kr_updated_at": "2026-12-20T15:31:38+09:00",
+  "hub_macro_past": [
+    {
+      "date": "2026-12-18",
+      "when": "12/18 06:00",
+      "name": "마이크론 (MU) FY27 1Q 실적",
+      "result": "매출 $636.1억 · EPS $39.93 (예상 상회)"
+    },
+    {
+      "date": "2026-12-16",
+      "when": "12/16 08:00",
+      "name": "한국 11월 고용동향",
+      "result": "취업자 +9.4만명 · 실업률 2.0%"
+    },
+    {
+      "date": "2026-12-16",
+      "when": "12/16 22:30",
+      "name": "미국 11월 소매판매",
+      "result": "발표 완료"
+    },
+    {
+      "date": "2026-12-15",
+      "when": "12/15 06:00",
+      "name": "오라클 (ORCL) FY27 2Q 실적",
+      "result": "매출 $220.9억 · EPS $2.04 (예상 상회)"
+    },
+    {
+      "date": "2026-12-15",
+      "when": "12/15 22:30",
+      "name": "미국 11월 생산자물가(PPI)",
+      "result": "헤드라인 +5.7%(YoY) · 근원 +4.9%(YoY)"
+    },
+    {
+      "date": "2026-12-10",
+      "when": "12/10 06:00",
+      "name": "브로드컴 (AVGO) FY26 4Q 실적",
+      "result": "매출 $354.4억 (+97%) · Non-GAAP EPS $3.91"
+    },
+    {
+      "date": "2026-12-10",
+      "when": "12/10 22:30",
+      "name": "미국 11월 소비자물가(CPI)",
+      "result": "헤드라인 +3.7%(YoY) · 근원 +2.9%(YoY)"
+    },
+    {
+      "date": "2026-12-02",
+      "when": "12/02 08:00",
+      "name": "한국 11월 소비자물가동향",
+      "result": "발표 완료"
+    }
+  ],
+  "hub_macro_updated_at": "2026-12-20T15:31:38+09:00"
 }
