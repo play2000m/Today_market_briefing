@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F3">
+<title>[증시] 통합 증시 브리핑</title>
+<meta name="description" content="미국증시·국내증시·경제지표를 한 화면에서 보는 참고용 증시 브리핑 앱">
+<style>
+  :root {
+    --bg: #FAF8F3;
+    --paper: #FFFFFF;
+    --ivory: #F4F0E6;
+    --ink: #16181D;
+    --ink-2: #343A46;
+    --muted: #6E7685;
+    --line: #E4DFD3;
+    --up: #D63A3A;
+    --down: #2463EB;
+    --flat: #5A6270;
+    --accent: #1E293B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
+  }
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 10px;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .load-note {
+    display: none;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .load-note.show { display: block; }
+  .load-note button {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .disclaimer {
+    margin-top: 8px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .ad-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+    z-index: 20;
+  }
+  .ad-slot {
+    width: 100%;
+    max-width: 360px;
+    height: 46px;
+    background: var(--ivory);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  /* 안드로이드 앱(Capacitor)에서 네이티브 AdMob 배너가 뜨면 웹 자리표시자는 숨긴다 */
+  html.native-ad .ad-bar { display: none; }
+
+  /* Top Tabs */
+  .top-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .top-tab {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 9px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .top-tab.active {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 14px;
+    margin-bottom: 10px;
+  }
+  .head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 12px;
+  }
+  .head-left { min-width: 0; flex: 1; }
+  .head-title {
+    margin: 0;
+    font-size: clamp(17px, 4.5vw, 20px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+  .head-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .date-badge {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .mood-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-align: right;
+    white-space: pre-line;
+    line-height: 1.25;
+    background: var(--ivory);
+  }
+  .mood-badge.up { color: var(--up); }
+  .mood-badge.down { color: var(--down); }
+
+  /* 3-col US indices */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .idx-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 8px;
+    min-width: 0;
+  }
+  .idx-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-2);
+    text-align: center;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .idx-val {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(18px, 4.6vw, 22px);
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .idx-prev-left {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: left;
+    margin-top: 4px;
+  }
+  .idx-chg {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--flat); }
+
+  /* Indicators 2-col */
+  .ind-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    min-width: 0;
+  }
+  .ind-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .ind-val-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ind-val {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .ind-prev-right {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ind-chg {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .bullet-list li { margin-bottom: 4px; }
+
+  .banner-box {
+    background: var(--ivory);
+    border-left: 4px solid var(--ink);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 10px;
+    word-break: keep-all;
+  }
+
+  /* Korea top stocks & themes */
+  .stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 6px;
+  }
+  .stock-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .rank-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    background: var(--ivory);
+    padding: 2px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .stock-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .stock-cap {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .stock-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .stock-val {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .stock-chg {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .theme-col {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-width: 0;
+  }
+  .theme-col-title {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .theme-item {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 4px;
+    word-break: keep-all;
+  }
+
+  /* News links */
+  .news-item {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 6px;
+  }
+  .news-meta {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .news-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  /* Upcoming calendar */
+  .cal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 6px;
+  }
+  .cal-when {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .cal-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    word-break: keep-all;
+  }
+  .cal-status {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .cal-status.dday {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand-bar">
+    <span class="brand-name">오늘의 증시 브리핑</span>
+    <span class="brand-tag">미국 · 국내 · 경제지표</span>
+  </div>
+  <div class="load-note" id="loadNote" role="status">
+    <span id="loadNoteText">데이터를 불러오는 중…</span>
+    <button type="button" id="retryBtn" hidden>다시 시도</button>
+  </div>
+  <div class="top-tabs" id="topTabs">
+    <button type="button" class="top-tab active" data-tab="us">미국증시</button>
+    <button type="button" class="top-tab" data-tab="kr">국내증시</button>
+    <button type="button" class="top-tab" data-tab="macro">경제지표</button>
+  </div>
+
+  <div class="tab-pane active" id="paneUs"></div>
+  <div class="tab-pane" id="paneKr"></div>
+  <div class="tab-pane" id="paneMacro"></div>
+
+  <div class="disclaimer">
+    본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.
+  </div>
+</div>
+
+<div class="ad-bar" aria-label="하단 배너 광고 영역">
+  <div class="ad-slot">하단 배너 광고 영역 (Google AdMob 320×50)</div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ── 데이터 위치 ─────────────────────────────────────────────────────
+  // 1) 웹(GitHub Pages): 같은 폴더의 ./data/market.json을 읽는다. (Actions가 하루 3번 새로 씀)
+  // 2) 안드로이드 앱(Capacitor): 앱에 담긴 페이지가 아래 GitHub Pages 주소의 최신 데이터를 직접 읽는다.
+  //    → 앱을 다시 빌드하지 않아도 시세가 자동으로 바뀐다. (저장소 이름을 바꿨다면 이 주소도 고칠 것)
+  var LOCAL_DATA_URL = "./data/market.json";
+  var REMOTE_DATA_URL = "https://play2000m.github.io/Today_market_briefing/data/market.json";
+  function isNativeApp() {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  }
+  function dataUrl() {
+    return (isNativeApp() ? REMOTE_DATA_URL : LOCAL_DATA_URL) + "?t=" + Date.now();
+  }
+  var STORE = {};          // market.json 내용
+  var loadSeq = 0;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // 값이 JSON 문자열로 들어 있어도(예: 손으로 고친 경우) 객체로 읽어 준다.
+  function get(key, fallback) {
+    var v = STORE[key];
+    if (v === undefined || v === null) return fallback;
+    if (typeof v === "string") {
+      var t = v.trim();
+      if (t.charAt(0) === "{" || t.charAt(0) === "[") {
+        try { return JSON.parse(v); } catch (e) { /* 문자열 그대로 사용 */ }
+      }
+    }
+    return v;
+  }
+
+  function renderUS() {
+    var el = document.getElementById("paneUs");
+    var updated = get("hub_us_updated", "");
+    var headline = get("hub_us_headline", {}) || {};
+    var indices = get("hub_us_indices", []) || [];
+    var indicators = get("hub_us_indicators", []) || [];
+    var issues = get("hub_us_issues", []) || [];
+    var conclusion = get("hub_us_conclusion", {}) || {};
+    var news = get("hub_us_news", []) || [];
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="head-row">
+          <div class="head-left">
+            <h1 class="head-title">미국증시 마감 브리핑</h1>
+            <div class="head-sub">${esc(headline.sub || "")}</div>
+          </div>
+          <div class="head-right">
+            <span class="date-badge">${esc(updated)}</span>
+            ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${indices.map(function(x) { return `
+            <div class="idx-box">
+              <div class="idx-name">${esc(x.name)}</div>
+              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
+              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+              ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
+            </div>
+          `; }).join("")}
+        </div>
+
+        <div class="grid-2">
+          ${indicators.map(function(x) { return `
+            <div class="ind-box">
+              <div class="ind-name">${esc(x.name)}</div>
+              <div class="ind-val-row">
+                <span class="ind-val">${esc(x.val)}</span>
+                ${x.prev ? `<span class="ind-prev-right">전일 ${esc(x.prev)}</span>` : ""}
+              </div>
+              <div class="ind-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+            </div>
+          `; }).join("")}
+        </div>
+      </div>
+
+      ${conclusion.banner ? `
+      <div class="card">
+        <div class="banner-box">${esc(conclusion.banner)}</div>
+        <ul class="bullet-list">
+          ${(conclusion.points || []).map(function(p) { return `<li>${esc(p)}</li>`; }).join("")}
+        </ul>
+      </div>` : ""}
+
+      ${issues.length ? `
+      <div class="card">
+        <h2 class="sec-title">핵심 체크포인트</h2>
+        <ul class="bullet-list">${issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+      </div>` : ""}
+
+      ${news.length ? `
+      <div class="card">
+        <h2 class="sec-title">주요 뉴스</h2>
+        ${news.map(function(n) { return `
+          <a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener">
+            <div class="news-meta">${esc(n.meta)}</div>
+            <div class="news-title">${esc(n.title)}</div>
+          </a>
+        `; }).join("")}
+      </div>` : ""}
+    `;
+  }
+
+  function renderKR() {
+    var el = document.getElementById("paneKr");
+    var updated = get("hub_kr_updated", "");
+    var headline = get("hub_kr_headline", {}) || {};
+    var indices = get("hub_kr_indices", []) || [];
+    var indicators = get("hub_kr_indicators", []) || [];
+    var topStocks = get("hub_kr_top_stocks", []) || [];
+    var themes = get("hub_kr_themes", { up: [], down: [] }) || { up: [], down: [] };
+    var conclusion = get("hub_kr_conclusion", {}) || {};
+    var news = get("hub_kr_news", []) || [];
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="head-row">
+          <div class="head-left">
+            <h1 class="head-title">국내증시 마감 브리핑</h1>
+            <div class="head-sub">${esc(headline.sub || "")}</div>
+          </div>
+          <div class="head-right">
+            <span class="date-badge">${esc(updated)}</span>
+            ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${indices.map(function(x) { return `
+            <div class="idx-box">
+              <div class="idx-name">${esc(x.name)}</div>
+              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
+              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+              ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
+            </div>
+          `; }).join("")}
+        </div>
+
+        <div class="grid-3">
+          ${indicators.map(function(x) { return `
+            <div class="idx-box">
+              <div class="idx-name">${esc(x.name)}</div>
+              <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
+              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+            </div>
+          `; }).join("")}
+        </div>
+      </div>
+
+      ${topStocks.length ? `
+      <div class="card">
+        <h2 class="sec-title">시총 상위 종목</h2>
+        ${topStocks.map(function(s) { return `
+          <div class="stock-row">
+            <div class="stock-left">
+              <span class="rank-tag">${esc(s.rank)}</span>
+              <span class="stock-name">${esc(s.name)}</span>
+              <span class="stock-cap">${esc(s.cap)}</span>
+            </div>
+            <div class="stock-right">
+              <div class="stock-val">${esc(s.val)}</div>
+              <div class="stock-chg ${esc(s.dir)}">${esc(s.chg)}</div>
+            </div>
+          </div>
+        `; }).join("")}
+      </div>` : ""}
+
+      ${conclusion.banner ? `
+      <div class="card">
+        <div class="banner-box">${esc(conclusion.banner)}</div>
+        <ul class="bullet-list">
+          ${(conclusion.points || []).map(function(p) { return `<li>${esc(p)}</li>`; }).join("")}
+        </ul>
+      </div>` : ""}
+
+      ${((themes.up && themes.up.length) || (themes.down && themes.down.length)) ? `
+      <div class="card">
+        <h2 class="sec-title">강세 · 약세 업종</h2>
+        <div class="theme-grid">
+          <div class="theme-col">
+            <div class="theme-col-title up">강세 업종</div>
+            ${(themes.up || []).map(function(t) { return `<div class="theme-item"><b>${esc(t.name)}</b> ${t.reason ? `· ${esc(t.reason)}` : ""}</div>`; }).join("")}
+          </div>
+          <div class="theme-col">
+            <div class="theme-col-title down">약세 업종</div>
+            ${(themes.down || []).map(function(t) { return `<div class="theme-item"><b>${esc(t.name)}</b> ${t.reason ? `· ${esc(t.reason)}` : ""}</div>`; }).join("")}
+          </div>
+        </div>
+      </div>` : ""}
+
+      ${news.length ? `
+      <div class="card">
+        <h2 class="sec-title">주요 뉴스</h2>
+        ${news.map(function(n) { return `
+          <a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener">
+            <div class="news-meta">${esc(n.meta)}</div>
+            <div class="news-title">${esc(n.title)}</div>
+          </a>
+        `; }).join("")}
+      </div>` : ""}
+    `;
+  }
+
+  function renderMacro() {
+    var el = document.getElementById("paneMacro");
+    var updated = get("hub_macro_updated", "");
+    var title = get("hub_macro_title", "주요 경제지표");
+    var subtitle = get("hub_macro_subtitle", "");
+    var headline = get("hub_macro_headline", "");
+    var rates = get("hub_macro_rates", []) || [];
+    var insight = get("hub_macro_insight", []) || [];
+    var issues = get("hub_macro_issues", []) || [];
+    var upcoming = get("hub_macro_upcoming", []) || [];
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="head-row">
+          <div class="head-left">
+            <h1 class="head-title">${esc(title)}</h1>
+            <div class="head-sub">${esc(subtitle)}</div>
+          </div>
+          <div class="head-right">
+            <span class="date-badge">${esc(updated)}</span>
+          </div>
+        </div>
+
+        ${headline ? `<div class="banner-box">${esc(headline)}</div>` : ""}
+
+        <div class="grid-2">
+          ${rates.map(function(r) { return `
+            <div class="ind-box">
+              <div class="ind-name">${esc(r.name)}</div>
+              <div class="ind-val ${r.cls === "is-up" ? "up" : r.cls === "is-down" ? "down" : ""}">${esc(r.val)}</div>
+              <div class="ind-chg ${esc(r.chgCls || "")}">${esc(r.chg)}</div>
+            </div>
+          `; }).join("")}
+        </div>
+      </div>
+
+      ${insight.length ? `
+      <div class="card">
+        <h2 class="sec-title">쉬운 해설 · 예상 흐름</h2>
+        <ul class="bullet-list">${insight.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+      </div>` : ""}
+
+      ${issues.length ? `
+      <div class="card">
+        <h2 class="sec-title">시장 영향 포인트</h2>
+        <ul class="bullet-list">${issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+      </div>` : ""}
+
+      ${upcoming.length ? `
+      <div class="card">
+        <h2 class="sec-title">예정된 주요 지표 · 실적 일정</h2>
+        ${upcoming.map(function(u) { return `
+          <div class="cal-row">
+            <span class="cal-when">${esc(u.when)}</span>
+            <span class="cal-name">${esc(u.name)}</span>
+            <span class="cal-status ${String(u.status || "").startsWith("D-") ? "dday" : ""}">${esc(u.status)}</span>
+          </div>
+        `; }).join("")}
+      </div>` : ""}
+    `;
+  }
+
+  var topTabs = document.getElementById("topTabs");
+  var panes = {
+    us: document.getElementById("paneUs"),
+    kr: document.getElementById("paneKr"),
+    macro: document.getElementById("paneMacro")
+  };
+
+  function switchTab(t) {
+    if (!panes[t]) t = "us";
+    try { sessionStorage.setItem("hub_tab", t); } catch (e) { /* 저장 못 해도 동작 */ }
+    topTabs.querySelectorAll(".top-tab").forEach(function(b) {
+      b.classList.toggle("active", b.dataset.tab === t);
+    });
+    Object.keys(panes).forEach(function(k) { panes[k].classList.toggle("active", k === t); });
+  }
+
+  topTabs.querySelectorAll(".top-tab").forEach(function(b) {
+    b.addEventListener("click", function() { switchTab(b.dataset.tab); });
+  });
+
+  // ── 불러오기 ─────────────────────────────────────────────────────────
+  var loadNote = document.getElementById("loadNote");
+  var loadNoteText = document.getElementById("loadNoteText");
+  var retryBtn = document.getElementById("retryBtn");
+
+  function showNote(text, showRetry) {
+    loadNoteText.textContent = text;
+    loadNote.classList.add("show");
+    retryBtn.hidden = !showRetry;
+  }
+  function hideNote() {
+    loadNote.classList.remove("show");
+    retryBtn.hidden = true;
+  }
+
+  function renderAll() {
+    renderUS();
+    renderKR();
+    renderMacro();
+  }
+
+  function loadData(showLoading) {
+    var mySeq = ++loadSeq;
+    if (showLoading && !Object.keys(STORE).length) {
+      showNote("데이터를 불러오는 중…", false);
+    }
+    return fetch(dataUrl(), { cache: "no-store" })
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(json) {
+        if (mySeq !== loadSeq) return;       // 그 사이 더 새 요청이 오면 무시
+        if (!json || typeof json !== "object") throw new Error("잘못된 데이터");
+        STORE = json;
+        renderAll();
+        hideNote();
+      })
+      .catch(function(err) {
+        if (mySeq !== loadSeq) return;
+        console.warn("market.json 불러오기 실패:", err);
+        if (Object.keys(STORE).length) {
+          // 이미 보여 주던 데이터가 있으면 그대로 두고 조용히 다시 시도한다.
+          return;
+        }
+        showNote("데이터를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.", true);
+      });
+  }
+
+  retryBtn.addEventListener("click", function() { loadData(true); });
+
+  // 앱을 다시 열거나 화면에 돌아올 때 최신 데이터로 새로 고친다.
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) loadData(false);
+  });
+  window.addEventListener("pageshow", function(ev) {
+    if (ev.persisted) loadData(false);
+  });
+
+  // 첫 화면: 빈 화면 대신 기본 문구라도 바로 보이게 한 번 그리고, 데이터를 받으면 다시 그린다.
+  renderAll();
+  switchTab((function() {
+    try { return sessionStorage.getItem("hub_tab") || "us"; } catch (e) { return "us"; }
+  })());
+  loadData(true);
+  // 데이터 갱신 시각(매일 3회)에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
+  setInterval(function() { if (!document.hidden) loadData(false); }, 10 * 60 * 1000);
+})();
+</script>
+
+<script>
+/*
+ * 안드로이드 앱(Capacitor)에서 네이티브 Google AdMob 배너를 띄우는 부분.
+ *  - 웹(GitHub Pages)에서는 아무 일도 하지 않고 아래 '하단 배너 광고 영역' 자리표시자가 보인다.
+ *  - 안드로이드 앱에서는 @capacitor-community/admob 플러그인을 호출해 하단에 진짜 배너를 띄운다.
+ *  - 아래 ADMOB_BANNER_ID를 본인 AdMob '배너 광고 단위 ID'로 바꾸면 된다. (README ② 참고)
+ */
+(function() {
+  var ADMOB_BANNER_ID = "ca-app-pub-0000000000000000/0000000000"; // ← 여기에 배너 광고 단위 ID
+
+  function isPlaceholder(id) { return !id || id.indexOf("0000000000") >= 0; }
+
+  function initNativeBanner() {
+    var cap = window.Capacitor;
+    var admob = cap && cap.Plugins && cap.Plugins.AdMob;
+    if (!admob || isPlaceholder(ADMOB_BANNER_ID)) return;
+
+    Promise.resolve()
+      .then(function() { return admob.initialize({ initializeForTesting: false }); })
+      .then(function() {
+        return admob.showBanner({
+          adId: ADMOB_BANNER_ID,
+          adSize: "ADAPTIVE_BANNER",
+          position: "BOTTOM_CENTER",
+          margin: 0
+        });
+      })
+      .then(function() { document.documentElement.classList.add("native-ad"); })
+      .catch(function(err) { console.warn("AdMob 배너를 띄우지 못했습니다:", err); });
+  }
+
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initNativeBanner);
+    } else {
+      initNativeBanner();
+    }
+  }
+})();
+</script>
+</body>
+</html>
