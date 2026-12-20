@@ -159,24 +159,35 @@
   }
   .head-row {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 6px;
     padding-bottom: 10px;
     border-bottom: 2px solid var(--ink);
     margin-bottom: 12px;
   }
+  .head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .head-left { min-width: 0; flex: 1; }
   .head-title {
     margin: 0;
-    font-size: clamp(15px, 4.2vw, 19px);
+    font-size: clamp(17px, 4.5vw, 20px);
     font-weight: 900;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    word-break: keep-all;
+    white-space: nowrap;
+  }
+  .head-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .head-sub {
-    margin-top: 3px;
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
@@ -184,9 +195,8 @@
   }
   .head-right {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+    align-items: center;
+    gap: 6px;
     flex-shrink: 0;
   }
   .date-badge {
@@ -260,11 +270,13 @@
   }
   .idx-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(10px, 2.65vw, 12px);
+    font-size: clamp(11px, 3vw, 12px);
     font-weight: 700;
     text-align: center;
-    margin-top: 2px;
-    white-space: nowrap;
+    margin-top: 3px;
+    line-height: 1.25;
+    white-space: normal;
+    word-break: keep-all;
   }
   .up { color: var(--up); }
   .down { color: var(--down); }
@@ -552,6 +564,10 @@
     return v;
   }
 
+  function fmtChg(s) {
+    return esc(s).replace(/\s*\(/, "<br>(");
+  }
+
   function renderUS() {
     var el = document.getElementById("paneUs");
     var updated = get("hub_us_updated", "");
@@ -565,13 +581,13 @@
     el.innerHTML = `
       <div class="card">
         <div class="head-row">
-          <div class="head-left">
+          <div class="head-top">
             <h1 class="head-title">미국증시 마감 브리핑</h1>
-            <div class="head-sub">${esc(headline.sub || "")}</div>
-          </div>
-          <div class="head-right">
-            <span class="date-badge">${esc(updated)}</span>
             ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
+          </div>
+          <div class="head-meta-row">
+            <span class="head-sub">${esc(headline.sub || "")}</span>
+            <span class="date-badge">${esc(updated)}</span>
           </div>
         </div>
 
@@ -580,7 +596,7 @@
             <div class="idx-box">
               <div class="idx-name">${esc(x.name)}</div>
               <div class="idx-val ${esc(x.dir)}">${esc(x.val)}</div>
-              <div class="idx-chg ${esc(x.dir)}">${esc(x.chg)}</div>
+              <div class="idx-chg ${esc(x.dir)}">${fmtChg(x.chg)}</div>
               ${x.prev ? `<div class="idx-prev-left">전일 ${esc(x.prev)}</div>` : ""}
             </div>
           `; }).join("")}
@@ -641,13 +657,13 @@
     el.innerHTML = `
       <div class="card">
         <div class="head-row">
-          <div class="head-left">
+          <div class="head-top">
             <h1 class="head-title">국내증시 마감 브리핑</h1>
-            <div class="head-sub">${esc(headline.sub || "")}</div>
-          </div>
-          <div class="head-right">
-            <span class="date-badge">${esc(updated)}</span>
             ${headline.mood ? `<span class="mood-badge ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
+          </div>
+          <div class="head-meta-row">
+            <span class="head-sub">${esc(headline.sub || "")}</span>
+            <span class="date-badge">${esc(updated)}</span>
           </div>
         </div>
 
