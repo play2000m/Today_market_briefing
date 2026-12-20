@@ -720,10 +720,10 @@
     border: 1px solid var(--line);
     background: var(--paper);
     color: var(--ink);
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    font-size: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 20px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1622,10 +1622,10 @@
         theme: p.theme || "default",
         font: p.font || "normal",
         order: Array.isArray(p.order) && p.order.length === 3 ? p.order : ["us", "kr", "macro"],
-        noti: p.noti || { us: false, kr: false, macro: false }
+        noti: p.noti || { us: true, kr: true, macro: true }
       };
     } catch (e) {
-      return { theme: "default", font: "normal", order: ["us", "kr", "macro"], noti: { us: false, kr: false, macro: false } };
+      return { theme: "default", font: "normal", order: ["us", "kr", "macro"], noti: { us: true, kr: true, macro: true } };
     }
   }
   var prefs = loadPrefs();
@@ -1726,6 +1726,10 @@
   applyPrefs();
   if (!sessionStorage.getItem("hub_tab")) {
     switchTab(prefs.order[0]);
+  }
+  if (!localStorage.getItem("hub_noti_init_v1")) {
+    try { localStorage.setItem("hub_noti_init_v1", "1"); } catch (e) {}
+    setTimeout(syncLocalNotifications, 2200);
   }
 })();
 </script>
