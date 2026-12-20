@@ -35,14 +35,6 @@
     margin: 0 auto;
     padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
   }
-  html.is-native .wrap {
-    padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
-    padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
-  }
-  html.is-native .ad-bar {
-    bottom: max(48px, env(safe-area-inset-bottom));
-    padding-bottom: 6px;
-  }
   .brand-bar {
     display: flex;
     align-items: center;
@@ -935,7 +927,7 @@
           adId: ADMOB_BANNER_ID,
           adSize: "ADAPTIVE_BANNER",
           position: "BOTTOM_CENTER",
-          margin: 48
+          margin: 0
         });
       })
       .catch(function(err) { console.warn("AdMob 배너를 띄우지 못했습니다:", err); });
