@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FAF8F3">
 <title>미국·국내 증시 한눈에</title>
+<script>
+  if (location.hostname === "localhost" || location.protocol === "capacitor:" || window.Capacitor) {
+    document.documentElement.classList.add("is-native");
+  }
+</script>
 <meta name="description" content="미국증시·국내증시·경제지표를 한 화면에서 보는 참고용 증시 브리핑 앱">
 <style>
   :root {
@@ -34,6 +39,14 @@
     max-width: 680px;
     margin: 0 auto;
     padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
+  }
+  html.is-native .wrap {
+    padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
+    padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
+  }
+  html.is-native .ad-bar {
+    bottom: max(48px, env(safe-area-inset-bottom));
+    padding-bottom: 6px;
   }
   .brand-bar {
     display: flex;
@@ -927,7 +940,7 @@
           adId: ADMOB_BANNER_ID,
           adSize: "ADAPTIVE_BANNER",
           position: "BOTTOM_CENTER",
-          margin: 0
+          margin: 48
         });
       })
       .catch(function(err) { console.warn("AdMob 배너를 띄우지 못했습니다:", err); });
