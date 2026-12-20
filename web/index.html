@@ -1606,11 +1606,11 @@
   // 데이터 갱신 시각(매일 3회)에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
   setInterval(function() { if (!document.hidden) loadData(false); }, 10 * 60 * 1000);
 
-  // ── 스플래시 (2.5초 후 페이드아웃) & 설정 관리 ──────────────────────
+  // ── 스플래시 (2초 후 페이드아웃) & 설정 관리 ──────────────────────
   (function() {
     var sp = document.getElementById("splashScreen");
     if (sp) {
-      setTimeout(function() { sp.classList.add("hide"); }, 2500);
+      setTimeout(function() { sp.classList.add("hide"); }, 2000);
     }
   })();
 
