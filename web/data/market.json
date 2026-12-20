@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-20T17:44:57+09:00",
+  "updated_at": "2026-12-20T17:47:00+09:00",
   "hub_us_updated": "2026.12.19 (토) KST 06:00 정규장 마감 기준",
   "hub_us_headline": {
     "sub": "다우 +1.23% · 나스닥 +1.92%",
@@ -476,7 +476,7 @@
     }
   ],
   "hub_us_earnings": {
-    "updated_at": "2026-12-20T17:45:02+09:00",
+    "updated_at": "2026-12-20T17:47:04+09:00",
     "upcoming": [
       {
         "when": "01/14 15:00",
@@ -521,8 +521,8 @@
       }
     ]
   },
-  "hub_us_updated_at": "2026-12-20T17:44:57+09:00",
-  "hub_kr_updated_at": "2026-12-20T17:44:57+09:00",
+  "hub_us_updated_at": "2026-12-20T17:47:00+09:00",
+  "hub_kr_updated_at": "2026-12-20T17:47:00+09:00",
   "hub_macro_past": [
     {
       "date": "2026-12-18",
@@ -581,7 +581,7 @@
       "has_briefing": true
     }
   ],
-  "hub_macro_updated_at": "2026-12-20T17:44:57+09:00",
+  "hub_macro_updated_at": "2026-12-20T17:47:00+09:00",
   "hub_us_top_stocks": [
     {
       "rank": "시총1위",
