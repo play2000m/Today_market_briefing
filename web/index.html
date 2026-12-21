@@ -881,6 +881,32 @@
     overflow: hidden;
     margin-bottom: 4px;
   }
+  .etf-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 46px 6px 12px;
+    background: #F7F9FC;
+    border-bottom: 1px solid #E5EBF3;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6B7280;
+    letter-spacing: -0.02em;
+  }
+  .etf-col-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .etf-col-head-rank {
+    width: 24px;
+    text-align: center;
+  }
+  html[data-theme="dark"] .etf-col-head {
+    background: #1A2332;
+    border-bottom-color: #232D3F;
+    color: #94A3B8;
+  }
   /* 해외ETF 슬림 행 (미국증시 시총 Top10 행과 같은 밀도) — 개별 박스 없이 카드 안 구분선 */
   .etf-item {
     background: transparent;
@@ -3246,15 +3272,16 @@
 
     // 상단: 즐겨찾기 섹션(rank 오름차순) / 하단: 오늘의 해외 ETF Top100(전체, rank 1위부터 빠짐없이)
     // 섹션별로 행을 하나의 흰 카드(.etf-group-card)로 묶고 행 사이는 얇은 구분선으로만 나눈다
+    const colHeadHtml = `<div class="etf-col-head"><div class="etf-col-head-left"><span class="etf-col-head-rank">순위</span><span>종목명</span></div><span>예상 등락 · 예상가</span></div>`;
     let out = "";
     if (favItems.length) {
       out += `<div class="etf-sec-title fav">즐겨찾기</div>`;
-      out += `<div class="etf-group-card">${favItems.map(x => rowHtml(x, "fav")).join("")}</div>`;
+      out += `<div class="etf-group-card">${colHeadHtml}${favItems.map(x => rowHtml(x, "fav")).join("")}</div>`;
     }
     if (showRankSection && filtered.length) {
       if (favItems.length) out += `<div class="etf-sec-divider"></div>`;
       out += `<div class="etf-sec-title">오늘의 해외 ETF Top100</div>`;
-      out += `<div class="etf-group-card">${filtered.map(x => rowHtml(x, "all")).join("")}</div>`;
+      out += `<div class="etf-group-card">${colHeadHtml}${filtered.map(x => rowHtml(x, "all")).join("")}</div>`;
     }
     box.innerHTML = out;
   }
