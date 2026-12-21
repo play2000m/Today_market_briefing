@@ -47,65 +47,6 @@
     --flat: #94A3B8;
     --accent: #3B82F6;
   }
-  /* 기본(보통) = 보기 편한 크기 — 좁은 고정 칸은 밀림 방지 상한 유지 */
-  body { font-size: 16px; }
-  .headline { font-size: 16.5px; }
-  .sec-title { font-size: 15px; }
-  .bullet-list li { font-size: 15px; line-height: 1.58; }
-  .news-title { font-size: 15px; line-height: 1.45; }
-  .conclusion-box { font-size: 14.5px; line-height: 1.55; }
-  .us-guide, .etf-basis, .etf-hint { font-size: 13px; }
-  .stock-name { font-size: 13.5px; }
-  .etf-name { font-size: 14px; }
-  .etf-name.sm { font-size: 12.5px; }
-  .etf-name.xs { font-size: 11.5px; }
-  .etf-div, .etf-calc-tbl td, .etf-comp-table td { font-size: 13.5px; }
-  .info-story, .info-list li { font-size: 15px; line-height: 1.68; }
-  .macro-desc, .macro-note { font-size: 14px; }
-
-  /* 작게 */
-  html[data-font="small"] body { font-size: 14.5px; }
-  html[data-font="small"] .headline { font-size: 15px; }
-  html[data-font="small"] .sec-title { font-size: 13.5px; }
-  html[data-font="small"] .bullet-list li { font-size: 13.5px; line-height: 1.55; }
-  html[data-font="small"] .news-title { font-size: 13.5px; }
-  html[data-font="small"] .conclusion-box { font-size: 13.5px; }
-  html[data-font="small"] .us-guide,
-  html[data-font="small"] .etf-basis,
-  html[data-font="small"] .etf-hint { font-size: 12px; }
-  html[data-font="small"] .stock-name { font-size: 12.5px; }
-  html[data-font="small"] .etf-name { font-size: 13px; }
-  html[data-font="small"] .etf-name.sm { font-size: 11.5px; }
-  html[data-font="small"] .etf-name.xs { font-size: 10.5px; }
-  html[data-font="small"] .etf-div,
-  html[data-font="small"] .etf-calc-tbl td,
-  html[data-font="small"] .etf-comp-table td { font-size: 12.5px; }
-  html[data-font="small"] .info-story,
-  html[data-font="small"] .info-list li { font-size: 14px; }
-  html[data-font="small"] .macro-desc,
-  html[data-font="small"] .macro-note { font-size: 13px; }
-
-  /* 크게 (밀림·잘림 방지: 3대 지수·시총·ETF 행 폭 상한 유지) */
-  html[data-font="large"] body { font-size: 17.5px; }
-  html[data-font="large"] .headline { font-size: 18px; }
-  html[data-font="large"] .sec-title { font-size: 16px; }
-  html[data-font="large"] .bullet-list li { font-size: 16.5px; line-height: 1.62; }
-  html[data-font="large"] .news-title { font-size: 16px; }
-  html[data-font="large"] .conclusion-box { font-size: 16px; }
-  html[data-font="large"] .us-guide,
-  html[data-font="large"] .etf-basis,
-  html[data-font="large"] .etf-hint { font-size: 13.8px; }
-  html[data-font="large"] .stock-name { font-size: 14px; }
-  html[data-font="large"] .etf-name { font-size: 14.5px; }
-  html[data-font="large"] .etf-name.sm { font-size: 13px; }
-  html[data-font="large"] .etf-name.xs { font-size: 12px; }
-  html[data-font="large"] .etf-div,
-  html[data-font="large"] .etf-calc-tbl td,
-  html[data-font="large"] .etf-comp-table td { font-size: 14.5px; }
-  html[data-font="large"] .info-story,
-  html[data-font="large"] .info-list li { font-size: 16px; }
-  html[data-font="large"] .macro-desc,
-  html[data-font="large"] .macro-note { font-size: 15px; }
 
   html.is-native .wrap {
     padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
@@ -1943,6 +1884,131 @@
     padding: 6px 14px;
     border-radius: 999px;
   }
+
+  /* ── 전 화면 글자 크기 3단계 (작게 / 보통 / 크게) · 최하단 배치로 덮어쓰기 방지 ── */
+  /* 기본(보통) */
+  body { font-size: 15.5px; }
+  .top-tab { font-size: 12.8px; padding-left: 4px; padding-right: 4px; }
+  .headline { font-size: 16.5px; }
+  .sec-title { font-size: 14.5px; }
+  .banner-box { font-size: 15px; }
+  .bullet-list, .bullet-list li { font-size: 14.5px; line-height: 1.58; }
+  .news-title { font-size: 14.5px; line-height: 1.45; }
+  .news-meta { font-size: 11.5px; }
+  .conclusion-box { font-size: 14.5px; line-height: 1.55; }
+  .us-guide, .etf-basis, .etf-hint { font-size: 12.5px; }
+  .theme-col-title { font-size: 13px; }
+  .theme-item { font-size: 13.5px; }
+  .idx-name { font-size: 11.5px; }
+  .idx-val { font-size: 15.5px; }
+  .idx-chg { font-size: 11.5px; }
+  .ind-name { font-size: 12px; }
+  .ind-val { font-size: 15px; }
+  .stock-name { font-size: 13.2px; }
+  .stock-price { font-size: 13.2px; }
+  .stock-chg { font-size: 11.5px; }
+  .stock-cap { font-size: 10.5px; }
+  .etf-name { font-size: 13.8px; }
+  .etf-name-sm { font-size: 12.2px; }
+  .etf-name-xs { font-size: 11.2px; }
+  .etf-div, .etf-calc-row .k, .etf-calc-row .v, .etf-hold-name, .etf-hold-w, .etf-hold-c { font-size: 12.5px; }
+  .info-h { font-size: 15px; }
+  .info-story p, .info-p, .info-list, .info-list li { font-size: 14.5px; line-height: 1.68; }
+  .info-tab-name { font-size: 13px; }
+  .info-tab-desc { font-size: 13.5px; }
+  .cal-subtitle, .cal-toggle, .cal-empty, .earn-label { font-size: 13px; }
+
+  /* 작게 */
+  html[data-font="small"] body { font-size: 14px; }
+  html[data-font="small"] .top-tab { font-size: 12px; }
+  html[data-font="small"] .headline { font-size: 15px; }
+  html[data-font="small"] .sec-title { font-size: 13px; }
+  html[data-font="small"] .banner-box { font-size: 13.8px; }
+  html[data-font="small"] .bullet-list,
+  html[data-font="small"] .bullet-list li { font-size: 13.2px; line-height: 1.54; }
+  html[data-font="small"] .news-title { font-size: 13.2px; }
+  html[data-font="small"] .news-meta { font-size: 10.8px; }
+  html[data-font="small"] .conclusion-box { font-size: 13.2px; }
+  html[data-font="small"] .us-guide,
+  html[data-font="small"] .etf-basis,
+  html[data-font="small"] .etf-hint { font-size: 11px; }
+  html[data-font="small"] .theme-col-title { font-size: 12px; }
+  html[data-font="small"] .theme-item { font-size: 12.2px; }
+  html[data-font="small"] .idx-name { font-size: 10.8px; }
+  html[data-font="small"] .idx-val { font-size: 14.5px; }
+  html[data-font="small"] .idx-chg { font-size: 10.8px; }
+  html[data-font="small"] .ind-name { font-size: 11px; }
+  html[data-font="small"] .ind-val { font-size: 14px; }
+  html[data-font="small"] .stock-name { font-size: 12.2px; }
+  html[data-font="small"] .stock-price { font-size: 12.2px; }
+  html[data-font="small"] .stock-chg { font-size: 10.8px; }
+  html[data-font="small"] .stock-cap { font-size: 9.8px; }
+  html[data-font="small"] .etf-name { font-size: 12.8px; }
+  html[data-font="small"] .etf-name-sm { font-size: 11.4px; }
+  html[data-font="small"] .etf-name-xs { font-size: 10.4px; }
+  html[data-font="small"] .etf-div,
+  html[data-font="small"] .etf-calc-row .k,
+  html[data-font="small"] .etf-calc-row .v,
+  html[data-font="small"] .etf-hold-name,
+  html[data-font="small"] .etf-hold-w,
+  html[data-font="small"] .etf-hold-c { font-size: 11.5px; }
+  html[data-font="small"] .info-h { font-size: 14px; }
+  html[data-font="small"] .info-story p,
+  html[data-font="small"] .info-p,
+  html[data-font="small"] .info-list,
+  html[data-font="small"] .info-list li { font-size: 13px; }
+  html[data-font="small"] .info-tab-name { font-size: 12px; }
+  html[data-font="small"] .info-tab-desc { font-size: 12.2px; }
+  html[data-font="small"] .cal-subtitle,
+  html[data-font="small"] .cal-toggle,
+  html[data-font="small"] .cal-empty,
+  html[data-font="small"] .earn-label { font-size: 12px; }
+
+  /* 크게 (칸 밀림·줄바꿈 방지 상한 적용) */
+  html[data-font="large"] body { font-size: 17px; }
+  html[data-font="large"] .top-tab { font-size: 13.5px; letter-spacing: -0.03em; }
+  html[data-font="large"] .headline { font-size: 18px; }
+  html[data-font="large"] .sec-title { font-size: 16px; }
+  html[data-font="large"] .banner-box { font-size: 16.2px; }
+  html[data-font="large"] .bullet-list,
+  html[data-font="large"] .bullet-list li { font-size: 16px; line-height: 1.62; }
+  html[data-font="large"] .news-title { font-size: 15.8px; }
+  html[data-font="large"] .news-meta { font-size: 12.5px; }
+  html[data-font="large"] .conclusion-box { font-size: 16px; }
+  html[data-font="large"] .us-guide,
+  html[data-font="large"] .etf-basis,
+  html[data-font="large"] .etf-hint { font-size: 13.5px; }
+  html[data-font="large"] .theme-col-title { font-size: 14px; }
+  html[data-font="large"] .theme-item { font-size: 14.5px; }
+  html[data-font="large"] .idx-name { font-size: 12.2px; }
+  html[data-font="large"] .idx-val { font-size: 16.5px; }
+  html[data-font="large"] .idx-chg { font-size: 12px; }
+  html[data-font="large"] .ind-name { font-size: 12.8px; }
+  html[data-font="large"] .ind-val { font-size: 16px; }
+  html[data-font="large"] .stock-name { font-size: 13.8px; }
+  html[data-font="large"] .stock-price { font-size: 13.8px; }
+  html[data-font="large"] .stock-chg { font-size: 12px; }
+  html[data-font="large"] .stock-cap { font-size: 11px; }
+  html[data-font="large"] .etf-name { font-size: 14.4px; }
+  html[data-font="large"] .etf-name-sm { font-size: 12.8px; }
+  html[data-font="large"] .etf-name-xs { font-size: 11.8px; }
+  html[data-font="large"] .etf-div,
+  html[data-font="large"] .etf-calc-row .k,
+  html[data-font="large"] .etf-calc-row .v,
+  html[data-font="large"] .etf-hold-name,
+  html[data-font="large"] .etf-hold-w,
+  html[data-font="large"] .etf-hold-c { font-size: 13.5px; }
+  html[data-font="large"] .info-h { font-size: 16px; }
+  html[data-font="large"] .info-story p,
+  html[data-font="large"] .info-p,
+  html[data-font="large"] .info-list,
+  html[data-font="large"] .info-list li { font-size: 16px; }
+  html[data-font="large"] .info-tab-name { font-size: 14px; }
+  html[data-font="large"] .info-tab-desc { font-size: 14.5px; }
+  html[data-font="large"] .cal-subtitle,
+  html[data-font="large"] .cal-toggle,
+  html[data-font="large"] .cal-empty,
+  html[data-font="large"] .earn-label { font-size: 14px; }
 
 </style>
 </head>
