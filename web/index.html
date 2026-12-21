@@ -2428,11 +2428,12 @@
       const divUp = (x.div_upcoming && Number(x.div_upcoming.amount) > 0) ? x.div_upcoming : null;
       const divUpLabel = divUp ? (divUp.label || (divUp.date ? fmtDivMD(divUp.date) : "")) : "";
       const divTag = divUp ? `<span class="etf-tag etf-tag-div">배당 ${fmtNum(divUp.amount)}원${divUpLabel ? `(${esc(divUpLabel)})` : ""}</span>` : "";
-      // 아코디언 분배금 박스: 예정 분배금(지급 전) + 최근 분배 이력(최대 3건, 'YY년 M/D:금액원' 형식).
+      // 아코디언 분배금 박스: 예정 분배금(지급 전) + 최근 분배 이력(최대 2건, 'YY년 M/D:금액원' 형식).
+      // 360px 폰 폭에서도 '최근 분배 이력' 줄이 2줄로 넘어가지 않도록 최신 2건만 표시한다.
       // 분배 이력이 없는 종목도 '최근 분배 이력: 없음'을 같은 자리에 표시한다.
       const divHist = (Array.isArray(x.div_history) ? x.div_history : [])
         .filter(h => h && h.date && h.amount !== undefined && h.amount !== null && !isNaN(Number(h.amount)))
-        .slice(0, 3);
+        .slice(0, 2);
       const divUpRec = divUp && divUp.rec_date ? ` · 기준일 ${esc(fmtDivMD(divUp.rec_date))}` : "";
       const divUpWhen = divUpLabel ? `지급예정 ${esc(divUpLabel)}` : "지급일 미정";
       const divUpLine = divUp
