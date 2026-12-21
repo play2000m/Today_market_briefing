@@ -47,58 +47,65 @@
     --flat: #94A3B8;
     --accent: #3B82F6;
   }
-  /* 기본(보통) 가독성 한 단계 상향 — 좁은 고정 칸은 밀림 방지를 위해 유지 */
-  body { font-size: 14.5px; }
-  .bullet-list li { font-size: 13.5px; line-height: 1.55; }
-  .news-title { font-size: 13.5px; line-height: 1.45; }
-  .conclusion-box { font-size: 13.5px; line-height: 1.55; }
-  .us-guide, .etf-basis, .etf-hint { font-size: 12px; }
-  .etf-div, .etf-calc-tbl td, .etf-comp-table td { font-size: 12.5px; }
-  .info-story, .info-list li { font-size: 14px; line-height: 1.68; }
+  /* 기본(보통) = 이전 '크게' 수준으로 상향 — 좁은 고정 칸은 밀림 방지 상한 유지 */
+  body { font-size: 16px; }
+  .headline { font-size: 16.5px; }
+  .sec-title { font-size: 15px; }
+  .bullet-list li { font-size: 15px; line-height: 1.58; }
+  .news-title { font-size: 15px; line-height: 1.45; }
+  .conclusion-box { font-size: 14.5px; line-height: 1.55; }
+  .us-guide, .etf-basis, .etf-hint { font-size: 13px; }
+  .stock-name { font-size: 13.5px; }
+  .etf-name { font-size: 14px; }
+  .etf-name.sm { font-size: 12.5px; }
+  .etf-name.xs { font-size: 11.5px; }
+  .etf-div, .etf-calc-tbl td, .etf-comp-table td { font-size: 13.5px; }
+  .info-story, .info-list li { font-size: 15px; line-height: 1.68; }
+  .macro-desc, .macro-note { font-size: 14px; }
 
   /* 크게 */
-  html[data-font="large"] body { font-size: 16px; }
-  html[data-font="large"] .headline { font-size: 16.5px; }
-  html[data-font="large"] .sec-title { font-size: 15px; }
-  html[data-font="large"] .bullet-list li { font-size: 15px; line-height: 1.58; }
-  html[data-font="large"] .news-title { font-size: 15px; }
-  html[data-font="large"] .conclusion-box { font-size: 14.5px; }
+  html[data-font="large"] body { font-size: 17px; }
+  html[data-font="large"] .headline { font-size: 17.5px; }
+  html[data-font="large"] .sec-title { font-size: 15.8px; }
+  html[data-font="large"] .bullet-list li { font-size: 16px; line-height: 1.6; }
+  html[data-font="large"] .news-title { font-size: 15.8px; }
+  html[data-font="large"] .conclusion-box { font-size: 15.5px; }
   html[data-font="large"] .us-guide,
   html[data-font="large"] .etf-basis,
-  html[data-font="large"] .etf-hint { font-size: 13px; }
-  html[data-font="large"] .stock-name { font-size: 13.5px; }
-  html[data-font="large"] .etf-name { font-size: 14px; }
-  html[data-font="large"] .etf-name.sm { font-size: 12.5px; }
-  html[data-font="large"] .etf-name.xs { font-size: 11.5px; }
+  html[data-font="large"] .etf-hint { font-size: 13.5px; }
+  html[data-font="large"] .stock-name { font-size: 13.8px; }
+  html[data-font="large"] .etf-name { font-size: 14.3px; }
+  html[data-font="large"] .etf-name.sm { font-size: 12.8px; }
+  html[data-font="large"] .etf-name.xs { font-size: 11.8px; }
   html[data-font="large"] .etf-div,
   html[data-font="large"] .etf-calc-tbl td,
-  html[data-font="large"] .etf-comp-table td { font-size: 13.5px; }
+  html[data-font="large"] .etf-comp-table td { font-size: 14px; }
   html[data-font="large"] .info-story,
-  html[data-font="large"] .info-list li { font-size: 15px; }
+  html[data-font="large"] .info-list li { font-size: 15.8px; }
   html[data-font="large"] .macro-desc,
-  html[data-font="large"] .macro-note { font-size: 14px; }
+  html[data-font="large"] .macro-note { font-size: 14.8px; }
 
   /* 아주 크게 (밀림·잘림 방지: 3대 지수·시총·ETF 행 폭 상한 유지) */
-  html[data-font="xlarge"] body { font-size: 17.5px; }
-  html[data-font="xlarge"] .headline { font-size: 18px; }
-  html[data-font="xlarge"] .sec-title { font-size: 16px; }
-  html[data-font="xlarge"] .bullet-list li { font-size: 16.5px; line-height: 1.62; }
-  html[data-font="xlarge"] .news-title { font-size: 16px; }
-  html[data-font="xlarge"] .conclusion-box { font-size: 16px; }
+  html[data-font="xlarge"] body { font-size: 18px; }
+  html[data-font="xlarge"] .headline { font-size: 18.5px; }
+  html[data-font="xlarge"] .sec-title { font-size: 16.5px; }
+  html[data-font="xlarge"] .bullet-list li { font-size: 17px; line-height: 1.64; }
+  html[data-font="xlarge"] .news-title { font-size: 16.5px; }
+  html[data-font="xlarge"] .conclusion-box { font-size: 16.5px; }
   html[data-font="xlarge"] .us-guide,
   html[data-font="xlarge"] .etf-basis,
   html[data-font="xlarge"] .etf-hint { font-size: 14px; }
-  html[data-font="xlarge"] .stock-name { font-size: 13.8px; }
-  html[data-font="xlarge"] .etf-name { font-size: 14.5px; }
+  html[data-font="xlarge"] .stock-name { font-size: 14px; }
+  html[data-font="xlarge"] .etf-name { font-size: 14.6px; }
   html[data-font="xlarge"] .etf-name.sm { font-size: 13px; }
-  html[data-font="xlarge"] .etf-name.xs { font-size: 11.8px; }
+  html[data-font="xlarge"] .etf-name.xs { font-size: 12px; }
   html[data-font="xlarge"] .etf-div,
   html[data-font="xlarge"] .etf-calc-tbl td,
-  html[data-font="xlarge"] .etf-comp-table td { font-size: 14.5px; }
+  html[data-font="xlarge"] .etf-comp-table td { font-size: 14.8px; }
   html[data-font="xlarge"] .info-story,
-  html[data-font="xlarge"] .info-list li { font-size: 16px; }
+  html[data-font="xlarge"] .info-list li { font-size: 16.5px; }
   html[data-font="xlarge"] .macro-desc,
-  html[data-font="xlarge"] .macro-note { font-size: 15px; }
+  html[data-font="xlarge"] .macro-note { font-size: 15.5px; }
 
   html.is-native .wrap {
     padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
