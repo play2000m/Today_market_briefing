@@ -2311,7 +2311,6 @@
       ${(headline.sub || headline.mood) ? `
       <div class="us-headline-card">
         <div class="us-headline-text">${esc(headline.sub || "")}</div>
-        ${headline.mood ? `<span class="mood-pill ${esc(headline.dir || "")}">${esc(headline.mood)}</span>` : ""}
       </div>` : ""}
 
       <div class="grid-3">
@@ -2446,7 +2445,6 @@
       ${(headline.sub || moodHtml) ? `
       <div class="us-headline-card">
         <div class="us-headline-text">${esc(headline.sub || "")}</div>
-        ${moodHtml ? `<span class="mood-pill" style="background:#FFFFFF;border-color:var(--line);text-align:center;line-height:1.3;">${moodHtml}</span>` : ""}
       </div>` : ""}
 
       <div class="grid-2">
