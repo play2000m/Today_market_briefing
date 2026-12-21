@@ -2833,6 +2833,21 @@
     const hi = (high >= 0 ? "+" : "") + high;
     return `${lo}%~${hi}%`;
   }
+  function fmtChgRangeHtml(center, err) {
+    if (center === null || center === undefined || err === null || err === undefined
+        || isNaN(Number(center)) || isNaN(Number(err))) {
+      return `<span class="${pctCls(center)}">${fmtPct(center)}</span>`;
+    }
+    const c = Number(center), e = Math.abs(Number(err));
+    const width = Math.max(1, Math.round(e * 2));
+    const low = Math.round(c - e);
+    const high = low + width;
+    const loCls = low > 0 ? "up" : low < 0 ? "down" : "flat";
+    const hiCls = high > 0 ? "up" : high < 0 ? "down" : "flat";
+    const lo = (low >= 0 ? "+" : "") + low;
+    const hi = (high >= 0 ? "+" : "") + high;
+    return `<span class="${loCls}">${lo}%</span><span class="flat">~</span><span class="${hiCls}">${hi}%</span>`;
+  }
 
   function loadEtfFavs() {
     try {
@@ -3270,7 +3285,7 @@
       const estHigh = (x.est_high !== undefined && x.est_high !== null) ? x.est_high : x.est_price;
       const hasErr = x.err_pct !== undefined && x.err_pct !== null && !isNaN(Number(x.err_pct));
       const errPct = hasErr ? Number(x.err_pct) : null;
-      const chgRange = v => hasErr ? fmtChgRange(v, errPct) : fmtPct(v);
+      const chgRangeHtml = v => hasErr ? fmtChgRangeHtml(v, errPct) : `<span class="${pctCls(v)}">${fmtPct(v)}</span>`;
       const rankNo = (x.rank !== undefined && x.rank !== null) ? x.rank : "";
       const coverage = Number(x.coverage);
       const covTxt = isNaN(coverage) ? "—" : coverage.toFixed(1) + "%";
@@ -3311,7 +3326,7 @@
           <div class="etf-calc-sep"></div>
           <div class="etf-calc-row main">
             <span class="k">${mainLabel}</span>
-            <span class="v"><b>${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</b> <span class="${estCls}">${chgRange(mainChg)}</span></span>
+            <span class="v"><b>${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</b> ${chgRangeHtml(mainChg)}</span>
           </div>
           ${x.note ? `<div class="etf-calc-note">${esc(x.note)}</div>` : ""}
         </div>`;
@@ -3339,7 +3354,7 @@
               </div>
             </div>
             <div class="etf-right">
-              <span class="etf-chg ${estCls}">${chgRange(mainChg)}</span>
+              <span class="etf-chg">${chgRangeHtml(mainChg)}</span>
               <span class="etf-range">${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</span>
             </div>
           </div>
