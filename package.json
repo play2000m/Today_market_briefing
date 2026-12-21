@@ -1,0 +1,20 @@
+{
+  "name": "today_market_briefing-main",
+  "version": "1.0.0",
+  "description": "미국증시·국내증시·경제지표를 한 화면에서 보는 작은 웹앱과, 그것을 **구글 플레이스토어 안드로이드 앱(.aab)** 으로 출시하고 **Google AdMob 배너 광고**로 수익화하기 위한 안내서입니다. 서버·클라우드 비용은 0원이고, 시세는 하루 3번 자동으로 갱신됩니다.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.1",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1"
+  }
+}
