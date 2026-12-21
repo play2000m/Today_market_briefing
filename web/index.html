@@ -2234,7 +2234,7 @@
         <input type="checkbox" class="switch-inp" id="notiKr">
       </label>
       <label class="set-row">
-        <span>미국 경제지표 (매일 22:55)</span>
+        <span>경제지표 발표 (일정 있는 날만)</span>
         <input type="checkbox" class="switch-inp" id="notiMacro">
       </label>
     </div>
@@ -3628,7 +3628,9 @@
       .then(function() { return ln.requestPermissions ? ln.requestPermissions() : { display: "granted" }; })
       .then(function(res) {
         if (res && res.display && res.display !== "granted") return;
-        return ln.cancel({ notifications: [{ id: 101 }, { id: 102 }, { id: 103 }, { id: 104 }, { id: 105 }, { id: 201 }, { id: 202 }, { id: 203 }, { id: 204 }, { id: 205 }, { id: 301 }] })
+        var cancelIds = [101,102,103,104,105,201,202,203,204,205];
+        for (var cid = 301; cid <= 330; cid++) cancelIds.push(cid);
+        return ln.cancel({ notifications: cancelIds.map(function(id) { return { id: id }; }) })
           .catch(function() {})
           .then(function() {
             var list = [];
@@ -3643,7 +3645,28 @@
               });
             }
             if (prefs.noti.macro) {
-              list.push({ id: 301, title: "3분증시 · 경제지표 업데이트", body: "미국 주요 경제지표 발표 결과가 반영됐어요.", schedule: { on: { hour: 22, minute: 55 }, repeats: true } });
+              var upcoming = [];
+              try { upcoming = JSON.parse(localStorage.getItem("hub_macro_upcoming") || "[]"); } catch (e) { upcoming = []; }
+              var nowMs = Date.now();
+              var mIdx = 0;
+              upcoming.forEach(function(ev) {
+                if (mIdx >= 20 || !ev || !ev.date || !ev.name) return;
+                var dParts = String(ev.date).split("-");
+                if (dParts.length !== 3) return;
+                var yr = parseInt(dParts[0], 10), mo = parseInt(dParts[1], 10) - 1, dy = parseInt(dParts[2], 10);
+                var hh = 9, mm = 0;
+                var tm = String(ev.when || "").match(/(\d{1,2}):(\d{2})/);
+                if (tm) { hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10); }
+                var fireAt = new Date(yr, mo, dy, hh, mm + 15, 0, 0);
+                if (isNaN(fireAt.getTime()) || fireAt.getTime() <= nowMs) return;
+                list.push({
+                  id: 301 + mIdx,
+                  title: "3분증시 · 경제지표 발표",
+                  body: String(ev.name) + " 발표 결과를 확인해 보세요.",
+                  schedule: { at: fireAt }
+                });
+                mIdx++;
+              });
             }
             if (list.length) return ln.schedule({ notifications: list });
           });
