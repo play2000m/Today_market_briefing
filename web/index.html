@@ -49,7 +49,7 @@
   }
 
   html.is-native .wrap {
-    padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
+    padding-top: max(50px, calc(18px + env(safe-area-inset-top)));
     padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
   }
   html.is-native .ad-bar {
@@ -2048,9 +2048,21 @@
   html[data-theme="dark"] .etf-calc-row .v .ko,
   html[data-theme="dark"] .etf-calc-note,
   html[data-theme="dark"] .etf-basis-title,
-  html[data-theme="dark"] .etf-basis-update .etf-upd-cycle { color: var(--ink-2); }
+  html[data-theme="dark"] .etf-basis-update .etf-upd-cycle,
+  html[data-theme="dark"] .etf-basis-update .etf-upd-cycle b { color: var(--ink-2); }
+  html[data-theme="dark"] .top-tab.active {
+    background: #3B4D6B;
+    color: #FFFFFF;
+  }
+  html[data-theme="dark"] .etf-row.open,
+  html[data-theme="dark"] .etf-row.open .etf-row-head {
+    background: var(--ivory);
+  }
   html[data-theme="dark"] .etf-chart-box {
     background: #FFFFFF;
+    color: #111827;
+  }
+  html[data-theme="dark"] .etf-chart-box .etf-chart-title {
     color: #111827;
   }
 
