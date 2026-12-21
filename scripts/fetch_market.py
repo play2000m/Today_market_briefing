@@ -985,6 +985,15 @@ def update_macro(old: dict, new: dict) -> int:
 
 
 def main(argv=None) -> int:
+    # 2026-12-21: GitHub Actions의 push/schedule 자동 실행은 피클 브리핑이 동기화한
+    # market.json(해외ETF·정리 요약 포함)을 덮어쓰지 않도록 건너뛴다.
+    # (cron 지연으로 장중 수치가 덮어써진 사고 이후 · 수동 workflow_dispatch(--mode)와 로컬 실행만 갱신)
+    args_for_check = sys.argv[1:] if argv is None else list(argv)
+    if os.environ.get("GITHUB_EVENT_NAME") in ("push", "schedule") and not any(
+        str(a) == "--mode" or str(a).startswith("--mode=") for a in args_for_check
+    ):
+        log("GitHub push/schedule 자동 갱신은 건너뜁니다 — 브리핑 동기화 market.json을 보존합니다.")
+        return 0
     mode = parse_mode(argv)
     log(f"갱신 모드: {mode} ({MODE_LABELS[mode]})")
     old = load_existing()

@@ -10,7 +10,7 @@
     document.documentElement.classList.add("is-native");
   }
 </script>
-<meta name="description" content="미국증시·국내증시·경제지표를 한 화면에서 보는 참고용 증시 브리핑 앱">
+<meta name="description" content="미국증시·국내증시·해외ETF·경제지표를 한 화면에서 보는 참고용 증시 브리핑 앱">
 <style>
   :root {
     --bg: #F2F5F9;
@@ -26,6 +26,7 @@
     --flat: #5A6270;
     --accent: #10284B;
   }
+
   html[data-theme="ivory"] {
     --bg: #FAF7F2;
     --paper: #FFFDF9;
@@ -51,6 +52,16 @@
   html[data-font="large"] .bullet-list li { font-size: 13.5px; }
   html[data-font="large"] .news-title { font-size: 13.5px; }
   html[data-font="large"] .us-guide { font-size: 12px; }
+
+  html.is-native .wrap {
+    padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
+    padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
+  }
+  html.is-native .ad-bar {
+    bottom: max(48px, env(safe-area-inset-bottom));
+    padding-bottom: 6px;
+  }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
@@ -66,66 +77,64 @@
     margin: 0 auto;
     padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
   }
-  html.is-native .wrap {
-    padding-top: max(40px, calc(12px + env(safe-area-inset-top)));
-    padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
-  }
-  html.is-native .ad-bar {
-    bottom: max(48px, env(safe-area-inset-bottom));
-    padding-bottom: 6px;
-  }
   .brand-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 2px 7px;
+    padding: 2px 2px 10px;
   }
   .brand-name {
+    flex-shrink: 0;
     font-size: 16px;
     font-weight: 900;
     letter-spacing: -0.02em;
     color: var(--ink);
-    white-space: nowrap;
-    flex-shrink: 0;
   }
-  /* 정규장 마감 기준(탭 헤더의 date-badge)과 구분되는 자동 업데이트 기준 시각 */
   .brand-tag {
-    font-size: clamp(9px, 2.75vw, 10.5px);
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(9.5px, 2.6vw, 10.5px);
     font-weight: 700;
-    letter-spacing: -0.03em;
     color: var(--muted);
     white-space: nowrap;
-    text-align: right;
+    letter-spacing: -0.02em;
   }
-  .load-note {
-    display: none;
-    margin: 0 0 8px;
-    padding: 8px 10px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--ink-2);
-    text-align: center;
-  }
-  .load-note.show { display: block; }
-  .load-note button {
-    margin-left: 8px;
-    padding: 4px 10px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
+  .past-toggle {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 12px;
     background: var(--ivory);
-    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
+    color: var(--ink-2);
     cursor: pointer;
   }
+  .past-list { display: none; margin-top: 8px; }
+  .past-list.open { display: block; }
+  .us-guide {
+    margin-top: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .us-guide div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .disclaimer {
-    margin-top: 6px;
-    padding: 8px 10px;
+    margin-top: 8px;
+    padding: 10px 12px;
     font-size: 11.5px;
     color: var(--muted);
     line-height: 1.5;
@@ -158,17 +167,15 @@
     font-weight: 700;
     color: var(--muted);
   }
-  /* 안드로이드 앱(Capacitor)에서 네이티브 AdMob 배너가 뜨면 웹 자리표시자는 숨긴다 */
-  html.native-ad .ad-bar { display: none; }
 
   /* Top Tabs */
   .top-tabs {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 4px;
+    border-radius: 11px;
+    padding: 3px;
     margin-bottom: 8px;
     position: sticky;
     top: 8px;
@@ -182,10 +189,10 @@
     background: transparent;
     color: var(--muted);
     font-family: inherit;
-    font-size: 13.5px;
+    font-size: clamp(11.5px, 3vw, 13px);
     font-weight: 800;
-    padding: 7px 6px;
-    border-radius: 9px;
+    padding: 7px 2px;
+    border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -199,9 +206,9 @@
   .card {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 11px 12px;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
   }
   .head-row {
     display: flex;
@@ -215,8 +222,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px 8px;
+    gap: 8px;
   }
   .head-left { min-width: 0; flex: 1; }
   .head-title {
@@ -258,8 +264,6 @@
     white-space: nowrap;
     color: var(--ink-2);
     box-shadow: 0 1px 2px rgba(16, 40, 75, 0.05);
-    margin-left: auto;
-    flex-shrink: 0;
   }
   .mood-pill {
     font-size: 12px;
@@ -278,26 +282,34 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     background: #FFFFFF;
     border: 1px solid var(--line);
     border-left: 5px solid var(--navy);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 9px 12px;
     margin-bottom: 8px;
     box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
   }
   .us-headline-text {
-    flex: 1;
-    min-width: 0;
-    font-size: clamp(12.5px, 3.4vw, 14.5px);
+    font-size: clamp(14px, 3.9vw, 16px);
     font-weight: 800;
     color: var(--ink);
     line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    word-break: keep-all;
   }
+  .mood-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-align: right;
+    white-space: pre-line;
+    line-height: 1.25;
+    background: var(--ivory);
+  }
+  .mood-badge.up { color: var(--up); }
+  .mood-badge.down { color: var(--down); }
 
   /* 3-col US indices */
   .grid-3 {
@@ -315,7 +327,7 @@
   .idx-box {
     background: #FFFFFF;
     border: 1.5px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 0 0 7px;
     min-width: 0;
     overflow: hidden;
@@ -324,7 +336,7 @@
   .idx-box.up { border-color: var(--up); }
   .idx-box.down { border-color: var(--down); }
   .idx-name {
-    font-size: clamp(11.5px, 3.1vw, 13px);
+    font-size: clamp(11px, 3vw, 12.5px);
     font-weight: 800;
     color: #FFFFFF;
     background: var(--navy);
@@ -338,29 +350,30 @@
     font-size: clamp(14px, 3.9vw, 20px);
     font-weight: 800;
     text-align: center;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1.15;
     white-space: nowrap;
-    padding: 0 4px;
+    padding: 0 3px;
   }
   .idx-prev-left {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 11px;
+    font-size: clamp(9.5px, 2.5vw, 11px);
     color: var(--muted);
     text-align: center;
-    margin-top: 2px;
+    margin-top: 3px;
     white-space: nowrap;
+    letter-spacing: -0.02em;
   }
   .idx-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: clamp(9.5px, 2.5vw, 11.5px);
     font-weight: 700;
     text-align: center;
-    margin-top: 2px;
+    margin-top: 3px;
     line-height: 1.2;
-    white-space: normal;
-    word-break: keep-all;
-    padding: 0 3px;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+    padding: 0 2px;
   }
   .up { color: var(--up); }
   .down { color: var(--down); }
@@ -370,25 +383,26 @@
   .ind-box {
     background: #FFFFFF;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 8px 9px;
+    border-radius: 12px;
+    padding: 8px 8px;
     min-width: 0;
     text-align: center;
     box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
   }
   .ind-name {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     text-align: center;
     white-space: nowrap;
   }
   .ind-val-row {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 6px;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: nowrap;
   }
   .ind-val {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -396,26 +410,29 @@
     font-weight: 800;
     color: var(--ink);
     white-space: nowrap;
+    letter-spacing: -0.02em;
   }
   .ind-prev-right {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: clamp(9.5px, 2.5vw, 11px);
     color: var(--muted);
     white-space: nowrap;
+    letter-spacing: -0.02em;
   }
   .ind-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 12px;
+    font-size: clamp(10.5px, 2.8vw, 11.5px);
     font-weight: 700;
-    margin-top: 1px;
-    word-break: keep-all;
+    margin-top: 2px;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
   }
 
   .sec-title {
     font-size: 13px;
     font-weight: 800;
     color: var(--ink);
-    margin: 0 0 5px;
+    margin: 0 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -428,17 +445,17 @@
     line-height: 1.55;
     word-break: keep-all;
   }
-  .bullet-list li { margin-bottom: 3px; }
+  .bullet-list li { margin-bottom: 4px; }
 
   .banner-box {
     background: var(--ivory);
     border-left: 4px solid var(--ink);
     border-radius: 0 10px 10px 0;
-    padding: 8px 10px;
+    padding: 10px 12px;
     font-size: 14px;
     font-weight: 800;
     color: var(--ink);
-    margin-bottom: 7px;
+    margin-bottom: 10px;
     word-break: keep-all;
   }
 
@@ -448,11 +465,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 4px 8px;
+    padding: 5px 9px;
     background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 9px;
-    margin-bottom: 3px;
+    border-radius: 7px;
+    margin-bottom: 4px;
   }
   .stock-left {
     display: flex;
@@ -470,12 +487,10 @@
     text-align: center;
     border-radius: 4px;
     flex-shrink: 0;
-    white-space: nowrap;
   }
   .stock-name {
     font-size: clamp(11px, 3vw, 12.5px);
     font-weight: 800;
-    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -502,38 +517,35 @@
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: clamp(11.5px, 3.1vw, 13px);
     font-weight: 800;
-    line-height: 1.1;
     white-space: nowrap;
   }
   .stock-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.12;
-    white-space: nowrap;
   }
 
   .theme-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
   }
   .theme-col {
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 7px;
+    padding: 10px;
     min-width: 0;
   }
   .theme-col-title {
     font-size: 12px;
     font-weight: 800;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
   .theme-item {
     font-size: 12.5px;
     line-height: 1.45;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     word-break: keep-all;
   }
 
@@ -545,7 +557,7 @@
     padding: 6px 9px;
     background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     margin-bottom: 4px;
   }
   .news-meta {
@@ -570,6 +582,772 @@
     font-weight: 800;
     color: var(--down);
     flex-shrink: 0;
+  }
+
+  /* Upcoming calendar */
+  .cal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .cal-when {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cal-name {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(11.5px, 3vw, 12.5px);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-status {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cal-status.dday {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+  /* ===== 해외ETF 탭 ===== */
+  .etf-basis {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--navy);
+    border-radius: 12px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(16, 40, 75, 0.05);
+  }
+  .etf-basis-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .etf-basis-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: clamp(10.5px, 3.05vw, 13.5px);
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+  .etf-fx {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .etf-basis-update {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 8px;
+    flex-wrap: wrap;
+    font-size: clamp(10.5px, 2.9vw, 11.5px);
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+  .etf-basis-update .etf-upd-cycle {
+    color: var(--ink-2);
+  }
+  .etf-basis-update .etf-upd-cycle b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    font-size: 1.08em;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-basis-update .etf-upd-latest {
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .etf-search {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .etf-search:focus { border-color: var(--navy); }
+  .etf-search::placeholder { color: #98A0AE; font-weight: 600; }
+  /* 검색창 래퍼: 자동완성 드롭다운(.etf-search-suggest)의 기준 위치 */
+  .etf-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .etf-search-wrap .etf-search {
+    width: 100%;
+    display: block;
+  }
+  /* 검색어 자동완성 드롭다운: 검색창 바로 아래 오버레이로 떠서 아래 목록을 밀어내지 않음 */
+  .etf-search-suggest {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+    border: 1px solid #E5EBF3;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    max-height: 60vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .etf-search-suggest.open { display: block; }
+  .etf-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid #EEF2F7;
+    border-radius: 0;
+    background: #FFFFFF;
+    color: #4B5563;
+    font-family: inherit;
+    font-size: clamp(12.5px, 3.4vw, 13px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .etf-suggest-item:last-child { border-bottom: none; }
+  .etf-suggest-item:active { background: #F8FAFC; }
+  .etf-suggest-name {
+    flex: 1;
+    min-width: 0;
+    color: #4B5563;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .etf-suggest-meta {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    color: #94A3B8;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 검색창 우측 ★ 즐겨찾기 토글 칩 (전체 100 ↔ 즐겨찾기만) */
+  .etf-fav-chip {
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #EAD9B0;
+    border-radius: 999px;
+    background: #FFF9EC;
+    color: #9A6B00;
+    font-family: inherit;
+    font-size: clamp(11.5px, 3.1vw, 12.5px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .etf-fav-chip.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFD66B;
+  }
+  .etf-fav-chip:active { opacity: 0.85; }
+  .etf-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    margin: 0 2px 6px;
+  }
+  .etf-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .etf-count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 0 auto;
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* 해외ETF 섹션 구분: 즐겨찾기 / 오늘의 해외 ETF Top100 */
+  .etf-sec-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 2px 2px 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .etf-sec-title.fav { color: #9A6B00; }
+  .etf-sec-divider {
+    height: 0;
+    border: 0;
+    border-top: 1px solid #CFD8E6;
+    margin: 10px 2px 7px;
+  }
+  /* 섹션(즐겨찾기·Top100) 전체를 감싸는 단일 흰 카드: 행 사이는 얇은 구분선만 */
+  .etf-group-card {
+    background: #FFFFFF;
+    border: 1px solid #E5EBF3;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  /* 해외ETF 슬림 행 (미국증시 시총 Top10 행과 같은 밀도) — 개별 박스 없이 카드 안 구분선 */
+  .etf-item {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #EEF2F7;
+    border-radius: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+  }
+  .etf-item:last-child { border-bottom: none; }
+  .etf-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 10px;
+    cursor: pointer;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .etf-row:active { background: #FAFBFD; }
+  .etf-item.open > .etf-row { background: #F8FAFD; }
+  .etf-row .rank-tag {
+    flex: 0 0 auto;
+    width: 24px;
+    min-width: 24px;
+    padding: 2px 0;
+    font-size: 10px;
+    align-self: center;
+  }
+  /* 좌측(종목명 + 시총·배지) / 우측(등락률 주인공 + 예상가 보조)을 독립 2컬럼으로 두고 세로 중앙 정렬 */
+  .etf-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .etf-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .etf-right {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .etf-name {
+    display: block;
+    min-width: 0;
+    font-size: clamp(12.5px, 3.4vw, 13px);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 긴 상품명 자동 축소: 16~19자 / 20자 이상 (360px 폰 폭에서 100종 모두 2줄 이내 확인) */
+  .etf-name-sm { font-size: 11.5px; letter-spacing: -0.03em; }
+  .etf-name-xs { font-size: 10.5px; letter-spacing: -0.04em; }
+  /* 우측 위(주인공): 예상 등락률 범위 — Barlow Condensed 15~16px 굵게 */
+  .etf-right .etf-chg {
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(15px, 4.2vw, 16px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 우측 아래(보조): 예상가 범위 — 작고 차분한 11px 회색 */
+  .etf-range {
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #4B5563;
+  }
+  .etf-submeta {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+  .etf-submeta .ko {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .etf-tag {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--navy);
+    background: #EAF0FA;
+    border: 1px solid #D3E0F5;
+    padding: 0 3px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+  }
+  /* 지급 전(예정) 주당 분배금 배지 — 초록/청록 계열 컴팩트 배지 */
+  .etf-tag.etf-tag-div {
+    flex: 0 0 auto;
+    color: #0E7A4B;
+    background: #E8F7F0;
+    border-color: #BFE6D2;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-fav-btn {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin: -8px -6px -8px -2px;
+    border: none;
+    background: transparent;
+    font-size: 19px;
+    line-height: 1;
+    color: #B8C0CE;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+  .etf-fav-btn.on { color: #E8A81C; }
+  .etf-fav-btn:active { background: var(--ivory); }
+  .etf-detail {
+    padding: 2px 10px 10px;
+    cursor: default;
+  }
+  .etf-calc {
+    background: var(--ivory);
+    border: 1px solid #E5EBF3;
+    border-radius: 8px;
+    padding: 7px 10px 8px;
+    margin-bottom: 8px;
+    cursor: default;
+  }
+  .etf-calc-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .etf-calc-title span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 산출 내역 표: 좌측 라벨 · 우측 값 2열 행 */
+  .etf-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .etf-calc-row .k {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .etf-calc-row .v {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .etf-calc-row .v b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .etf-calc-row .v .e {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .etf-calc-row .v .ko {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+  }
+  .etf-calc-row .v .arrow {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .etf-calc-sep {
+    border-top: 1px solid #E5EBF3;
+    margin: 5px 0;
+  }
+  .etf-calc-row.main .k {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-2);
+  }
+  .etf-calc-row.main .v b {
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .etf-calc-row.main .v .up,
+  .etf-calc-row.main .v .down,
+  .etf-calc-row.main .v .flat {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .etf-calc-note {
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+  /* 아코디언 분배금 박스(예정 분배금 · 최근 분배 이력) */
+  .etf-div {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-div .etf-div-up { color: var(--ink-2); }
+  .etf-div .etf-div-up b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #0E7A4B;
+  }
+  .etf-div .etf-div-hist { margin-top: 1px; color: #4B5563; font-weight: 400; }
+  .etf-detail-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .etf-detail-title span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .etf-hold-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    margin-bottom: 4px;
+  }
+  .etf-hold-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+  .etf-hold-rank {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    background: var(--ivory);
+    width: 18px;
+    text-align: center;
+    padding: 1px 0;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .etf-hold-name {
+    font-size: clamp(11.5px, 3.1vw, 12.5px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .etf-hold-right {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .etf-hold-w {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    min-width: 46px;
+    text-align: right;
+  }
+  .etf-hold-c {
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 50px;
+    text-align: right;
+  }
+  .etf-empty {
+    padding: 26px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  /* ===== 소개 탭 ===== */
+  .info-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 8px;
+  }
+  .info-h {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .info-p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .info-p:last-child { margin-bottom: 0; }
+  .info-p b { font-weight: 800; color: var(--ink); }
+  .info-tab {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    word-break: keep-all;
+  }
+  .info-tab:last-child { margin-bottom: 0; }
+  .info-tab-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    margin-bottom: 3px;
+  }
+  .info-tab-name {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    background: var(--navy);
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .info-tab-when {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+  .info-tab-desc {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .info-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .info-list li { margin-bottom: 6px; }
+  .info-list li:last-child { margin-bottom: 0; }
+  .info-list b { font-weight: 800; color: var(--ink); }
+
+  /* 안드로이드 앱(Capacitor)에서 네이티브 AdMob 배너가 뜨면 웹 자리표시자는 숨긴다 */
+  html.native-ad .ad-bar { display: none; }
+
+  .load-note {
+    display: none;
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .load-note.show { display: block; }
+  .load-note button {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
   }
 
   /* Upcoming calendar */
@@ -693,21 +1471,6 @@
     color: var(--muted);
   }
   .sec-title + .earn-label { margin-top: 0; }
-
-  .us-guide {
-    margin-top: 8px;
-    padding: 8px 12px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.55;
-    color: var(--ink);
-    word-break: keep-all;
-  }
-  .us-guide div {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 
   /* Brand bar gear & settings modal */
   .brand-right {
@@ -883,6 +1646,7 @@
     padding: 6px 14px;
     border-radius: 999px;
   }
+
 </style>
 </head>
 <body>
@@ -896,7 +1660,7 @@
   <div class="brand-bar">
     <span class="brand-name">3분증시</span>
     <div class="brand-right">
-      <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · 지표 22:50</span>
+      <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · ETF 06:15 · 지표 22:50</span>
       <button type="button" class="gear-btn" id="openSettingsBtn" aria-label="설정">⚙️</button>
     </div>
   </div>
@@ -907,12 +1671,55 @@
   <div class="top-tabs" id="topTabs">
     <button type="button" class="top-tab active" data-tab="us">미국증시</button>
     <button type="button" class="top-tab" data-tab="kr">국내증시</button>
+    <button type="button" class="top-tab" data-tab="etf">해외ETF</button>
     <button type="button" class="top-tab" data-tab="macro">경제지표</button>
+    <button type="button" class="top-tab" data-tab="info">앱소개</button>
   </div>
 
   <div class="tab-pane active" id="paneUs"></div>
   <div class="tab-pane" id="paneKr"></div>
+  <div class="tab-pane" id="paneEtf"></div>
   <div class="tab-pane" id="paneMacro"></div>
+  <div class="tab-pane" id="paneInfo">
+    <div class="head-row">
+      <div class="head-top">
+        <h1 class="head-title">3분증시 소개</h1>
+      </div>
+    </div>
+    <div class="info-card">
+      <h3 class="info-h">3분증시는?</h3>
+      <p class="info-p">바쁜 아침, 미국·국내 증시와 해외 ETF·경제지표를 <b>3분 만에 한눈에</b> 확인하는 <b>완전 무료</b> 브리핑 앱입니다.</p>
+      <p class="info-p"><b>투자 권유 앱이 아닙니다</b>: 모든 수치와 예상가 범위는 공개된 데이터를 바탕으로 계산한 단순 참고용이며, 특정 종목의 매수·매도를 권유하지 않습니다.</p>
+    </div>
+    <div class="info-card">
+      <h3 class="info-h">탭별 · 소주제별 자동 갱신 기준</h3>
+      <div class="info-tab">
+        <div class="info-tab-head"><span class="info-tab-name">미국증시</span><span class="info-tab-when">화~토 06:10 · 미국 정규장 마감 후</span></div>
+        <div class="info-tab-desc">3대 지수 · 공포·탐욕 지수 · VIX · 미 10/30년물 · 원/달러 환율 · 시총 Top 10</div>
+      </div>
+      <div class="info-tab">
+        <div class="info-tab-head"><span class="info-tab-name">국내증시</span><span class="info-tab-when">월~금 15:50 · 한국 정규장 마감 후</span></div>
+        <div class="info-tab-desc">코스피 · 코스닥 · 투자자별 수급 · 시총 Top 10</div>
+      </div>
+      <div class="info-tab">
+        <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-when">화~토 06:15 · 08:40 · 미국장 마감 후 &amp; 한국장 동시호가 직전</span></div>
+        <div class="info-tab-desc">미국/글로벌 주식형 시총 Top 100 · 이론 예상가 범위</div>
+      </div>
+      <div class="info-tab">
+        <div class="info-tab-head"><span class="info-tab-name">경제지표</span><span class="info-tab-when">매일 09:00 체크 + 주요 지표 발표 직후</span></div>
+        <div class="info-tab-desc">주요 일정 D-day · 최근 발표 결과 및 쉬운 해설</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <h3 class="info-h">해외ETF 탭에서는 뭘 볼 수 있나요?</h3>
+      <ul class="info-list">
+        <li><b>제공 대상</b>: 국내에 상장된 <b>미국·글로벌 주식형 해외 ETF 시가총액 상위 100종</b> 정보만 제공합니다. (레버리지·인버스·합성 및 단독 비미국 국가 ETF 제외, 시총 변동 시 자동 교체)</li>
+        <li><b>아침 예상가 범위</b>: 간밤 미국장 구성종목 등락 + 원/달러 환율 + 전일 괴리율을 반영한 이론 예상가 범위(총 3%p 폭, 끝자리 100원 단위)를 보여줍니다. <b>(H)</b> 환헤지 상품은 환율 변동을 자동으로 제외합니다.</li>
+        <li><b>★ 즐겨찾기</b>: 자주 보는 내 종목을 별표로 등록하면 목록 맨 위에서 바로 모아볼 수 있습니다.</li>
+        <li><b>종목 클릭 상세 보기</b>: 종목을 누르면 예상가 계산 과정, 한국예탁결제원 공식 분배금(이번 달 예정 배당 및 최근 분배 이력), 주요 구성종목 TOP 10 등락률이 펼쳐집니다.</li>
+      </ul>
+    </div>
+  </div>
 
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.
@@ -922,6 +1729,7 @@
 <div class="ad-bar" aria-label="하단 배너 광고 영역">
   <div class="ad-slot">하단 배너 광고 영역 (Google AdMob 320×50)</div>
 </div>
+
 
 <div class="settings-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="앱 설정">
   <div class="settings-sheet">
@@ -972,10 +1780,8 @@
 
 <script>
 (function() {
-  "use strict";
-
   // ── 데이터 위치 ─────────────────────────────────────────────────────
-  // 1) 웹(GitHub Pages): 같은 폴더의 ./data/market.json을 읽는다. (Actions가 하루 3번 새로 씀)
+  // 1) 웹(GitHub Pages): 같은 폴더의 ./data/market.json을 읽는다. (Actions 또는 브리핑 갱신 시 새로 씀)
   // 2) 안드로이드 앱(Capacitor): 앱에 담긴 페이지가 아래 GitHub Pages 주소의 최신 데이터를 직접 읽는다.
   //    → 앱을 다시 빌드하지 않아도 시세가 자동으로 바뀐다. (저장소 이름을 바꿨다면 이 주소도 고칠 것)
   var LOCAL_DATA_URL = "./data/market.json";
@@ -989,12 +1795,6 @@
   var STORE = {};          // market.json 내용
   var loadSeq = 0;
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
   // 값이 JSON 문자열로 들어 있어도(예: 손으로 고친 경우) 객체로 읽어 준다.
   function get(key, fallback) {
     var v = STORE[key];
@@ -1002,10 +1802,16 @@
     if (typeof v === "string") {
       var t = v.trim();
       if (t.charAt(0) === "{" || t.charAt(0) === "[") {
-        try { return JSON.parse(v); } catch (e) { /* 문자열 그대로 사용 */ }
+        try { return JSON.parse(t); } catch (e) { /* 문자열 그대로 사용 */ }
       }
     }
     return v;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
   }
 
   function fmtChg(s) {
@@ -1263,215 +2069,605 @@
     `;
   }
 
-  var macroSelected = null;   // 캘린더에서 선택한 지난 발표 {date, name}
-  var macroOlderOpen = false; // 지난달 이전 기록 펼침 상태
-
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
-
-  function macroDateLabel(dateStr) {
-    var parts = String(dateStr || "").split("-");
-    if (parts.length !== 3) return String(dateStr || "");
-    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    var wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()] || "";
-    return parts[0] + "." + parts[1] + "." + parts[2] + " (" + wd + ")";
-  }
-
-  function findMacroBriefing(list, date, name) {
-    var i;
-    for (i = 0; i < list.length; i++) {
-      if (String(list[i].date || "") === String(date || "") && String(list[i].name || "") === String(name || "")) return list[i];
-    }
-    for (i = 0; i < list.length; i++) {
-      if (String(list[i].name || "") === String(name || "")) return list[i];
-    }
-    return null;
-  }
-
-  function upcomingRowDate(u) {
-    if (u.date) return String(u.date);
-    var mm = String(u.month || "").match(/(\d{4})년\s*(\d{1,2})월/);
-    var dm = String(u.when || "").match(/(\d{1,2})\/(\d{1,2})/);
-    if (mm && dm) return mm[1] + "-" + pad2(Number(mm[2])) + "-" + pad2(Number(dm[1]));
-    return "";
-  }
-
-  function macroSortKey(r) {
-    var tm = String(r.when || "").match(/(\d{1,2}):(\d{2})/);
-    return String(r.date || "") + " " + (tm ? pad2(Number(tm[1])) + ":" + tm[2] : "00:00");
-  }
+  let selectedPastKey = null;
 
   function renderMacro() {
-    var el = document.getElementById("paneMacro");
-    var updated = get("hub_macro_updated", "");
-    var headline = get("hub_macro_headline", "");
-    var rates = get("hub_macro_rates", []) || [];
-    var insight = get("hub_macro_insight", []) || [];
-    var issues = get("hub_macro_issues", []) || [];
-    var upcoming = get("hub_macro_upcoming", []) || [];
-    var past = get("hub_macro_past", []) || [];
-    var briefings = get("hub_macro_briefings", []) || [];
+    const el = document.getElementById("paneMacro");
+    const updated = get("hub_macro_updated", "");
+    const title = get("hub_macro_title", "주요 경제지표");
+    const subtitle = get("hub_macro_subtitle", "");
+    const headline = get("hub_macro_headline", "");
+    const rates = get("hub_macro_rates", []);
+    const insight = get("hub_macro_insight", []);
+    const issues = get("hub_macro_issues", []);
+    const upcoming = get("hub_macro_upcoming", []);
+    const past = get("hub_macro_past", []);
+    const archive = get("hub_macro_archive", {});
 
-    // 표시할 브리핑: 기본은 항상 최신 발표, 캘린더의 지난 발표를 누르면 그 발표로 전환
-    var active = { updated: updated, headline: headline, rates: rates, insight: insight, issues: issues };
-    if (macroSelected) {
-      var picked = findMacroBriefing(briefings, macroSelected.date, macroSelected.name);
-      if (!picked) {
-        var prow = null;
-        past.forEach(function(p) { if (String(p.date || "") === String(macroSelected.date) && String(p.name || "") === String(macroSelected.name)) prow = p; });
-        if (prow) {
-          picked = {
-            updated: macroDateLabel(prow.date),
-            headline: prow.name + (prow.result ? " — " + prow.result : " 발표"),
-            rates: [], insight: [], issues: []
-          };
-        }
-      }
-      if (picked) active = picked; else macroSelected = null;
-    }
+    // 현재 월(2026-12) 지난 발표는 12월 목록에 날짜순(1일->31일)으로 기본 표시
+    const nowM = "2026-12";
+    const m0Past = past.filter(p => String(p.date || "").startsWith(nowM) || String(p.when || "").startsWith("12/"))
+      .map(p => Object.assign({}, p, { _isPast: true, _key: `${p.when}|${p.name}` }))
+      .sort((a, b) => String(a.when).localeCompare(String(b.when)));
+    const olderPast = past.filter(p => !(String(p.date || "").startsWith(nowM) || String(p.when || "").startsWith("12/")));
 
-    // 캘린더 구성: 당월(1일~말일, 지난 발표 포함) → 다음 달. 지난달 이전은 접어 둔다.
-    var now = new Date();
-    var curPrefix = now.getFullYear() + "-" + pad2(now.getMonth() + 1);
-    var curLabel = now.getFullYear() + "년 " + (now.getMonth() + 1) + "월";
-    var hasCur = false;
-    past.forEach(function(p) { if (String(p.date || "").slice(0, 7) === curPrefix) hasCur = true; });
-    upcoming.forEach(function(u) { if (u.month === curLabel || upcomingRowDate(u).slice(0, 7) === curPrefix) hasCur = true; });
-    if (!hasCur) {
-      var firstMonth = "";
-      upcoming.forEach(function(u) { if (!firstMonth && u.month) firstMonth = u.month; });
-      var fm = firstMonth.match(/(\d{4})년\s*(\d{1,2})월/);
-      if (fm) { curLabel = firstMonth; curPrefix = fm[1] + "-" + pad2(Number(fm[2])); }
-    }
-    var curRows = [], nextGroups = [], olderPast = [];
-    past.forEach(function(p) {
-      var row = { kind: "past", date: String(p.date || ""), when: p.when || p.date || "", name: String(p.name || ""), result: String(p.result || "발표 완료") };
-      var pref = row.date.slice(0, 7);
-      if (pref && pref < curPrefix) olderPast.push(row);
-      else curRows.push(row);
-    });
-    upcoming.forEach(function(u) {
-      var udate = upcomingRowDate(u);
-      var row = { kind: "upcoming", date: udate, when: u.when || "", name: String(u.name || ""), status: String(u.status || ""), month: String(u.month || "") };
-      if (row.month === curLabel || (udate && udate.slice(0, 7) === curPrefix)) curRows.push(row);
-      else {
-        var last = nextGroups.length ? nextGroups[nextGroups.length - 1] : null;
-        if (!last || last.key !== row.month) { last = { key: row.month, items: [] }; nextGroups.push(last); }
-        last.items.push(row);
-      }
-    });
-    function bySortKey(a, b) { var ka = macroSortKey(a), kb = macroSortKey(b); return ka < kb ? -1 : ka > kb ? 1 : 0; }
-    curRows.sort(bySortKey);
-    olderPast.sort(bySortKey);
-    nextGroups.forEach(function(g) { g.items.sort(bySortKey); });
+    const selectedItem = selectedPastKey ? m0Past.find(p => p._key === selectedPastKey) : null;
+    const archData = selectedItem ? (archive[selectedItem._key] || archive[selectedItem.name] || null) : null;
 
-    function calRowHtml(r) {
-      if (r.kind === "past") {
-        var isSel = !!(macroSelected && String(macroSelected.date) === r.date && String(macroSelected.name) === r.name);
-        return `<div class="cal-row clickable${isSel ? " selected" : ""}" data-brief-date="${esc(r.date)}" data-brief-name="${esc(r.name)}" role="button" tabindex="0">
-          <span class="cal-when">${esc(r.when)}</span>
-          <span class="cal-name">${esc(r.name)}${r.result ? ` <span class="cal-result-inline">· ${esc(r.result)}</span>` : ""}</span>
-          <span class="cal-status view">${isSel ? "선택" : "보기"}</span>
+    const viewUpdated = selectedItem ? (archData?.updated || `${selectedItem.when} 발표`) : updated;
+    const viewHeadline = selectedItem ? (archData?.headline || `${selectedItem.name} · ${selectedItem.result || "발표 완료"}`) : (headline || title);
+    const viewRates = selectedItem ? (archData?.rates || [{ name: selectedItem.name, val: selectedItem.result || "발표 완료", chg: `${selectedItem.when} KST`, cls: "", chgCls: "" }]) : rates;
+    const viewInsight = selectedItem ? (archData?.insight || (selectedItem.result ? [`발표 결과: ${selectedItem.result}`] : [])) : insight;
+    const viewIssues = selectedItem ? (archData?.issues || []) : issues;
+
+    // 2026년 12월 (지난 12월 + 예정 12월) + 2027년 1월 합치기
+    const m0Up = upcoming.filter(u => (u.month || "").includes("12월") || String(u.when || "").startsWith("12/"));
+    const m1Up = upcoming.filter(u => !((u.month || "").includes("12월") || String(u.when || "").startsWith("12/")));
+
+    function renderCalRow(item) {
+      if (item._isPast) {
+        const isSel = selectedPastKey === item._key;
+        return `<div class="cal-row past-clickable" data-past-key="${esc(item._key)}" style="cursor:pointer;${isSel ? "border-color:var(--navy);background:#EEF4FF;" : ""}">
+          <span class="cal-when">${esc(item.when)}</span>
+          <span class="cal-name">${esc(item.name)}</span>
+          <span class="cal-status" style="${isSel ? "background:var(--navy);color:#fff;border-color:var(--navy);" : ""}">${isSel ? "선택됨" : "보기 ›"}</span>
         </div>`;
       }
       return `<div class="cal-row">
-        <span class="cal-when">${esc(r.when)}</span>
-        <span class="cal-name">${esc(r.name)}</span>
-        <span class="cal-status ${r.status.indexOf("D-") === 0 ? "dday" : ""}">${esc(r.status)}</span>
+        <span class="cal-when">${esc(item.when)}</span>
+        <span class="cal-name">${esc(item.name)}</span>
+        <span class="cal-status ${String(item.status || "").startsWith("D-") ? "dday" : ""}">${esc(item.status)}</span>
       </div>`;
     }
 
     el.innerHTML = `
-      ${macroSelected ? `<button type="button" class="macro-back" id="macroBackBtn">← 최신 발표로 돌아가기</button>` : ""}
       <div class="head-row">
         <div class="head-top">
           <h1 class="head-title">오늘의 경제지표</h1>
-          <span class="date-badge">${esc(active.updated || "")}</span>
+          <span class="date-badge">${esc(viewUpdated)}</span>
         </div>
       </div>
 
-      ${active.headline ? `
-      <div class="us-headline-card">
-        <div class="us-headline-text">${esc(active.headline)}</div>
+      ${selectedItem ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <span class="head-sub" style="font-weight:800;color:var(--navy);">선택한 지표: ${esc(selectedItem.name)}</span>
+        <button type="button" id="backLatestBtn" style="border:1px solid var(--navy);background:#fff;color:var(--navy);font-family:inherit;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;">← 최신 발표로</button>
       </div>` : ""}
 
-      ${(active.rates && active.rates.length) ? `
+      ${viewHeadline ? `
+      <div class="us-headline-card">
+        <div class="us-headline-text" style="font-size:clamp(12px,3.3vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(viewHeadline)}</div>
+      </div>` : ""}
+
       <div class="grid-2">
-        ${active.rates.map(function(r) { return `
+        ${viewRates.map(r => `
           <div class="ind-box">
             <div class="ind-name">${esc(r.name)}</div>
-            <div class="ind-val ${r.cls === "is-up" ? "up" : r.cls === "is-down" ? "down" : ""}">${esc(r.val)}</div>
-            <div class="ind-chg ${esc(r.chgCls || "")}">${esc(r.chg)}</div>
+            <div class="ind-val ${r.cls === "is-up" ? "up" : r.cls === "is-down" ? "down" : ""}" style="text-align:center;">${esc(r.val)}</div>
+            <div class="ind-chg ${esc(r.chgCls || "")}" style="text-align:center;">${esc(r.chg)}</div>
           </div>
-        `; }).join("")}
-      </div>` : ""}
+        `).join("")}
+      </div>
 
-      ${(active.insight && active.insight.length) ? `
+      ${viewInsight.length ? `
       <div class="card">
         <h2 class="sec-title">쉬운 해설 · 예상 흐름</h2>
-        <ul class="bullet-list">${active.insight.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+        <ul class="bullet-list">${viewInsight.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
       </div>` : ""}
 
-      ${(active.issues && active.issues.length) ? `
+      ${viewIssues.length ? `
       <div class="card">
         <h2 class="sec-title">시장 영향 포인트</h2>
-        <ul class="bullet-list">${active.issues.map(function(i) { return `<li>${esc(i)}</li>`; }).join("")}</ul>
+        <ul class="bullet-list">${viewIssues.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
       </div>` : ""}
 
       <div class="card">
-        <h2 class="sec-title">경제지표 · 실적 일정 (${esc(curLabel)})</h2>
-        ${curRows.length ? curRows.map(calRowHtml).join("") : `<div class="cal-empty">이번 달 일정이 없습니다.</div>`}
-        ${nextGroups.map(function(g) { return `
-          <div class="cal-month">${esc(g.key)}</div>
-          ${g.items.map(calRowHtml).join("")}
-        `; }).join("")}
+        <h2 class="sec-title">주요 지표 · 실적 일정 (12월 · 1월)</h2>
+        ${(m0Past.length || m0Up.length) ? `
+          <div class="head-sub" style="margin:6px 0 4px;font-weight:800;color:var(--ink)">2026년 12월 (클릭 시 내용 보기)</div>
+          ${m0Past.map(renderCalRow).join("")}
+          ${m0Up.map(renderCalRow).join("")}
+        ` : ""}
+        ${m1Up.length ? `
+          <div class="head-sub" style="margin:10px 0 4px;font-weight:800;color:var(--ink)">2027년 1월</div>
+          ${m1Up.map(renderCalRow).join("")}
+        ` : ""}
         ${olderPast.length ? `
-        <button type="button" class="cal-toggle" id="olderToggle" aria-expanded="${macroOlderOpen ? "true" : "false"}" aria-controls="olderList">${macroOlderOpen ? "접기" : `지난달 이전 기록 보기 (${olderPast.length}건)`}<span class="cal-toggle-arrow">${macroOlderOpen ? "▴" : "▾"}</span></button>
-        <div class="cal-past" id="olderList"${macroOlderOpen ? "" : " hidden"}>
-          ${olderPast.map(calRowHtml).join("")}
-        </div>` : ""}
+          <button type="button" class="past-toggle" id="pastToggleBtn">이전 달 발표 기록 보기 (${olderPast.length}건) ▾</button>
+          <div class="past-list" id="pastList">
+            ${olderPast.map(p => `
+              <div class="cal-row">
+                <span class="cal-when">${esc(p.when)}</span>
+                <span class="cal-name">${esc(p.name)}</span>
+                <span class="cal-status">${esc(p.result || "발표 완료")}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
       </div>
     `;
 
-    var backBtn = document.getElementById("macroBackBtn");
-    if (backBtn) backBtn.addEventListener("click", function() {
-      macroSelected = null;
-      renderMacro();
-    });
-    var olderToggle = document.getElementById("olderToggle");
-    if (olderToggle) olderToggle.addEventListener("click", function() {
-      macroOlderOpen = !macroOlderOpen;
-      renderMacro();
-    });
-    el.querySelectorAll(".cal-row.clickable").forEach(function(rowEl) {
-      function pickRow() {
-        var dt = rowEl.getAttribute("data-brief-date");
-        var nm = rowEl.getAttribute("data-brief-name");
-        if (macroSelected && String(macroSelected.date) === dt && String(macroSelected.name) === nm) macroSelected = null;
-        else macroSelected = { date: dt, name: nm };
+    el.querySelectorAll(".past-clickable").forEach(row => {
+      row.addEventListener("click", () => {
+        const k = row.getAttribute("data-past-key");
+        selectedPastKey = (selectedPastKey === k) ? null : k;
         renderMacro();
-        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
-      }
-      rowEl.addEventListener("click", pickRow);
-      rowEl.addEventListener("keydown", function(ev) {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickRow(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
+    const backBtn = document.getElementById("backLatestBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        selectedPastKey = null;
+        renderMacro();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const toggleBtn = document.getElementById("pastToggleBtn");
+    const pastList = document.getElementById("pastList");
+    if (toggleBtn && pastList) {
+      toggleBtn.addEventListener("click", () => {
+        const opened = pastList.classList.toggle("open");
+        toggleBtn.textContent = opened ? "이전 달 발표 기록 접기 ▴" : `이전 달 발표 기록 보기 (${olderPast.length}건) ▾`;
+      });
+    }
   }
+
+  /* ===== 해외ETF ===== */
+  let etfFilter = "all";
+  let etfQuery = "";
+  const etfOpen = new Set();
+  const ETF_FAV_DEFAULT = ["0015B0", "426030", "0183J0"];
+
+  function fmtNum(n) {
+    const v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  // 예상가 금액은 100원 단위로 반올림해 끝자리 00으로 표기 (예: 23,811~24,525 → 23,800~24,500)
+  function fmtPrice100(n) {
+    const v = Number(n);
+    if (!isFinite(v)) return fmtNum(n);
+    return fmtNum(Math.round(v / 100) * 100);
+  }
+  // 최근 갱신 시각 압축 표기: '2026.12.21 (월) 14:53 기준' → '12.21 (월) 14:53'
+  function fmtUpdatedShort(s) {
+    return String(s || "").replace(/^\d{4}\./, "").replace(/\s*기준\s*$/, "");
+  }
+  // 종목명 길이에 따라 폰트 크기·자간 축소 클래스 부여 (15자 이하 기본 / 16~19자 sm / 20자 이상 xs)
+  function etfNameClass(name) {
+    const len = String(name || "").length;
+    if (len >= 20) return "etf-name-xs";
+    if (len >= 16) return "etf-name-sm";
+    return "";
+  }
+  // ISO 날짜(YYYY-MM-DD) → 분배 이력 표기용 "YY년 M/D" (예: 2026-12-17 → 26년 12/17, 2027-01-05 → 27년 1/5)
+  function fmtDivDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    if (!m) return String(iso || "");
+    return m[1].slice(2) + "년 " + Number(m[2]) + "/" + Number(m[3]);
+  }
+  // ISO 날짜(YYYY-MM-DD) → 배지·지급일 표기용 "M/D" (예: 2026-12-29 → 12/29, 2027-01-04 → 1/4)
+  function fmtDivMD(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    if (!m) return String(iso || "");
+    return Number(m[2]) + "/" + Number(m[3]);
+  }
+  function pctCls(v) {
+    if (v === null || v === undefined || isNaN(v)) return "flat";
+    const x = Number(v);
+    return x > 0.004 ? "up" : x < -0.004 ? "down" : "flat";
+  }
+  function fmtPct(v) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    const x = Number(v);
+    return (x > 0 ? "+" : x < 0 ? "-" : "") + Math.abs(x).toFixed(2) + "%";
+  }
+  // 중심값 ± 오차폭을 정수 % 범위로 표기(총 3%p 폭 유지): +0%~+3% / -2%~+1% / -4%~-1%
+  function fmtChgRange(center, err) {
+    if (center === null || center === undefined || err === null || err === undefined
+        || isNaN(Number(center)) || isNaN(Number(err))) return fmtPct(center);
+    const c = Number(center), e = Math.abs(Number(err));
+    const width = Math.max(1, Math.round(e * 2));
+    const low = Math.round(c - e);
+    const high = low + width;
+    const lo = (low >= 0 ? "+" : "") + low;
+    const hi = (high >= 0 ? "+" : "") + high;
+    return `${lo}%~${hi}%`;
+  }
+
+  function loadEtfFavs() {
+    try {
+      const raw = localStorage.getItem("hub_etf_favs");
+      if (raw !== null) {
+        const v = JSON.parse(raw);
+        if (Array.isArray(v)) return v.map(String);
+      }
+    } catch (e) {}
+    return ETF_FAV_DEFAULT.slice();
+  }
+  let etfFavs = loadEtfFavs();
+
+  function saveEtfFavs() {
+    try { localStorage.setItem("hub_etf_favs", JSON.stringify(etfFavs)); } catch (e) {}
+  }
+
+  // market.json의 etf 섹션(updated · fx · list)을 읽어 ETF 화면이 쓰는 형태로 돌려준다.
+  function getEtfData() {
+    var e = get("etf", null);
+    if (!e) e = get("hub_etf_list", null);
+    if (!e) return null;
+    var items = Array.isArray(e.list) ? e.list : (Array.isArray(e.items) ? e.items : null);
+    if (!items) return null;
+    var fx = e.fx || {};
+    return {
+      updated: e.updated || "",
+      us_date: e.us_date || "",
+      us_date_label: e.us_date_label || "",
+      fx_now: (e.fx_now !== undefined && e.fx_now !== null) ? e.fx_now : fx.now,
+      fx_prev: (e.fx_prev !== undefined && e.fx_prev !== null) ? e.fx_prev : fx.prev,
+      fx_chg: (e.fx_chg !== undefined && e.fx_chg !== null) ? e.fx_chg : fx.chg,
+      count: (e.count !== undefined && e.count !== null) ? e.count : items.length,
+      items: items
+    };
+  }
+
+  function fmtNum2(n) {
+    const x = Number(n);
+    if (isNaN(x)) return "—";
+    const parts = x.toFixed(2).split(".");
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + parts[1];
+  }
+
+  // ===== 해외ETF 검색창 자동완성 =====
+  const ETF_SUGGEST_MAX = 8;
+  // 소문자 + 공백 제거 정규화: 'TIME 미' 와 'TIME미' 가 같은 검색어로 취급되도록
+  function normalizeEtfQuery(s) {
+    return String(s || "").toLowerCase().replace(/\s+/g, "");
+  }
+  // 입력어를 포함(공백 무시·대소문자 무시)하는 ETF를 앞자리 일치 우선 → 시총 순위순으로 최대 8개
+  function etfSuggestMatches(raw) {
+    const data = getEtfData();
+    if (!data || !Array.isArray(data.items)) return [];
+    const q = normalizeEtfQuery(raw);
+    if (!q) return [];
+    const scored = [];
+    data.items.forEach(x => {
+      const nameN = normalizeEtfQuery(x.name);
+      const codeN = normalizeEtfQuery(x.code);
+      let score = -1;
+      if (nameN.indexOf(q) === 0) score = 0;
+      else if (codeN.indexOf(q) === 0) score = 1;
+      else if (nameN.indexOf(q) >= 0 || codeN.indexOf(q) >= 0) score = 2;
+      if (score < 0) return;
+      scored.push({ item: x, score: score, rank: Number(x.rank) || 9999 });
+    });
+    scored.sort((a, b) => (a.score - b.score) || (a.rank - b.rank));
+    return scored.slice(0, ETF_SUGGEST_MAX).map(s => s.item);
+  }
+  function closeEtfSuggest() {
+    const el = document.getElementById("etfSearchSuggest");
+    if (!el) return;
+    el.innerHTML = "";
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
+  }
+  function renderEtfSuggest(raw) {
+    const el = document.getElementById("etfSearchSuggest");
+    if (!el) return;
+    const matches = etfSuggestMatches(raw);
+    if (!matches.length) { closeEtfSuggest(); return; }
+    el.innerHTML = matches.map(x => {
+      const rankNo = (x.rank !== undefined && x.rank !== null) ? x.rank : "";
+      return `<button type="button" class="etf-suggest-item" role="option" data-etf-suggest="${esc(x.code)}">`
+        + `<span class="etf-suggest-name">${esc(x.name)}</span>`
+        + `<span class="etf-suggest-meta">${rankNo !== "" ? `<span class="etf-suggest-rank">#${esc(rankNo)}</span>` : ""}<span class="etf-suggest-code">${esc(x.code)}</span></span>`
+        + `</button>`;
+    }).join("");
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+  }
+
+  function renderEtfList() {
+    const box = document.getElementById("etfList");
+    if (!box) return;
+    const data = getEtfData();
+    if (!data) {
+      box.innerHTML = `<div class="etf-empty">해외ETF 데이터를 아직 불러오지 못했습니다.</div>`;
+      return;
+    }
+    const q = etfQuery.trim().toLowerCase().replace(/\s+/g, "");
+    const fxChg = Number(data.fx_chg);
+    const usLabel = data.us_date_label || "미국 정규장 마감 기준";
+    // 오늘의 해외 ETF Top100 순위는 항상 rank(최신 시총 순위) 1위부터 오름차순.
+    // 즐겨찾기 종목은 상단 '즐겨찾기' 섹션에 rank 오름차순으로 모아 보여주되,
+    // 하단 '오늘의 해외 ETF Top100' 섹션에서도 빠지지 않고 제자리 순위에 그대로 남긴다.
+    const isFavCode = code => etfFavs.indexOf(String(code)) >= 0;
+    const filtered = data.items.slice().sort((a, b) => {
+      const ra = Number(a.rank) || 9999, rb = Number(b.rank) || 9999;
+      return ra - rb;
+    }).filter(x => {
+      if (etfFilter === "fav" && etfFavs.indexOf(x.code) < 0) return false;
+      if (!q) return true;
+      const hay = (String(x.name) + " " + String(x.code)).toLowerCase().replace(/\s+/g, "");
+      return hay.indexOf(q) >= 0;
+    });
+    const favItems = filtered.filter(x => isFavCode(x.code));
+    const showRankSection = etfFilter !== "fav";
+
+    const countEl = document.getElementById("etfCount");
+    if (countEl) {
+      countEl.textContent = (q || etfFilter === "fav")
+        ? `${filtered.length}종 표시 (전체 ${data.items.length}종)`
+        : `전체 ${data.items.length}종`;
+    }
+    const bFav = document.getElementById("etfFilterFav");
+    if (bFav) {
+      const favOn = etfFilter === "fav";
+      bFav.classList.toggle("active", favOn);
+      bFav.setAttribute("aria-pressed", favOn ? "true" : "false");
+      bFav.textContent = `★ 즐겨찾기 ${etfFavs.length}`;
+    }
+
+    if (!filtered.length) {
+      box.innerHTML = etfFilter === "fav" && !q
+        ? `<div class="etf-empty">즐겨찾기한 ETF가 없습니다.<br>행 오른쪽 ☆를 눌러 추가해 보세요.</div>`
+        : `<div class="etf-empty">검색 결과가 없습니다.</div>`;
+      return;
+    }
+
+    // scope("fav" | "all")로 아코디언 열림 상태를 분리해 위·아래 같은 종목이 각각 따로 열리게 한다
+    const rowHtml = (x, scope) => {
+      const isFav = etfFavs.indexOf(x.code) >= 0;
+      const openKey = scope + ":" + x.code;
+      const isOpen = etfOpen.has(openKey);
+      const nameCls = etfNameClass(x.name);
+      const tags = (x.tags || []).map(t => `<span class="etf-tag">${esc(t)}</span>`).join("");
+      // 지급일이 지나지 않은 예정 분배금이 있을 때만 카드 2행 좌측에 '배당 160원(12/29)' 배지 표시
+      // (.etf-submeta 는 flex-wrap: wrap 이라 공간이 부족하면 배지 통째로 다음 줄로 내려가 잘림·겹침 없음)
+      // div_upcoming = {amount, date(실제/예정 지급일), label(M/D), rec_date(분배 기준일)} — 한국예탁결제원 공식 데이터
+      const divUp = (x.div_upcoming && Number(x.div_upcoming.amount) > 0) ? x.div_upcoming : null;
+      const divUpLabel = divUp ? (divUp.label || (divUp.date ? fmtDivMD(divUp.date) : "")) : "";
+      const divTag = divUp ? `<span class="etf-tag etf-tag-div">배당 ${fmtNum(divUp.amount)}원${divUpLabel ? `(${esc(divUpLabel)})` : ""}</span>` : "";
+      // 아코디언 분배금 박스: 예정 분배금(지급 전) + 최근 분배 이력(최대 3건, 'YY년 M/D:금액원' 형식).
+      // 분배 이력이 없는 종목도 '최근 분배 이력: 없음'을 같은 자리에 표시한다.
+      const divHist = (Array.isArray(x.div_history) ? x.div_history : [])
+        .filter(h => h && h.date && h.amount !== undefined && h.amount !== null && !isNaN(Number(h.amount)))
+        .slice(0, 3);
+      const divUpRec = divUp && divUp.rec_date ? ` · 기준일 ${esc(fmtDivMD(divUp.rec_date))}` : "";
+      const divUpWhen = divUpLabel ? `지급예정 ${esc(divUpLabel)}` : "지급일 미정";
+      const divUpLine = divUp
+        ? `<div class="etf-div-up">예정 분배금: 주당 <b>${fmtNum(divUp.amount)}원</b> (${divUpWhen}${divUpRec})</div>`
+        : "";
+      const divHistLine = `<div class="etf-div-hist">최근 분배 이력: ${divHist.length ? divHist.map(h => `${esc(fmtDivDate(h.date))}:${fmtNum(h.amount)}원`).join(" · ") : "없음"}</div>`;
+      const divHtml = `<div class="etf-div">${divUpLine}${divHistLine}</div>`;
+      const estLow = (x.est_low !== undefined && x.est_low !== null) ? x.est_low : x.est_price;
+      const estHigh = (x.est_high !== undefined && x.est_high !== null) ? x.est_high : x.est_price;
+      const hasErr = x.err_pct !== undefined && x.err_pct !== null && !isNaN(Number(x.err_pct));
+      const errPct = hasErr ? Number(x.err_pct) : null;
+      const chgRange = v => hasErr ? fmtChgRange(v, errPct) : fmtPct(v);
+      const rankNo = (x.rank !== undefined && x.rank !== null) ? x.rank : "";
+      const coverage = Number(x.coverage);
+      const covTxt = isNaN(coverage) ? "—" : coverage.toFixed(1) + "%";
+      const hasDisp = x.disparate_rate !== undefined && x.disparate_rate !== null && !isNaN(Number(x.disparate_rate));
+      const dispTxt = hasDisp ? fmtPct(x.disparate_rate) : "—";
+      // 메인 예상가는 전일 괴리율 0 수렴까지 반영한 gap_* 수치. 괴리율이 없는 종목만 가중치+환율(est_*)로 폴백
+      const hasGap = x.gap_low !== undefined && x.gap_low !== null && x.gap_high !== undefined && x.gap_high !== null
+        && x.gap_est_chg !== undefined && x.gap_est_chg !== null && !isNaN(Number(x.gap_est_chg));
+      const mainLow = hasGap ? x.gap_low : estLow;
+      const mainHigh = hasGap ? x.gap_high : estHigh;
+      const mainChg = hasGap ? Number(x.gap_est_chg) : Number(x.est_chg);
+      const estCls = pctCls(mainChg);
+      const mainLabel = hasGap ? "예상가 (괴리율 반영)" : "예상가 (가중치+환율)";
+      const dateShort = data && data.us_date
+        ? `미국 ${String(data.us_date).slice(5).replace("-", ".")} 마감`
+        : "미국장 마감";
+      const hasNav = x.nav_close !== undefined && x.nav_close !== null && !isNaN(Number(x.nav_close));
+      const dispLabel = hasNav ? `전일 괴리율 (NAV ${fmtNum(x.nav_close)}원)` : "전일 괴리율";
+      const calcHtml = `
+        <div class="etf-calc">
+          <div class="etf-calc-title">산출 내역 <span>${esc(x.code)} · ${esc(dateShort)}</span></div>
+          <div class="etf-calc-row">
+            <span class="k">전일 종가</span>
+            <span class="v"><b>${fmtNum(x.prev_close)}원</b></span>
+          </div>
+          <div class="etf-calc-row">
+            <span class="k">구성종목 가중치 (반영 ${covTxt})</span>
+            <span class="v"><b class="${pctCls(x.stock_chg)}">${fmtPct(x.stock_chg)}</b>${hasErr ? ` <span class="e">(±${errPct.toFixed(1)}%)</span>` : ""}</span>
+          </div>
+          <div class="etf-calc-row">
+            <span class="k">원/달러 환율</span>
+            <span class="v">${x.fx_applied ? `<b class="${pctCls(fxChg)}">${fmtPct(fxChg)}</b>` : `<span class="ko">미반영 (환헤지)</span>`}</span>
+          </div>
+          ${hasDisp ? `<div class="etf-calc-row">
+            <span class="k">${esc(dispLabel)}</span>
+            <span class="v"><b>${dispTxt}</b> <span class="arrow">→</span> <b class="${pctCls(x.gap_adj_chg)}">${fmtPct(x.gap_adj_chg)}</b> <span class="ko">보정</span></span>
+          </div>` : ""}
+          <div class="etf-calc-sep"></div>
+          <div class="etf-calc-row main">
+            <span class="k">${mainLabel}</span>
+            <span class="v"><b>${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</b> <span class="${estCls}">${chgRange(mainChg)}</span></span>
+          </div>
+          ${x.note ? `<div class="etf-calc-note">${esc(x.note)}</div>` : ""}
+        </div>`;
+      const top10 = (x.top10 || x.top5 || []).slice(0, 10).map((h, i) => `
+        <div class="etf-hold-row">
+          <div class="etf-hold-left">
+            <span class="etf-hold-rank">${i + 1}</span>
+            <span class="etf-hold-name">${esc(h.name)}</span>
+          </div>
+          <div class="etf-hold-right">
+            <span class="etf-hold-w">${Number(h.pct).toFixed(2)}%</span>
+            <span class="etf-hold-c ${pctCls(h.chg)}">${fmtPct(h.chg)}</span>
+          </div>
+        </div>`).join("");
+      return `
+      <div class="etf-item${isOpen ? " open" : ""}" data-etf-card="${esc(x.code)}" data-etf-scope="${scope}">
+        <div class="etf-row">
+          <span class="rank-tag">${esc(rankNo)}</span>
+          <div class="etf-row-main">
+            <div class="etf-left">
+              <span class="etf-name${nameCls ? " " + nameCls : ""}">${esc(x.name)}</span>
+              <div class="etf-submeta">
+                <span class="ko">시총(${esc(x.cap || "—")})</span>
+                ${tags}${divTag}
+              </div>
+            </div>
+            <div class="etf-right">
+              <span class="etf-chg ${estCls}">${chgRange(mainChg)}</span>
+              <span class="etf-range">${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</span>
+            </div>
+          </div>
+          <button type="button" class="etf-fav-btn${isFav ? " on" : ""}" data-etf-fav="${esc(x.code)}" aria-label="${isFav ? "즐겨찾기 해제" : "즐겨찾기 추가"}">${isFav ? "★" : "☆"}</button>
+        </div>
+        ${isOpen ? `
+        <div class="etf-detail">
+          ${calcHtml}
+          ${divHtml}
+          <div class="etf-detail-title">주요 구성종목 TOP 10 <span>비중 · 직전 정규장 등락률</span></div>
+          ${top10 || '<div class="etf-empty" style="padding:10px 4px;">구성종목 정보가 없습니다.</div>'}
+        </div>` : ""}
+      </div>`;
+    };
+
+    // 상단: 즐겨찾기 섹션(rank 오름차순) / 하단: 오늘의 해외 ETF Top100(전체, rank 1위부터 빠짐없이)
+    // 섹션별로 행을 하나의 흰 카드(.etf-group-card)로 묶고 행 사이는 얇은 구분선으로만 나눈다
+    let out = "";
+    if (favItems.length) {
+      out += `<div class="etf-sec-title fav">즐겨찾기</div>`;
+      out += `<div class="etf-group-card">${favItems.map(x => rowHtml(x, "fav")).join("")}</div>`;
+    }
+    if (showRankSection && filtered.length) {
+      if (favItems.length) out += `<div class="etf-sec-divider"></div>`;
+      out += `<div class="etf-sec-title">오늘의 해외 ETF Top100</div>`;
+      out += `<div class="etf-group-card">${filtered.map(x => rowHtml(x, "all")).join("")}</div>`;
+    }
+    box.innerHTML = out;
+  }
+
+  function renderEtf() {
+    const el = document.getElementById("paneEtf");
+    if (!el) return;
+    const data = getEtfData();
+    const usLabel = data && data.us_date_label ? data.us_date_label : "미국 정규장 마감 기준";
+    const shortLabel = data && data.us_date
+      ? `미국 ${String(data.us_date).slice(5).replace("-", ".")} 마감`
+      : "미국장 마감";
+    const fxChg = data ? Number(data.fx_chg) : NaN;
+    const fxCls = pctCls(fxChg);
+    const fxText = (data && !isNaN(fxChg)) ? `원/달러 ${fmtPct(fxChg)}` : "원/달러 —";
+
+    el.innerHTML = `
+      <div class="head-row">
+        <div class="head-top">
+          <h1 class="head-title">오늘의 해외ETF Top100</h1>
+          <span class="date-badge">${esc(shortLabel)}</span>
+        </div>
+      </div>
+      <div class="etf-basis">
+        <div class="etf-basis-row">
+          <span class="etf-basis-title">미국장 마감 기준 예상가 (가중치·환율·괴리율)</span>
+          <span class="etf-fx ${fxCls}">${esc(fxText)}</span>
+        </div>
+        <div class="etf-basis-update">
+          <span class="etf-upd-cycle">화~토 <b>06:15·08:40</b> 갱신 · 최근 ${esc(fmtUpdatedShort(data && data.updated ? data.updated : "—"))}</span>
+          <span class="etf-upd-latest">이론 예상치 · 비권유</span>
+        </div>
+      </div>
+      <div class="etf-search-row">
+        <div class="etf-search-wrap">
+          <input type="search" id="etfSearch" class="etf-search" placeholder="종목명 또는 종목코드 검색" autocomplete="off" enterkeyhint="search" value="${esc(etfQuery)}">
+          <div class="etf-search-suggest" id="etfSearchSuggest" role="listbox" aria-label="검색어 자동완성" aria-hidden="true"></div>
+        </div>
+        <button type="button" class="etf-fav-chip" id="etfFilterFav" aria-pressed="false">★ 즐겨찾기 ${etfFavs.length}</button>
+      </div>
+      <div class="etf-meta-row">
+        <span class="etf-hint" id="etfHint">종목을 누르면 계산 내역과 구성종목 TOP 10이 펼쳐집니다</span>
+        <div class="etf-count" id="etfCount"></div>
+      </div>
+      <div id="etfList"></div>
+      <div class="disclaimer" style="margin-top:10px;">${esc(usLabel)} 종가와 구성종목 가중치·원/달러 환율 변동·전일 괴리율(0 수렴)을 반영한 이론 예상가 범위입니다. 오차범위는 전 종목 공통으로 총 3%p 폭(±1.5%p)을 적용했습니다. 투자 권유가 아닙니다.</div>
+    `;
+
+    const searchEl = document.getElementById("etfSearch");
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        etfQuery = searchEl.value;
+        renderEtfList();
+        renderEtfSuggest(etfQuery);
+      });
+      // 검색창을 다시 누르면 입력 중인 검색어의 자동완성을 다시 펼친다
+      searchEl.addEventListener("focus", () => { renderEtfSuggest(searchEl.value); });
+      searchEl.addEventListener("keydown", e => { if (e && e.key === "Escape") closeEtfSuggest(); });
+    }
+    const suggestEl = document.getElementById("etfSearchSuggest");
+    if (suggestEl) {
+      suggestEl.addEventListener("click", e => {
+        const btn = e && e.target && e.target.closest ? e.target.closest("[data-etf-suggest]") : null;
+        if (!btn) return;
+        const code = btn.getAttribute("data-etf-suggest");
+        const data = getEtfData();
+        const item = data ? data.items.find(x => String(x.code) === String(code)) : null;
+        if (!item) { closeEtfSuggest(); return; }
+        // 선택: 검색창에 종목명을 채우고, 드롭다운을 닫고, 그 종목만 필터 + 아코디언 펼침
+        etfQuery = item.name;
+        if (searchEl) searchEl.value = item.name;
+        if (etfFilter === "fav" && etfFavs.indexOf(String(code)) < 0) etfFilter = "all";
+        etfOpen.add("all:" + code);
+        etfOpen.add("fav:" + code);
+        closeEtfSuggest();
+        renderEtfList();
+      });
+    }
+    const bFav = document.getElementById("etfFilterFav");
+    if (bFav) bFav.addEventListener("click", () => { etfFilter = (etfFilter === "fav") ? "all" : "fav"; renderEtfList(); });
+
+    const listEl = document.getElementById("etfList");
+    if (listEl) {
+      listEl.addEventListener("click", e => {
+        const favBtn = e.target.closest("[data-etf-fav]");
+        if (favBtn) {
+          e.stopPropagation();
+          const code = favBtn.getAttribute("data-etf-fav");
+          const i = etfFavs.indexOf(code);
+          if (i >= 0) etfFavs.splice(i, 1); else etfFavs.push(code);
+          saveEtfFavs();
+          renderEtfList();
+          return;
+        }
+        const card = e.target.closest("[data-etf-card]");
+        if (card) {
+          const code = card.getAttribute("data-etf-card");
+          const scope = card.getAttribute("data-etf-scope") || "all";
+          const key = scope + ":" + code;
+          if (etfOpen.has(key)) etfOpen.delete(key); else etfOpen.add(key);
+          renderEtfList();
+        }
+      });
+    }
+    renderEtfList();
+  }
+
 
   var topTabs = document.getElementById("topTabs");
   var panes = {
     us: document.getElementById("paneUs"),
     kr: document.getElementById("paneKr"),
-    macro: document.getElementById("paneMacro")
+    etf: document.getElementById("paneEtf"),
+    macro: document.getElementById("paneMacro"),
+    info: document.getElementById("paneInfo")
   };
 
-  var tabOrder = ["us", "kr", "macro"];
+  var TAB_KEYS = ["us", "kr", "etf", "macro", "info"];
+  var TAB_NAMES = { us: "미국증시", kr: "국내증시", etf: "해외ETF", macro: "경제지표", info: "앱소개" };
+  var tabOrder = ["us", "kr", "etf", "macro", "info"];
   var currentTab = "us";
 
   var tabUpdateLabels = {
     us: "업데이트 기준: 화~토 06:10",
     kr: "업데이트 기준: 월~금 15:50",
-    macro: "업데이트 기준: 매일 09:00 · 22:50"
+    etf: "업데이트 기준: 화~토 06:15 · 08:40",
+    macro: "업데이트 기준: 매일 09:00 · 22:50",
+    info: "3분증시 사용 안내"
   };
 
   function switchTab(t) {
@@ -1490,7 +2686,7 @@
     b.addEventListener("click", function() { switchTab(b.dataset.tab); });
   });
 
-  // 좌우 스와이프(슬라이드)로 미국증시 ↔ 국내증시 ↔ 경제지표 탭 전환
+  // 좌우 스와이프(슬라이드)로 탭 전환 (순서는 설정의 탭 순서를 따름)
   (function() {
     var sx = 0, sy = 0, st = 0, tracking = false;
     document.addEventListener("touchstart", function(e) {
@@ -1517,19 +2713,27 @@
     }, { passive: true });
   })();
 
+  // 바깥 영역을 탭하면 ETF 검색 자동완성 드롭다운을 닫는다 (한 번만 등록)
+  document.addEventListener("pointerdown", function(e) {
+    var t = e && e.target;
+    if (t && t.closest && t.closest(".etf-search-wrap")) return;
+    closeEtfSuggest();
+  });
+
   // ── 불러오기 ─────────────────────────────────────────────────────────
   var loadNote = document.getElementById("loadNote");
   var loadNoteText = document.getElementById("loadNoteText");
   var retryBtn = document.getElementById("retryBtn");
 
   function showNote(text, showRetry) {
+    if (!loadNote || !loadNoteText) return;
     loadNoteText.textContent = text;
     loadNote.classList.add("show");
-    retryBtn.hidden = !showRetry;
+    if (retryBtn) retryBtn.hidden = !showRetry;
   }
   function hideNote() {
-    loadNote.classList.remove("show");
-    retryBtn.hidden = true;
+    if (loadNote) loadNote.classList.remove("show");
+    if (retryBtn) retryBtn.hidden = true;
   }
 
   function fmtStamp(iso) {
@@ -1556,6 +2760,7 @@
     renderUS();
     renderKR();
     renderMacro();
+    renderEtf();
     renderUpdateTagMeta();
   }
 
@@ -1587,7 +2792,7 @@
       });
   }
 
-  retryBtn.addEventListener("click", function() { loadData(true); });
+  if (retryBtn) retryBtn.addEventListener("click", function() { loadData(true); });
 
   // 앱을 다시 열거나 화면에 돌아올 때 최신 데이터로 새로 고친다.
   document.addEventListener("visibilitychange", function() {
@@ -1603,7 +2808,7 @@
     try { return sessionStorage.getItem("hub_tab") || "us"; } catch (e) { return "us"; }
   })());
   loadData(true);
-  // 데이터 갱신 시각(매일 3회)에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
+  // 데이터 갱신 시각에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
   setInterval(function() { if (!document.hidden) loadData(false); }, 10 * 60 * 1000);
 
   // ── 스플래시 (2초 후 페이드아웃) & 설정 관리 ──────────────────────
@@ -1614,18 +2819,20 @@
     }
   })();
 
-  var TAB_NAMES = { us: "미국증시", kr: "국내증시", macro: "경제지표" };
   function loadPrefs() {
     try {
       var p = JSON.parse(localStorage.getItem("hub_prefs_v1") || "{}");
+      var okOrder = Array.isArray(p.order) && p.order.length === TAB_KEYS.length &&
+        TAB_KEYS.every(function(k) { return p.order.indexOf(k) >= 0; });
+      var n = p.noti || {};
       return {
         theme: p.theme || "default",
         font: p.font || "normal",
-        order: Array.isArray(p.order) && p.order.length === 3 ? p.order : ["us", "kr", "macro"],
-        noti: p.noti || { us: true, kr: true, macro: true }
+        order: okOrder ? p.order : TAB_KEYS.slice(),
+        noti: { us: n.us !== false, kr: n.kr !== false, macro: n.macro !== false }
       };
     } catch (e) {
-      return { theme: "default", font: "normal", order: ["us", "kr", "macro"], noti: { us: true, kr: true, macro: true } };
+      return { theme: "default", font: "normal", order: TAB_KEYS.slice(), noti: { us: true, kr: true, macro: true } };
     }
   }
   var prefs = loadPrefs();
@@ -1636,7 +2843,8 @@
   function applyPrefs() {
     document.documentElement.setAttribute("data-theme", prefs.theme);
     document.documentElement.setAttribute("data-font", prefs.font);
-    tabOrder.splice(0, tabOrder.length, prefs.order[0], prefs.order[1], prefs.order[2]);
+    tabOrder.length = 0;
+    prefs.order.forEach(function(k) { tabOrder.push(k); });
     prefs.order.forEach(function(k) {
       var btn = topTabs.querySelector('.top-tab[data-tab="' + k + '"]');
       if (btn) topTabs.appendChild(btn);
@@ -1653,13 +2861,13 @@
         return '<div class="set-row"><span>' + (idx + 1) + '. ' + TAB_NAMES[k] + '</span>' +
           '<div class="order-btns">' +
           '<button type="button" class="ord-btn" data-move="' + idx + '" data-dir="-1"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
-          '<button type="button" class="ord-btn" data-move="' + idx + '" data-dir="1"' + (idx === 2 ? ' disabled' : '') + '>▼</button>' +
+          '<button type="button" class="ord-btn" data-move="' + idx + '" data-dir="1"' + (idx === prefs.order.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '</div></div>';
       }).join("");
       ol.querySelectorAll(".ord-btn").forEach(function(b) {
         b.addEventListener("click", function() {
           var i = Number(b.dataset.move), d = Number(b.dataset.dir), j = i + d;
-          if (j < 0 || j >= 3) return;
+          if (j < 0 || j >= prefs.order.length) return;
           var tmp = prefs.order[i]; prefs.order[i] = prefs.order[j]; prefs.order[j] = tmp;
           savePrefs();
           applyPrefs();
@@ -1704,9 +2912,11 @@
   }
 
   var modal = document.getElementById("settingsModal");
-  document.getElementById("openSettingsBtn").addEventListener("click", function() { modal.classList.add("open"); });
-  document.getElementById("closeSettingsBtn").addEventListener("click", function() { modal.classList.remove("open"); });
-  modal.addEventListener("click", function(e) { if (e.target === modal) modal.classList.remove("open"); });
+  var openSettingsBtn = document.getElementById("openSettingsBtn");
+  var closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  if (openSettingsBtn) openSettingsBtn.addEventListener("click", function() { if (modal) modal.classList.add("open"); });
+  if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", function() { if (modal) modal.classList.remove("open"); });
+  if (modal) modal.addEventListener("click", function(e) { if (e.target === modal) modal.classList.remove("open"); });
   document.querySelectorAll("#themeBtns .seg-btn").forEach(function(b) {
     b.addEventListener("click", function() { prefs.theme = b.dataset.theme; savePrefs(); applyPrefs(); });
   });
@@ -1731,9 +2941,9 @@
     try { localStorage.setItem("hub_noti_init_v1", "1"); } catch (e) {}
     setTimeout(syncLocalNotifications, 2200);
   }
+
 })();
 </script>
-
 <script>
 /*
  * 안드로이드 앱(Capacitor)에서 네이티브 Google AdMob 배너를 띄우는 부분.
