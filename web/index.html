@@ -2054,9 +2054,20 @@
     background: #3B4D6B;
     color: #FFFFFF;
   }
-  html[data-theme="dark"] .etf-row.open,
-  html[data-theme="dark"] .etf-row.open .etf-row-head {
+  html[data-theme="dark"] .etf-group-card {
+    border-color: #232D3F;
+  }
+  html[data-theme="dark"] .etf-item {
+    border-bottom-color: #232D3F;
+  }
+  html[data-theme="dark"] .etf-row:active,
+  html[data-theme="dark"] .etf-item.open > .etf-row {
     background: var(--ivory);
+  }
+  html[data-theme="dark"] .etf-badge {
+    border-color: #334155;
+    background: #1E293B;
+    color: var(--ink-2);
   }
   html[data-theme="dark"] .etf-chart-box {
     background: #FFFFFF;
