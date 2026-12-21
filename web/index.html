@@ -2010,6 +2010,45 @@
   html[data-font="large"] .cal-empty,
   html[data-font="large"] .earn-label { font-size: 14px; }
 
+  /* ── 다크모드 하드코딩 색상 완벽 보정 ── */
+  html[data-theme="dark"] .date-badge,
+  html[data-theme="dark"] .us-headline-card,
+  html[data-theme="dark"] .idx-box,
+  html[data-theme="dark"] .ind-box,
+  html[data-theme="dark"] .etf-group-card,
+  html[data-theme="dark"] .etf-search-suggest,
+  html[data-theme="dark"] .etf-suggest-item,
+  html[data-theme="dark"] .macro-back {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  html[data-theme="dark"] .etf-suggest-item:active { background: var(--ivory); }
+  html[data-theme="dark"] .etf-suggest-meta { color: var(--muted); }
+  html[data-theme="dark"] .mood-pill.up {
+    color: var(--up);
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.35);
+  }
+  html[data-theme="dark"] .etf-fav-chip {
+    background: rgba(251, 191, 36, 0.16);
+    color: #FCD34D;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+  html[data-theme="dark"] .info-close-btn,
+  html[data-theme="dark"] .cal-status.dday {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+  html[data-theme="dark"] .etf-div,
+  html[data-theme="dark"] .etf-calc-row .k,
+  html[data-theme="dark"] .etf-calc-row .v .ko,
+  html[data-theme="dark"] .etf-calc-note { color: var(--ink-2); }
+  html[data-theme="dark"] .etf-chart-box {
+    background: #FFFFFF;
+    color: #111827;
+  }
+
 </style>
 </head>
 <body>
