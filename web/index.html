@@ -1156,6 +1156,220 @@
     color: #0E7A4B;
   }
   .etf-div .etf-div-hist { margin-top: 1px; color: #4B5563; font-weight: 400; }
+  /* 아코디언 1년 주가 그래프(30·60·120일 이동평균선) */
+  .etf-chart-box {
+    background: var(--paper);
+    border: 1px solid #E5EBF3;
+    border-radius: 8px;
+    padding: 7px 9px 6px;
+    margin-bottom: 8px;
+    cursor: default;
+  }
+  .etf-chart-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .etf-chart-title {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .etf-chart-ret {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-chart-ret .pre {
+    margin-right: 3px;
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+  }
+  .etf-chart-hl {
+    margin-top: 1px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-chart-hl b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .etf-chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 320 / 136;
+    margin: 2px 0 1px;
+  }
+  .etf-chart-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .etf-chart-date {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-calc {
+    background: var(--ivory);
+    border: 1px solid #E5EBF3;
+    border-radius: 8px;
+    padding: 7px 10px 8px;
+    margin-bottom: 8px;
+    cursor: default;
+  }
+  .etf-calc-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .etf-calc-title span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 산출 내역 표: 좌측 라벨 · 우측 값 2열 행 */
+  .etf-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .etf-calc-row .k {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .etf-calc-row .v {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .etf-calc-row .v b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .etf-calc-row .v .e {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .etf-calc-row .v .ko {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+  }
+  .etf-calc-row .v .arrow {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .etf-calc-sep {
+    border-top: 1px solid #E5EBF3;
+    margin: 5px 0;
+  }
+  .etf-calc-row.main .k {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-2);
+  }
+  .etf-calc-row.main .v b {
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .etf-calc-row.main .v .up,
+  .etf-calc-row.main .v .down,
+  .etf-calc-row.main .v .flat {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .etf-calc-note {
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+  /* 아코디언 분배금 박스(예정 분배금 · 최근 분배 이력) */
+  .etf-div {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-div .etf-div-up { color: var(--ink-2); }
+  .etf-div .etf-div-up b {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #0E7A4B;
+  }
+  .etf-div .etf-div-hist { margin-top: 1px; color: #4B5563; font-weight: 400; }
   .etf-detail-title {
     font-size: 12px;
     font-weight: 800;
@@ -1243,6 +1457,35 @@
   }
 
   /* ===== 소개 탭 ===== */
+  .info-story {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #EEF2F7;
+  }
+  .info-story p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.68;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .info-story p:last-child { margin-bottom: 0; }
+  .info-close-wrap {
+    margin-top: 14px;
+  }
+  .info-close-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .info-close-btn:active { opacity: 0.85; }
   .info-card {
     background: var(--paper);
     border: 1px solid var(--line);
@@ -1688,6 +1931,13 @@
     </div>
     <div class="info-card">
       <h3 class="info-h">3분증시는?</h3>
+      <div class="info-story">
+        <p>안녕하세요.<br>평범한 직장인이자 아이 셋을 키우는 가장입니다.</p>
+        <p>스레드를 통해 경제 공부를 시작하면서,<br>누구나 어렵지 않게 증시와 경제를 이해할 수 있는 앱을 만들고 싶었습니다.</p>
+        <p>출근 전마다 '내 해외 ETF가 오늘 얼마 정도에서 움직일까'<br>궁금했던 마음도 이 앱을 만든 큰 이유였습니다.</p>
+        <p>무엇보다 아이들에게도 아빠가 새로운 것에 도전해<br>해낼 수 있다는 걸 직접 보여주고 싶었습니다.</p>
+        <p>바쁜 아침, 저처럼 3분만 투자해 시장을 훑어보고 싶은 분들께<br>작은 도움이 되길 바랍니다.</p>
+      </div>
       <p class="info-p">바쁜 아침, 미국·국내 증시와 해외 ETF·경제지표를 <b>3분 만에 한눈에</b> 확인하는 <b>완전 무료</b> 브리핑 앱입니다.</p>
       <p class="info-p"><b>투자 권유 앱이 아닙니다</b>: 모든 수치와 예상가 범위는 공개된 데이터를 바탕으로 계산한 단순 참고용이며, 특정 종목의 매수·매도를 권유하지 않습니다.</p>
     </div>
@@ -1716,8 +1966,11 @@
         <li><b>제공 대상</b>: 국내에 상장된 <b>미국·글로벌 주식형 해외 ETF 시가총액 상위 100종</b> 정보만 제공합니다. (레버리지·인버스·합성 및 단독 비미국 국가 ETF 제외, 시총 변동 시 자동 교체)</li>
         <li><b>아침 예상가 범위</b>: 간밤 미국장 구성종목 등락 + 원/달러 환율 + 전일 괴리율을 반영한 이론 예상가 범위(총 3%p 폭, 끝자리 100원 단위)를 보여줍니다. <b>(H)</b> 환헤지 상품은 환율 변동을 자동으로 제외합니다.</li>
         <li><b>★ 즐겨찾기</b>: 자주 보는 내 종목을 별표로 등록하면 목록 맨 위에서 바로 모아볼 수 있습니다.</li>
-        <li><b>종목 클릭 상세 보기</b>: 종목을 누르면 예상가 계산 과정, 한국예탁결제원 공식 분배금(이번 달 예정 배당 및 최근 분배 이력), 주요 구성종목 TOP 10 등락률이 펼쳐집니다.</li>
+        <li><b>종목 클릭 상세 보기</b>: 종목을 누르면 1년 주가 그래프(30·60·120일 이동평균선 포함), 예상가 계산 과정, 한국예탁결제원 공식 분배금(이번 달 예정 배당 및 최근 분배 이력), 주요 구성종목 TOP 10 등락률이 펼쳐집니다.</li>
       </ul>
+    </div>
+    <div class="info-close-wrap">
+      <button type="button" class="info-close-btn" id="infoCloseBtn">닫기</button>
     </div>
   </div>
 
@@ -2367,6 +2620,266 @@
     el.setAttribute("aria-hidden", "false");
   }
 
+  const ETF_CHART_WIN = 250;   // 최근 1년 ≈ 250거래일
+  const ETF_PRICE_COLOR = "#142C54";
+  const ETF_MA_PERIODS = [30, 60, 120];
+  const ETF_MA_COLORS = { 30: "#F59E0B", 60: "#10B981", 120: "#6366F1" };
+  const ETF_HI_COLOR = "#DC2626";   // 고점 점·화살표·라벨
+  const ETF_LO_COLOR = "#2563EB";   // 저점 점·화살표·라벨
+  const ETF_CHART_W = 320, ETF_CHART_H = 136;
+  const ETF_PAD_L = 3, ETF_PAD_R = 42;      // 오른쪽 42px 는 주가·30일·60일·120일 라벨 공간
+  const ETF_PAD_TOP = 22, ETF_PAD_BOT = 34; // 위: 고점 라벨, 아래: 저점 라벨 + 월 라벨
+  const ETF_END_LABEL_GAP = 10.5;           // 우측 라벨 최소 세로 간격(겹침 보정)
+  const ETF_MONTH_LABEL_GAP = 36;           // 월 라벨 최소 가로 간격
+  const ETF_MONTH_LINE_COLOR = "#EEF2F7";   // 월 경계 세로 점선
+
+  // 단순이동평균(SMA): period개 종가가 모이는 시점부터 값, 그 전 구간은 null
+  function etfSMA(arr, period) {
+    const out = new Array(arr.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < arr.length; i++) {
+      sum += arr[i];
+      if (i >= period) sum -= arr[i - period];
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+  // ISO(YYYY-MM-DD) → 'YY.MM.DD' (차트 시작·종료일 라벨)
+  function fmtChartDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    return m ? m[1].slice(2) + "." + m[2] + "." + m[3] : "";
+  }
+  // SVG 텍스트 폭 어림값(한글=fs, 영문·숫자=0.56fs) — 라벨이 그래프 밖으로 나가지 않게 clamp할 때 사용
+  function etfTextW(s, fs) {
+    let w = 0;
+    for (const ch of String(s)) w += ch.codePointAt(0) > 0x2000 ? fs : fs * 0.56;
+    return w;
+  }
+  // 두 날짜의 월 차이 — 6개월 이상이면 월 라벨을 2개월 간격(짝수월)으로 표시
+  function etfMonthSpan(isoA, isoB) {
+    const a = /^(\d{4})-(\d{2})/.exec(String(isoA || ""));
+    const b = /^(\d{4})-(\d{2})/.exec(String(isoB || ""));
+    if (!a || !b) return 0;
+    return (Number(b[1]) - Number(a[1])) * 12 + (Number(b[2]) - Number(a[2]));
+  }
+  // 아코디언 1년 주가 그래프 박스(주가 + 30·60·120일선). closes가 없으면 빈 문자열(박스 생략)
+  function buildEtfChart(x) {
+    const rawCloses = Array.isArray(x.closes) ? x.closes : [];
+    const closes = rawCloses.map(v => Number(v)).filter(v => isFinite(v) && v > 0);
+    if (closes.length < 2) return "";
+    const nAll = closes.length;
+    const isNew = nAll < ETF_CHART_WIN;             // 상장 1년 미만
+    const winN = Math.min(ETF_CHART_WIN, nAll);      // 그리는 구간: 최근 250거래일 또는 상장 후 전체
+    const startIdx = nAll - winN;
+    const winCloses = closes.slice(startIdx);
+    const maSeries = {};
+    ETF_MA_PERIODS.forEach(p => { maSeries[p] = etfSMA(closes, p).slice(startIdx); });
+
+    // 세로 스케일: 주가 + 실제로 그리는 이동평균선 전체를 포함해 선이 잘리지 않게
+    let minV = Infinity, maxV = -Infinity;
+    winCloses.forEach(v => { if (v < minV) minV = v; if (v > maxV) maxV = v; });
+    ETF_MA_PERIODS.forEach(p => maSeries[p].forEach(v => {
+      if (v !== null && isFinite(v)) { if (v < minV) minV = v; if (v > maxV) maxV = v; }
+    }));
+    const span = (maxV - minV) || 1;
+
+    const W = ETF_CHART_W, H = ETF_CHART_H, padL = ETF_PAD_L, padR = ETF_PAD_R;
+    const padTop = ETF_PAD_TOP, padBot = ETF_PAD_BOT;
+    const plotRight = W - padR;                 // 그래프 오른쪽 끝(그 뒤 42px 는 라벨 공간)
+    const plotBot = H - padBot;                 // 그래프 바닥(그 아래는 월 라벨 영역)
+    const toX = i => padL + (i / (winN - 1)) * (plotRight - padL);
+    const toY = v => padTop + (1 - (v - minV) / span) * (plotBot - padTop);
+    const ptStr = (v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`;
+
+    // 옅은 가로 점선 그리드(최고·중간·최저)
+    const grid = [maxV, (maxV + minV) / 2, minV].map(v =>
+      `<line x1="${padL}" y1="${toY(v).toFixed(1)}" x2="${plotRight.toFixed(1)}" y2="${toY(v).toFixed(1)}" stroke="#E2E7F0" stroke-width="1" stroke-dasharray="2 3"/>`
+    ).join("");
+
+    const pricePts = winCloses.map((v, i) => ptStr(v, i)).join(" ");
+    const areaPts = `${padL},${plotBot.toFixed(1)} ${pricePts} ${plotRight.toFixed(1)},${plotBot.toFixed(1)}`;
+
+    // 우측 끝단 라벨(주가·30일·60일·120일): 각 선의 마지막 종점 y 옆에 표시하고, y가 가까우면 최소 간격 확보
+    const maPolys = [];
+    const maEnds = [];
+    ETF_MA_PERIODS.forEach(p => {
+      const pts = [];
+      maSeries[p].forEach((v, i) => { if (v !== null && isFinite(v)) pts.push(ptStr(v, i)); });
+      if (pts.length < 2) return;                     // 30/60/120일이 모이기 전이면 그리지 않음
+      maPolys.push(`<polyline class="etf-ma-line" data-ma="${p}" fill="none" stroke="${ETF_MA_COLORS[p]}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"/>`);
+      let lastMa = null;
+      for (let i = winN - 1; i >= 0; i--) {
+        if (maSeries[p][i] !== null && isFinite(maSeries[p][i])) { lastMa = maSeries[p][i]; break; }
+      }
+      if (lastMa !== null) maEnds.push({ key: "ma" + p, label: p + "일", y: toY(lastMa), color: ETF_MA_COLORS[p] });
+    });
+    const endLabels = [{ key: "price", label: "주가", y: toY(winCloses[winN - 1]), color: ETF_PRICE_COLOR }].concat(maEnds);
+    endLabels.sort((a, b) => a.y - b.y);
+    const endYMin = 10, endYMax = plotBot + 10;
+    for (let i = 0; i < endLabels.length; i++) {
+      endLabels[i].y = Math.max(endYMin, Math.min(endYMax, endLabels[i].y));
+      if (i > 0 && endLabels[i].y - endLabels[i - 1].y < ETF_END_LABEL_GAP) endLabels[i].y = endLabels[i - 1].y + ETF_END_LABEL_GAP;
+    }
+    if (endLabels.length && endLabels[endLabels.length - 1].y > endYMax) {
+      endLabels[endLabels.length - 1].y = endYMax;
+      for (let i = endLabels.length - 2; i >= 0; i--) {
+        if (endLabels[i + 1].y - endLabels[i].y < ETF_END_LABEL_GAP) endLabels[i].y = endLabels[i + 1].y - ETF_END_LABEL_GAP;
+      }
+    }
+    const endLabelX = (plotRight + 4).toFixed(1);
+    const endLabelsSvg = endLabels.map(t =>
+      `<text class="etf-end-label" data-end="${t.key}" x="${endLabelX}" y="${(t.y + 2.6).toFixed(1)}" text-anchor="start" font-size="8" font-weight="800" fill="${t.color}">${esc(t.label)}</text>`
+    ).join("");
+
+    // 1년(또는 상장 후) 수익률: 저장값 우선, 없으면 구간 첫·마지막 종가로 계산
+    let ret = (x.ret_1y === null || x.ret_1y === undefined) ? NaN : Number(x.ret_1y);
+    if (!isFinite(ret)) ret = winCloses[0] > 0 ? (winCloses[winN - 1] / winCloses[0] - 1) * 100 : NaN;
+    const retTxt = isFinite(ret) ? ((ret > 0 ? "+" : ret < 0 ? "-" : "") + Math.abs(ret).toFixed(1) + "%") : "—";
+    const retPre = isNew ? "상장 후" : "1년";
+
+    // 최고·최저: 그리는 구간의 종가 기준 (첫 번째 최고·최저 지점)
+    let hi = -Infinity, lo = Infinity, hiIdx = 0, loIdx = 0;
+    winCloses.forEach((v, i) => {
+      if (v > hi) { hi = v; hiIdx = i; }
+      if (v < lo) { lo = v; loIdx = i; }
+    });
+
+    // 고점·저점 마커: 점 + 짧은 화살표(지시선+화살촉) + 금액 라벨. 여백이 충분한 방향(위/아래)에 두고
+    // 양 끝에 가까우면 text-anchor(start/end)와 x 클램핑으로 라벨이 잘리지 않게 한다
+    const hlMarker = (kind, idx, val, color) => {
+      const mx = toX(idx), my = toY(val);
+      const label = `${kind === "hi" ? "고점" : "저점"} ${fmtNum(val)}원`;
+      const fs = 8.5;
+      const lw = etfTextW(label, fs);
+      const aboveRoom = my - 1;               // SVG 위 끝까지
+      const belowRoom = (H - 12) - my;        // 월 라벨 영역 위까지
+      const above = kind === "hi" ? (aboveRoom >= 18 || belowRoom < 18) : !(belowRoom >= 18 || aboveRoom < 18);
+      let anchor, tx;
+      if (mx - lw / 2 < padL) { anchor = "start"; tx = Math.max(padL, mx - lw / 2); }
+      else if (mx + lw / 2 > plotRight) { anchor = "end"; tx = Math.min(plotRight, mx + lw / 2); }
+      else { anchor = "middle"; tx = mx; }
+      tx = Math.max(padL, Math.min(plotRight, tx));
+      const ty = above ? my - 10.5 : my + 16.5;
+      const headLen = 2.6, headHalf = 1.9;
+      const tipY = above ? my - 3.6 : my + 3.6;
+      const baseY = above ? tipY - headLen : tipY + headLen;
+      const shaftEndY = above ? baseY - 3.0 : baseY + 2.4;
+      const mxs = mx.toFixed(1);
+      return `
+          <circle class="etf-hl-dot" data-hl="${kind}" cx="${mxs}" cy="${my.toFixed(1)}" r="2.6" fill="${color}" stroke="#FFFFFF" stroke-width="1"/>
+          <line class="etf-hl-arrow" data-hl="${kind}" x1="${mxs}" y1="${baseY.toFixed(1)}" x2="${mxs}" y2="${shaftEndY.toFixed(1)}" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>
+          <polygon class="etf-hl-head" data-hl="${kind}" points="${mxs},${tipY.toFixed(1)} ${(mx - headHalf).toFixed(1)},${baseY.toFixed(1)} ${(mx + headHalf).toFixed(1)},${baseY.toFixed(1)}" fill="${color}"/>
+          <text class="etf-hl-label" data-hl="${kind}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="${fs}" font-weight="800" fill="${color}" stroke="#FFFFFF" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${esc(label)}</text>`;
+    };
+    const hiMarker = hlMarker("hi", hiIdx, hi, ETF_HI_COLOR);
+    const loMarker = hlMarker("lo", loIdx, lo, ETF_LO_COLOR);
+
+    // 월 경계 세로 점선 + 월 라벨: 6개월 이상 구간은 짝수월(2·4·6·8·10·12월)만,
+    // 6개월 미만 신규 상장은 모든 월. 최소 x 간격 36px 미만이면 뒤 라벨을 생략한다
+    const dates = Array.isArray(x.chart_dates) ? x.chart_dates : [];
+    const dStart = fmtChartDate(dates[0]);
+    const dEnd = fmtChartDate(dates[1]);
+    const rawTicks = Array.isArray(x.month_ticks) ? x.month_ticks : [];
+    const sparseMonths = etfMonthSpan(dates[0], dates[1]) >= 6;
+    const monthTicks = [];
+    let lastTickX = -Infinity;
+    rawTicks.forEach(t => {
+      if (!Array.isArray(t) || t.length < 2) return;
+      const idx = Number(t[0]);
+      const label = String(t[1] || "");
+      if (!isFinite(idx) || idx < 0 || idx > winN - 1) return;
+      if (sparseMonths && (parseInt(label, 10) % 2) !== 0) return;
+      const tx = toX(idx);
+      if (monthTicks.length && tx - lastTickX < ETF_MONTH_LABEL_GAP) return;
+      monthTicks.push({ idx, label, x: tx });
+      lastTickX = tx;
+    });
+    const monthLines = monthTicks.map(t =>
+      `<line class="etf-month-line" x1="${t.x.toFixed(1)}" y1="${padTop}" x2="${t.x.toFixed(1)}" y2="${plotBot}" stroke="${ETF_MONTH_LINE_COLOR}" stroke-width="1" stroke-dasharray="2 3"/>`
+    ).join("");
+    const monthLabelsSvg = monthTicks.map(t => {
+      const anchor = t.x < padL + 10 ? "start" : (t.x > plotRight - 10 ? "end" : "middle");
+      const lx = anchor === "start" ? Math.max(padL, t.x - 1.5)
+        : (anchor === "end" ? Math.min(plotRight, t.x + 1.5)
+          : Math.max(padL + 8, Math.min(plotRight - 8, t.x)));
+      return `<text class="etf-month-label" x="${lx.toFixed(1)}" y="${H - 5}" text-anchor="${anchor}" font-size="7.5" font-weight="700" fill="#8A94A6">${esc(t.label)}</text>`;
+    }).join("");
+
+    const anyMa = maPolys.length > 0;
+    const title = isNew ? (anyMa ? "상장 후 주가 · 이동평균선" : "상장 후 주가") : "1년 주가 · 이동평균선";
+    const aria = isNew ? "상장 후 주가 추이" : "1년 주가 추이";
+    const curVal = winCloses[winN - 1];
+    const lastXNum = toX(winN - 1);
+    const lastYNum = toY(curVal);
+    const lastX = lastXNum.toFixed(1);
+    const lastY = lastYNum.toFixed(1);
+
+    // 현재가(마지막 종가) 금액 라벨: 우측 이평선 라벨·주변 35거래일의 주가/이평선과 겹치지 않도록
+    // 최근 35거래일 구간의 모든 선(주가·30·60·120일)이 차지하는 y범위 바깥(위 또는 아래 빈 공간)에 배치하고
+    // 현재가 점과 얇은 점선으로 연결한다.
+    const curLabel = `현재 ${fmtNum(curVal)}원`;
+    const tailStart = Math.max(0, winN - 35);
+    let bandMinY = lastYNum, bandMaxY = lastYNum;
+    for (let i = tailStart; i < winN; i++) {
+      const py = toY(winCloses[i]);
+      if (py < bandMinY) bandMinY = py;
+      if (py > bandMaxY) bandMaxY = py;
+      ETF_MA_PERIODS.forEach(p => {
+        const mv = maSeries[p][i];
+        if (mv !== null && mv !== undefined && isFinite(mv)) {
+          const my2 = toY(mv);
+          if (my2 < bandMinY) bandMinY = my2;
+          if (my2 > bandMaxY) bandMaxY = my2;
+        }
+      });
+    }
+    const nearHiTop = (lastXNum - toX(hiIdx) < 70) && (bandMinY - toY(hi) < 18);
+    const nearLoBot = (lastXNum - toX(loIdx) < 70) && (toY(lo) - bandMaxY < 18);
+    const topSpace = bandMinY - 10;
+    const botSpace = (H - 14) - bandMaxY;
+    let placeAbove;
+    if (nearHiTop && !nearLoBot && botSpace >= 10) placeAbove = false;
+    else if (nearLoBot && !nearHiTop && topSpace >= 10) placeAbove = true;
+    else placeAbove = topSpace >= botSpace;
+    const curTyNum = placeAbove ? Math.max(9.5, bandMinY - 5.5) : Math.min(H - 14, bandMaxY + 11.5);
+    const curTy = curTyNum.toFixed(1);
+    // 우측 이평선 라벨(120일·60일 등)과 세로로 12px 이상 떨어져 있으면 오른쪽 끝(W-2)까지 넓게 써서
+    // 화살표 위 오른쪽 빈 공간에 딱 맞추고, 겹칠 높이일 때만 그래프 안쪽(lastX-4)으로 들인다.
+    const endLabelClash = endLabels.some(it => Math.abs((it.y + 2.6) - curTyNum) < 11.5);
+    const curTx = (endLabelClash ? Math.max(padL + 20, lastXNum - 4.0) : (W - 2)).toFixed(1);
+    const curTipY = placeAbove ? lastYNum - 3.6 : lastYNum + 3.6;
+    const curHeadBaseY = placeAbove ? curTipY - 2.6 : curTipY + 2.6;
+    const curShaftEndY = placeAbove ? Math.min(curHeadBaseY - 2.0, curTyNum + 2.5) : Math.max(curHeadBaseY + 2.0, curTyNum - 7.5);
+    const curMarker = `
+          <circle class="etf-cur-dot" cx="${lastX}" cy="${lastY}" r="2.6" fill="${ETF_PRICE_COLOR}" stroke="#FFFFFF" stroke-width="1"/>
+          <line class="etf-cur-arrow" x1="${lastX}" y1="${curHeadBaseY.toFixed(1)}" x2="${lastX}" y2="${curShaftEndY.toFixed(1)}" stroke="${ETF_PRICE_COLOR}" stroke-width="1.1" stroke-linecap="round"/>
+          <polygon class="etf-cur-head" points="${lastX},${curTipY.toFixed(1)} ${(lastXNum - 1.9).toFixed(1)},${curHeadBaseY.toFixed(1)} ${(lastXNum + 1.9).toFixed(1)},${curHeadBaseY.toFixed(1)}" fill="${ETF_PRICE_COLOR}"/>
+          <text class="etf-cur-label" x="${curTx}" y="${curTy}" text-anchor="end" font-size="8.5" font-weight="800" fill="${ETF_PRICE_COLOR}" stroke="#FFFFFF" stroke-width="2.0" paint-order="stroke" stroke-linejoin="round">${esc(curLabel)}</text>`;
+
+    return `
+      <div class="etf-chart-box" data-etf-chart="${esc(x.code)}">
+        <div class="etf-chart-head">
+          <span class="etf-chart-title">${title}</span>
+          <span class="etf-chart-ret ${pctCls(ret)}"><span class="pre">${retPre}</span>${retTxt}</span>
+        </div>
+        <div class="etf-chart-hl">현재 <b>${fmtNum(curVal)}원</b> · 최고 <b>${fmtNum(hi)}원</b> · 최저 <b>${fmtNum(lo)}원</b></div>
+        <svg class="etf-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">
+          ${monthLines}
+          ${grid}
+          <polygon class="etf-chart-area" fill="${ETF_PRICE_COLOR}" fill-opacity="0.06" points="${areaPts}"/>
+          <polyline class="etf-chart-price" fill="none" stroke="${ETF_PRICE_COLOR}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pricePts}"/>
+          ${maPolys.join("")}
+          ${hiMarker}${loMarker}${curMarker}
+          ${endLabelsSvg}
+          ${monthLabelsSvg}
+        </svg>
+        <div class="etf-chart-foot">
+          <span class="etf-chart-date">${esc(dStart)}</span>
+          <span class="etf-chart-date">${esc(dEnd)}</span>
+        </div>
+      </div>`;
+  }
+
   function renderEtfList() {
     const box = document.getElementById("etfList");
     if (!box) return;
@@ -2524,7 +3037,7 @@
         <div class="etf-detail">
           ${calcHtml}
           ${divHtml}
-          <div class="etf-detail-title">주요 구성종목 TOP 10 <span>비중 · 직전 정규장 등락률</span></div>
+          <div class="etf-detail-title">주요 구성종목 TOP 10 <span>비중 · 정규장 등락률</span></div>
           ${top10 || '<div class="etf-empty" style="padding:10px 4px;">구성종목 정보가 없습니다.</div>'}
         </div>` : ""}
       </div>`;
@@ -2582,7 +3095,7 @@
         <button type="button" class="etf-fav-chip" id="etfFilterFav" aria-pressed="false">★ 즐겨찾기 ${etfFavs.length}</button>
       </div>
       <div class="etf-meta-row">
-        <span class="etf-hint" id="etfHint">종목을 누르면 계산 내역과 구성종목 TOP 10이 펼쳐집니다</span>
+        <span class="etf-hint" id="etfHint">종목을 누르면 1년 그래프와 계산 내역, 구성종목 TOP 10이 펼쳐집니다</span>
         <div class="etf-count" id="etfCount"></div>
       </div>
       <div id="etfList"></div>
@@ -2806,8 +3319,33 @@
   // 첫 화면: 빈 화면 대신 기본 문구라도 바로 보이게 한 번 그리고, 데이터를 받으면 다시 그린다.
   renderAll();
   switchTab((function() {
-    try { return sessionStorage.getItem("hub_tab") || "us"; } catch (e) { return "us"; }
+    try {
+      var st = sessionStorage.getItem("hub_tab");
+      if (st) return st;
+      if (!localStorage.getItem("three_min_intro_seen")) return "info";
+      return "us";
+    } catch (e) { return "us"; }
   })());
+  var infoCloseBtn = document.getElementById("infoCloseBtn");
+  if (infoCloseBtn) {
+    infoCloseBtn.addEventListener("click", function() {
+      try { localStorage.setItem("three_min_intro_seen", "1"); } catch (e) {}
+      var firstTab = "us";
+      try {
+        var p = JSON.parse(localStorage.getItem("hub_prefs_v1") || "{}");
+        if (Array.isArray(p.order) && p.order[0] && p.order[0] !== "info") firstTab = p.order[0];
+      } catch (e) {}
+      switchTab(firstTab);
+      try { window.scrollTo(0, 0); } catch (e) {}
+    });
+  }
+  topTabs.querySelectorAll(".top-tab").forEach(function(b) {
+    b.addEventListener("click", function() {
+      if (b.dataset.tab !== "info") {
+        try { localStorage.setItem("three_min_intro_seen", "1"); } catch (e) {}
+      }
+    });
+  });
   loadData(true);
   // 데이터 갱신 시각에 맞춰 10분마다 한 번씩 조용히 새로 읽는다.
   setInterval(function() { if (!document.hidden) loadData(false); }, 10 * 60 * 1000);
