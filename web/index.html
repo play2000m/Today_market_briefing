@@ -906,6 +906,31 @@
     flex-shrink: 0;
     white-space: nowrap;
   }
+  .etf-fav-drag-hint {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #94A3B8;
+  }
+  .etf-item.is-dragging {
+    position: relative;
+    z-index: 20;
+    background: #EEF4FF !important;
+    box-shadow: 0 6px 18px rgba(15, 41, 74, 0.16);
+    transform: scale(1.015);
+    opacity: 0.96;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html[data-theme="dark"] .etf-item.is-dragging {
+    background: #243247 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .etf-item[data-fav-drag-row] {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
   html[data-theme="dark"] .etf-col-head {
     background: #1A2332;
     border-bottom-color: #232D3F;
@@ -3134,7 +3159,9 @@
       const hay = (String(x.name) + " " + String(x.code)).toLowerCase().replace(/\s+/g, "");
       return hay.indexOf(q) >= 0;
     });
-    const favItems = filtered.filter(x => isFavCode(x.code));
+    const favItems = filtered
+      .filter(x => isFavCode(x.code))
+      .sort((a, b) => etfFavs.indexOf(String(a.code)) - etfFavs.indexOf(String(b.code)));
     const showRankSection = etfFilter !== "fav";
 
     const countEl = document.getElementById("etfCount");
@@ -3279,8 +3306,9 @@
     const colHeadHtml = `<div class="etf-col-head"><span class="etf-col-head-rank">순위</span><span class="etf-col-head-name">종목명</span><span class="etf-col-head-right">예상 등락 · 예상가</span></div>`;
     let out = "";
     if (favItems.length) {
-      out += `<div class="etf-sec-title fav">즐겨찾기</div>`;
-      out += `<div class="etf-group-card">${colHeadHtml}${favItems.map(x => rowHtml(x, "fav")).join("")}</div>`;
+      const dragHint = favItems.length > 1 ? `<span class="etf-fav-drag-hint">길게 눌러 순서 변경</span>` : "";
+      out += `<div class="etf-sec-title fav">즐겨찾기${dragHint}</div>`;
+      out += `<div class="etf-group-card" id="etfFavCard">${colHeadHtml}${favItems.map(x => rowHtml(x, "fav").replace('data-etf-card="', 'data-fav-drag-row="1" data-fav-code="' + esc(x.code) + '" data-etf-card="')).join("")}</div>`;
     }
     if (showRankSection && filtered.length) {
       if (favItems.length) out += `<div class="etf-sec-divider"></div>`;
@@ -3369,7 +3397,84 @@
 
     const listEl = document.getElementById("etfList");
     if (listEl) {
+      let favDragTimer = null;
+      let favDraggingEl = null;
+      let favDragStartY = 0;
+      let favDragMoved = false;
+      let favJustDragged = false;
+
+      const clearFavDrag = (commit) => {
+        if (favDragTimer) { clearTimeout(favDragTimer); favDragTimer = null; }
+        if (!favDraggingEl) return;
+        const cardBox = favDraggingEl.closest("#etfFavCard");
+        favDraggingEl.classList.remove("is-dragging");
+        favDraggingEl = null;
+        if (commit && cardBox) {
+          const orderedVisible = Array.from(cardBox.querySelectorAll("[data-fav-drag-row]")).map(el => el.getAttribute("data-fav-code"));
+          if (orderedVisible.length > 1) {
+            const visibleSet = new Set(orderedVisible);
+            const rest = etfFavs.filter(c => !visibleSet.has(String(c)));
+            etfFavs = orderedVisible.concat(rest);
+            saveEtfFavs();
+          }
+          favJustDragged = true;
+          setTimeout(() => { favJustDragged = false; }, 180);
+          renderEtfList();
+        }
+      };
+
+      listEl.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest("[data-etf-fav]") || e.target.closest(".etf-detail")) return;
+        const row = e.target.closest("[data-fav-drag-row]");
+        if (!row) return;
+        const cardBox = row.closest("#etfFavCard");
+        if (!cardBox || cardBox.querySelectorAll("[data-fav-drag-row]").length < 2) return;
+        favDragStartY = e.touches[0].clientY;
+        favDragMoved = false;
+        favDragTimer = setTimeout(() => {
+          favDraggingEl = row;
+          row.classList.add("is-dragging");
+          if (navigator.vibrate) try { navigator.vibrate(25); } catch (err) {}
+        }, 280);
+      }, { passive: true });
+
+      listEl.addEventListener("touchmove", e => {
+        if (!e.touches.length) return;
+        const y = e.touches[0].clientY;
+        if (favDragTimer && !favDraggingEl) {
+          if (Math.abs(y - favDragStartY) > 8) {
+            clearTimeout(favDragTimer);
+            favDragTimer = null;
+          }
+          return;
+        }
+        if (!favDraggingEl) return;
+        e.preventDefault();
+        favDragMoved = true;
+        const cardBox = favDraggingEl.closest("#etfFavCard");
+        if (!cardBox) return;
+        const rows = Array.from(cardBox.querySelectorAll("[data-fav-drag-row]"));
+        for (const r of rows) {
+          if (r === favDraggingEl) continue;
+          const rect = r.getBoundingClientRect();
+          const mid = rect.top + rect.height / 2;
+          if (y < mid && favDraggingEl.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_PRECEDING) {
+            cardBox.insertBefore(favDraggingEl, r);
+            break;
+          }
+          if (y > mid && favDraggingEl.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) {
+            cardBox.insertBefore(favDraggingEl, r.nextSibling);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      listEl.addEventListener("touchend", () => clearFavDrag(favDragMoved || !!favDraggingEl));
+      listEl.addEventListener("touchcancel", () => clearFavDrag(false));
+
       listEl.addEventListener("click", e => {
+        if (favJustDragged) { e.preventDefault(); e.stopPropagation(); return; }
         const favBtn = e.target.closest("[data-etf-fav]");
         if (favBtn) {
           e.stopPropagation();
