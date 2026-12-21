@@ -52,6 +52,20 @@
     padding-top: max(50px, calc(18px + env(safe-area-inset-top)));
     padding-bottom: max(124px, calc(116px + env(safe-area-inset-bottom)));
   }
+  html.is-native .top-tabs {
+    top: max(40px, calc(8px + env(safe-area-inset-top)));
+  }
+  html.is-native body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: max(40px, calc(8px + env(safe-area-inset-top)));
+    background: var(--bg);
+    z-index: 9;
+    pointer-events: none;
+  }
   html.is-native .ad-bar {
     bottom: max(48px, env(safe-area-inset-bottom));
     padding-bottom: 6px;
@@ -522,7 +536,7 @@
 
   .theme-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 8px;
   }
   .theme-col {
@@ -1902,8 +1916,10 @@
   .idx-name { font-size: 11.5px; }
   .idx-val { font-size: 15.5px; }
   .idx-chg { font-size: 11.5px; }
-  .ind-name { font-size: 13px; }
-  .ind-val { font-size: 16.5px; }
+  .ind-name { font-size: 13px; white-space: nowrap; }
+  .ind-val { font-size: clamp(15px, 4.2vw, 18.5px); }
+  .ind-prev-right { font-size: 11.5px; }
+  .ind-chg { font-size: clamp(10.5px, 2.8vw, 12px); white-space: nowrap; }
   .ind-sub { font-size: 12px; }
   .stock-name { font-size: 13.2px; }
   .stock-price { font-size: 13.2px; }
@@ -1939,7 +1955,9 @@
   html[data-font="small"] .idx-val { font-size: 14.5px; }
   html[data-font="small"] .idx-chg { font-size: 10.8px; }
   html[data-font="small"] .ind-name { font-size: 11.8px; }
-  html[data-font="small"] .ind-val { font-size: 15px; }
+  html[data-font="small"] .ind-val { font-size: clamp(13.5px, 3.8vw, 16px); }
+  html[data-font="small"] .ind-prev-right { font-size: 10.5px; }
+  html[data-font="small"] .ind-chg { font-size: clamp(9.5px, 2.5vw, 11px); }
   html[data-font="small"] .ind-sub { font-size: 11px; }
   html[data-font="small"] .stock-name { font-size: 12.2px; }
   html[data-font="small"] .stock-price { font-size: 12.2px; }
@@ -1986,7 +2004,9 @@
   html[data-font="large"] .idx-val { font-size: 16.5px; }
   html[data-font="large"] .idx-chg { font-size: 12px; }
   html[data-font="large"] .ind-name { font-size: 14px; }
-  html[data-font="large"] .ind-val { font-size: 17.5px; }
+  html[data-font="large"] .ind-val { font-size: clamp(16px, 4.5vw, 20px); }
+  html[data-font="large"] .ind-prev-right { font-size: 12.5px; }
+  html[data-font="large"] .ind-chg { font-size: clamp(11px, 3vw, 13px); }
   html[data-font="large"] .ind-sub { font-size: 12.8px; }
   html[data-font="large"] .stock-name { font-size: 13.8px; }
   html[data-font="large"] .stock-price { font-size: 13.8px; }
@@ -2301,11 +2321,11 @@
 
       <div class="grid-3">
         ${indicators.map(function(x) { return `
-          <div class="ind-box" style="padding:7px 5px;">
-            <div class="ind-name" style="font-size:10.5px;white-space:nowrap;">${esc(x.name)}</div>
-            <div class="ind-val" style="font-size:clamp(13px,3.5vw,16px);">${esc(x.val)}</div>
+          <div class="ind-box" style="padding:8px 5px;">
+            <div class="ind-name">${esc(x.name)}</div>
+            <div class="ind-val">${esc(x.val)}</div>
             ${x.prev ? `<div class="ind-prev-right" style="margin:1px 0;">전일 ${esc(x.prev)}</div>` : ""}
-            <div class="ind-chg ${esc(x.dir)}" style="text-align:center;font-size:clamp(9.5px,2.5vw,11px);white-space:nowrap;">${esc(x.chg)}</div>
+            <div class="ind-chg ${esc(x.dir)}" style="text-align:center;">${esc(x.chg)}</div>
           </div>
         `; }).join("")}
       </div>
