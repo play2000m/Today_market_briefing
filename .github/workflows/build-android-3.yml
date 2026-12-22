@@ -70,7 +70,7 @@ jobs:
             echo "KEYSTORE_BASE64 secret 이 없어 AAB 서명 빌드를 건너뜁니다."
             exit 0
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > app/upload-keystore.jks
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app/upload-keystore.jks
           ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file="$PWD/app/upload-keystore.jks" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
