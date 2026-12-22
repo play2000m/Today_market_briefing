@@ -3717,6 +3717,7 @@
         STORE = json;
         renderAll();
         hideNote();
+        if (typeof window.__syncMacroNoti === "function") window.__syncMacroNoti();
       })
       .catch(function(err) {
         if (mySeq !== loadSeq) return;
@@ -3867,16 +3868,30 @@
               });
             }
             if (prefs.noti.macro) {
-              var upcoming = [];
-              try { upcoming = JSON.parse(localStorage.getItem("hub_macro_upcoming") || "[]"); } catch (e) { upcoming = []; }
+              var upcoming = get("hub_macro_upcoming", []);
+              if (!Array.isArray(upcoming)) upcoming = [];
               var nowMs = Date.now();
               var mIdx = 0;
               upcoming.forEach(function(ev) {
-                if (mIdx >= 20 || !ev || !ev.date || !ev.name) return;
-                var dParts = String(ev.date).split("-");
-                if (dParts.length !== 3) return;
-                var yr = parseInt(dParts[0], 10), mo = parseInt(dParts[1], 10) - 1, dy = parseInt(dParts[2], 10);
-                var hh = 9, mm = 0;
+                if (mIdx >= 20 || !ev || !ev.name) return;
+                var yr = 0, mo = -1, dy = 0, hh = 9, mm = 0;
+                if (ev.date) {
+                  var dParts = String(ev.date).split("-");
+                  if (dParts.length === 3) {
+                    yr = parseInt(dParts[0], 10);
+                    mo = parseInt(dParts[1], 10) - 1;
+                    dy = parseInt(dParts[2], 10);
+                  }
+                } else if (ev.when) {
+                  var ym = String(ev.month || "").match(/(\d{4})/);
+                  yr = ym ? parseInt(ym[1], 10) : new Date().getFullYear();
+                  var dm = String(ev.when).match(/(\d{1,2})\/(\d{1,2})/);
+                  if (!dm) return;
+                  mo = parseInt(dm[1], 10) - 1;
+                  dy = parseInt(dm[2], 10);
+                } else {
+                  return;
+                }
                 var tm = String(ev.when || "").match(/(\d{1,2}):(\d{2})/);
                 if (tm) { hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10); }
                 var fireAt = new Date(yr, mo, dy, hh, mm + 15, 0, 0);
@@ -3922,6 +3937,12 @@
   if (!sessionStorage.getItem("hub_tab")) {
     switchTab(prefs.order[0]);
   }
+  var __notiResynced = false;
+  window.__syncMacroNoti = function() {
+    if (__notiResynced) return;
+    __notiResynced = true;
+    syncLocalNotifications();
+  };
   if (!localStorage.getItem("hub_noti_init_v1")) {
     try { localStorage.setItem("hub_noti_init_v1", "1"); } catch (e) {}
     setTimeout(syncLocalNotifications, 2200);
