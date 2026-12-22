@@ -3465,7 +3465,7 @@
 
     // 상단: 즐겨찾기 섹션(rank 오름차순) / 하단: 오늘의 해외 ETF Top100(전체, rank 1위부터 빠짐없이)
     // 섹션별로 행을 하나의 흰 카드(.etf-group-card)로 묶고 행 사이는 얇은 구분선으로만 나눈다
-    const colHeadHtml = `<div class="etf-col-head"><span class="etf-col-head-rank">순위</span><span class="etf-col-head-name">종목명</span><span class="etf-col-head-right">예상 등락 · 예상가</span></div>`;
+    const colHeadHtml = `<div class="etf-col-head"><span class="etf-col-head-rank">순위</span><span class="etf-col-head-name">종목명</span><span class="etf-col-head-right">예상가 · 예상 등락</span></div>`;
     let out = "";
     if (favItems.length) {
       const dragHint = favItems.length > 1 ? `<span class="etf-fav-drag-hint">길게 눌러 순서 변경</span>` : "";
