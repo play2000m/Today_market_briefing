@@ -3365,7 +3365,7 @@
       const mainHigh = hasGap ? x.gap_high : estHigh;
       const mainChg = hasGap ? Number(x.gap_est_chg) : Number(x.est_chg);
       const estCls = pctCls(mainChg);
-      const mainMid = Math.round((Number(mainLow) + Number(mainHigh)) / 2);
+      const mainMid = Math.round(((Number(mainLow) + Number(mainHigh)) / 2) / 10) * 10;
       const brandMap = {
         TIGER: "#F26522", KODEX: "#1B56B5", ACE: "#0D8A72", SOL: "#0046FF",
         RISE: "#6B3FA0", TIME: "#122B54", PLUS: "#E65A1E", "1Q": "#009591",
