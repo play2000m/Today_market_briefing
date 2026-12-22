@@ -1010,13 +1010,19 @@
   .etf-item.open > .etf-row { background: #F8FAFD; }
   .etf-row .rank-tag {
     flex: 0 0 auto;
-    width: 24px;
-    min-width: 24px;
-    padding: 2px 0;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 10px;
+    font-weight: 800;
     align-self: center;
   }
-  /* 좌측(종목명 + 시총·배지) / 우측(등락률 주인공 + 예상가 보조)을 독립 2컬럼으로 두고 세로 중앙 정렬 */
+  /* 좌측(운용사 칩 + 종목명 + 시총·배지) / 우측(상태 배지 + 예상가·% + 하단 옅은 범위) */
   .etf-row-main {
     flex: 1;
     min-width: 0;
@@ -1029,7 +1035,29 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
+  }
+  .etf-title-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .etf-brand {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    color: #FFFFFF;
+    background: #122B54;
+    white-space: nowrap;
   }
   .etf-right {
     flex: 0 0 auto;
@@ -1043,42 +1071,81 @@
   .etf-name {
     display: block;
     min-width: 0;
-    font-size: clamp(12.5px, 3.4vw, 13px);
+    font-size: clamp(12px, 3.25vw, 13px);
     font-weight: 800;
     color: var(--ink);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    line-height: 1.22;
+    letter-spacing: -0.025em;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  /* 긴 상품명 자동 축소: 16~19자 / 20자 이상 (360px 폰 폭에서 100종 모두 2줄 이내 확인) */
-  .etf-name-sm { font-size: 11.5px; letter-spacing: -0.03em; }
-  .etf-name-xs { font-size: 10.5px; letter-spacing: -0.04em; }
-  /* 우측 위(주인공): 예상 등락률 범위 — Barlow Condensed 15~16px 굵게 */
-  .etf-right .etf-chg {
+  /* 긴 상품명 자동 축소: 360px 폰 폭에서 두 줄 이내로 안정적으로 표시 */
+  .etf-name-sm { font-size: 11px; letter-spacing: -0.03em; }
+  .etf-name-xs { font-size: 10.2px; letter-spacing: -0.04em; }
+  /* 우측 위: 상태 알약 배지 (보합 / 약보합 / 하락 / 강보합 / 상승) */
+  .etf-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .etf-status-pill.up   { color: #D63A3A; background: #FDECEC; }
+  .etf-status-pill.down { color: #2463EB; background: #EBF2FF; }
+  .etf-status-pill.flat { color: #7A6A3A; background: #FBF5E6; }
+  /* 우측 가운데: 큰 예상가 + 바로 옆 % */
+  .etf-price-line {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 3px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .etf-price-main {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(14px, 3.9vw, 15.5px);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .etf-price-pct {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .etf-price-pct.up   { color: #D63A3A; }
+  .etf-price-pct.down { color: #2463EB; }
+  .etf-price-pct.flat { color: #6E7685; }
+  /* 우측 아래(보조): 예상가 범위 — 작고 옅은 9.5px 회색 */
+  .etf-range {
     flex-shrink: 0;
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(15px, 4.2vw, 16px);
-    font-weight: 800;
+    font-size: 9.5px;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    color: #9AA2B1;
   }
-  /* 우측 아래(보조): 예상가 범위 — 작고 차분한 11px 회색 */
-  .etf-range {
-    flex-shrink: 0;
-    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: #4B5563;
-  }
+  html[data-theme="dark"] .etf-status-pill.up   { color: #FF7B7B; background: rgba(214,58,58,0.18); }
+  html[data-theme="dark"] .etf-status-pill.down { color: #7AA7FF; background: rgba(36,99,235,0.2); }
+  html[data-theme="dark"] .etf-status-pill.flat { color: #E2C87A; background: rgba(226,200,122,0.16); }
+  html[data-theme="dark"] .etf-price-pct.up     { color: #FF7B7B; }
+  html[data-theme="dark"] .etf-price-pct.down   { color: #7AA7FF; }
+  html[data-theme="dark"] .etf-price-pct.flat   { color: #94A3B8; }
+  html[data-theme="dark"] .etf-range            { color: #64748B; }
   .etf-submeta {
     min-width: 0;
     display: flex;
@@ -3298,6 +3365,27 @@
       const mainHigh = hasGap ? x.gap_high : estHigh;
       const mainChg = hasGap ? Number(x.gap_est_chg) : Number(x.est_chg);
       const estCls = pctCls(mainChg);
+      const mainMid = Math.round((Number(mainLow) + Number(mainHigh)) / 2);
+      const brandMap = {
+        TIGER: "#F26522", KODEX: "#1B56B5", ACE: "#0D8A72", SOL: "#0046FF",
+        RISE: "#6B3FA0", TIME: "#122B54", PLUS: "#E65A1E", "1Q": "#009591",
+        KIWOOM: "#A61C3C", KoAct: "#0E7C66", WON: "#0067AC"
+      };
+      const nameParts = String(x.name || "").split(" ");
+      const brandKey = brandMap[nameParts[0]] ? nameParts[0] : "";
+      const brandBg = brandKey ? brandMap[brandKey] : "#122B54";
+      const shortName = brandKey ? nameParts.slice(1).join(" ") : String(x.name || "");
+      const sLen = shortName.length;
+      const shortNameCls = sLen >= 16 ? "etf-name-xs" : (sLen >= 12 ? "etf-name-sm" : "");
+      let pillTxt = "— 보합", pillCls = "flat", chgCls = "flat";
+      if (!isNaN(mainChg)) {
+        if (mainChg >= 1.0)      { pillTxt = "▲ 상승";   pillCls = "up";   chgCls = "up"; }
+        else if (mainChg >= 0.3) { pillTxt = "▲ 강보합"; pillCls = "up";   chgCls = "up"; }
+        else if (mainChg <= -1.0){ pillTxt = "▼ 하락";   pillCls = "down"; chgCls = "down"; }
+        else if (mainChg <= -0.3){ pillTxt = "▼ 약보합"; pillCls = "down"; chgCls = "down"; }
+      }
+      const chgTxt = isNaN(mainChg) ? "—" : ((mainChg > 0 ? "+" : "") + mainChg.toFixed(2) + "%");
+      const midPriceTxt = (!isNaN(mainMid) && mainMid > 0) ? (fmtNum(mainMid) + "원") : "—";
       const mainLabel = hasGap ? "예상가 (괴리율 반영)" : "예상가 (가중치+환율)";
       const dateShort = data && data.us_date
         ? `미국 ${String(data.us_date).slice(5).replace("-", ".")} 마감`
@@ -3347,14 +3435,18 @@
           <span class="rank-tag">${esc(rankNo)}</span>
           <div class="etf-row-main">
             <div class="etf-left">
-              <span class="etf-name${nameCls ? " " + nameCls : ""}">${esc(x.name)}</span>
+              <div class="etf-title-line">
+                ${brandKey ? `<span class="etf-brand" style="background:${brandBg};">${esc(brandKey)}</span>` : ""}
+                <span class="etf-name${shortNameCls ? " " + shortNameCls : ""}">${esc(shortName)}</span>
+              </div>
               <div class="etf-submeta">
-                <span class="ko">시총(${esc(x.cap || "—")})</span>
+                <span class="ko">시총 ${esc(x.cap || "—")}</span>
                 ${tags}${divTag}
               </div>
             </div>
             <div class="etf-right">
-              <span class="etf-chg">${chgRangeHtml(mainChg)}</span>
+              <span class="etf-status-pill ${pillCls}">${pillTxt}</span>
+              <span class="etf-price-line"><span class="etf-price-main">${midPriceTxt}</span><span class="etf-price-pct ${chgCls}">${chgTxt}</span></span>
               <span class="etf-range">${fmtPrice100(mainLow)}~${fmtPrice100(mainHigh)}원</span>
             </div>
           </div>
