@@ -1617,6 +1617,30 @@
     font-weight: 600;
     color: var(--muted);
   }
+  .etf-hold-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9px 4px 0;
+  }
+  .etf-hold-head-cols {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .etf-hold-head-w {
+    min-width: 46px;
+    text-align: right;
+  }
+  .etf-hold-head-c {
+    min-width: 50px;
+    text-align: right;
+  }
   .etf-hold-row {
     display: flex;
     align-items: center;
@@ -3640,7 +3664,10 @@
           ${buildEtfChart(x)}
           ${calcHtml}
           ${divHtml}
-          <div class="etf-detail-title">주요 구성종목 TOP 10 <span>비중 · 정규장 등락률</span></div>
+          <div class="etf-detail-title etf-hold-head">
+            주요 구성종목 TOP 10
+            <span class="etf-hold-head-cols"><span class="etf-hold-head-w">비중</span><span class="etf-hold-head-c">등락률</span></span>
+          </div>
           ${top10 || '<div class="etf-empty" style="padding:10px 4px;">구성종목 정보가 없습니다.</div>'}
         </div>` : ""}
       </div>`;
