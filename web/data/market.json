@@ -1814,7 +1814,12 @@
   },
   "etf": {
     "updated": "2026.12.24 (목) 06:18 기준",
-    "fx_change_pct": null,
+    "us_date": "2026-12-23",
+    "us_date_label": "미국 12.23 (수) 정규장 마감",
+    "fx_chg": 0.47,
+    "fx_pct": 0.47,
+    "fx_now": 1337.71,
+    "fx_prev": 1331.51,
     "list": [
       {
         "rank": 1,
