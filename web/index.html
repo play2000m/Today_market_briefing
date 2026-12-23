@@ -473,7 +473,7 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    padding: 4px 9px 6px;
+    padding: 4px 10px 6px;
     margin-bottom: 4px;
     border-bottom: 1px solid var(--line);
     font-size: 10.5px;
@@ -482,8 +482,16 @@
     letter-spacing: -0.01em;
   }
   .stock-col-head-rank { width: 22px; text-align: center; flex-shrink: 0; }
-  .stock-col-head-name { flex: 1; text-align: center; min-width: 0; }
-  .stock-col-head-right { flex-shrink: 0; text-align: right; white-space: nowrap; }
+  .stock-col-head-name { flex: 1; text-align: left; min-width: 0; }
+  .stock-col-head-right {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .stock-col-head-val { width: 52px; text-align: center; }
+  .stock-col-head-chg { width: 82px; text-align: center; }
   .stock-row {
     display: flex;
     align-items: center;
@@ -554,11 +562,15 @@
     font-size: clamp(11.5px, 3.1vw, 13px);
     font-weight: 800;
     white-space: nowrap;
+    width: 52px;
+    text-align: right;
   }
   .stock-chg {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: 11px;
     font-weight: 700;
+    width: 82px;
+    text-align: right;
   }
 
   .theme-grid {
@@ -2717,7 +2729,7 @@
       ${topStocks.length ? `
       <div class="card">
         <h2 class="sec-title">시총 Top10</h2>
-        <div class="stock-col-head"><span class="stock-col-head-rank">순위</span><span class="stock-col-head-name">종목명</span><span class="stock-col-head-right">종가 · 등락</span></div>
+        <div class="stock-col-head"><span class="stock-col-head-rank">순위</span><span class="stock-col-head-name">종목명</span><span class="stock-col-head-right"><span class="stock-col-head-val">종가</span><span class="stock-col-head-chg">등락</span></span></div>
         ${topStocks.map(function(s) { return `
           <div class="stock-row">
             <div class="stock-left">
@@ -2853,7 +2865,7 @@
       ${topStocks.length ? `
       <div class="card">
         <h2 class="sec-title">시총 Top10</h2>
-        <div class="stock-col-head"><span class="stock-col-head-rank">순위</span><span class="stock-col-head-name">종목명</span><span class="stock-col-head-right">종가 · 등락</span></div>
+        <div class="stock-col-head"><span class="stock-col-head-rank">순위</span><span class="stock-col-head-name">종목명</span><span class="stock-col-head-right"><span class="stock-col-head-val">종가</span><span class="stock-col-head-chg">등락</span></span></div>
         ${topStocks.map(function(s) { return `
           <div class="stock-row">
             <div class="stock-left">
