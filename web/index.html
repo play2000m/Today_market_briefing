@@ -916,12 +916,14 @@
   .etf-hint {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: -0.02em;
+    font-size: clamp(10.5px, 2.85vw, 11.5px);
+    font-weight: 700;
+    color: #1E40AF;
+    letter-spacing: -0.025em;
     line-height: 1.35;
-    word-break: keep-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .etf-count {
     flex: 0 0 auto;
@@ -1364,7 +1366,17 @@
     letter-spacing: -0.01em;
     color: #0E7A4B;
   }
-  .etf-div .etf-div-hist { margin-top: 1px; color: #4B5563; font-weight: 400; }
+  .etf-div .etf-div-hist {
+    margin-top: 1px;
+    color: #0B5E3C;
+    font-weight: 700;
+    font-size: clamp(9.5px, 2.7vw, 11px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.025em;
+  }
+  .etf-div .etf-div-hist b { font-weight: 800; color: #0B5E3C; }
   /* 아코디언 1년 주가 그래프(30·60·120일 이동평균선) */
   .etf-chart-box {
     background: var(--paper);
@@ -1578,7 +1590,17 @@
     letter-spacing: -0.01em;
     color: #0E7A4B;
   }
-  .etf-div .etf-div-hist { margin-top: 1px; color: #4B5563; font-weight: 400; }
+  .etf-div .etf-div-hist {
+    margin-top: 1px;
+    color: #0B5E3C;
+    font-weight: 700;
+    font-size: clamp(9.5px, 2.7vw, 11px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.025em;
+  }
+  .etf-div .etf-div-hist b { font-weight: 800; color: #0B5E3C; }
   .etf-detail-title {
     font-size: 12px;
     font-weight: 800;
@@ -2300,6 +2322,103 @@
     color: #111827;
   }
 
+  /* 공지사항 1회 팝업 */
+  .notice-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(2px);
+  }
+  .notice-backdrop.open { display: flex; }
+  .notice-card {
+    width: 100%;
+    max-width: 340px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px 14px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+  }
+  .notice-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+  }
+  .notice-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .notice-body {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  .notice-link {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .notice-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .notice-btn {
+    border: 1px solid var(--line);
+    background: var(--ivory);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 9px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .notice-btn.primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  html[data-theme="dark"] .notice-badge {
+    color: #93C5FD;
+    border-color: var(--line);
+  }
+  html[data-theme="dark"] .notice-link {
+    background: #2563EB;
+  }
 </style>
 </head>
 <body>
@@ -2362,7 +2481,7 @@
         <div class="info-tab-desc">코스피 · 코스닥 · 투자자별 수급 · 시총 Top 10</div>
       </div>
       <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-when">화~토 06:15 · 08:40 · 미국장 마감 후 &amp; 한국장 동시호가 직전</span></div>
+        <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-when">화~토 06:15 · 미국장 마감 후</span></div>
         <div class="info-tab-desc">미국/글로벌 주식형 시총 Top 100 · 이론 예상가 범위</div>
       </div>
       <div class="info-tab">
@@ -2441,6 +2560,19 @@
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
       <span>3분증시 v1.0.0</span>
+    </div>
+  </div>
+</div>
+
+<div class="notice-backdrop" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="notice-card">
+    <span class="notice-badge">공지사항</span>
+    <h2 class="notice-title" id="noticeTitle"></h2>
+    <p class="notice-body" id="noticeBody"></p>
+    <a class="notice-link" id="noticeLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="notice-actions">
+      <button type="button" class="notice-btn" id="noticeDismissBtn">다시 보지 않기</button>
+      <button type="button" class="notice-btn primary" id="noticeCloseBtn">닫기</button>
     </div>
   </div>
 </div>
@@ -3368,18 +3500,36 @@
       const divUp = (x.div_upcoming && Number(x.div_upcoming.amount) > 0) ? x.div_upcoming : null;
       const divUpLabel = divUp ? (divUp.label || (divUp.date ? fmtDivMD(divUp.date) : "")) : "";
       const divTag = divUp ? `<span class="etf-tag etf-tag-div">배당 ${fmtNum(divUp.amount)}원${divUpLabel ? `(${esc(divUpLabel)})` : ""}</span>` : "";
-      // 아코디언 분배금 박스: 예정 분배금(지급 전) + 최근 분배 이력(최대 2건, 'YY년 M/D:금액원' 형식).
-      // 360px 폰 폭에서도 '최근 분배 이력' 줄이 2줄로 넘어가지 않도록 최신 2건만 표시한다.
-      // 분배 이력이 없는 종목도 '최근 분배 이력: 없음'을 같은 자리에 표시한다.
+      // 아코디언 분배금 박스: 예정 분배금(지급 전) + 분배금 현황(최대 2건, 최신이 왼쪽, 'M월:금액원 (최근 12개월 분배율 X.X%)' 1줄 고정).
+      // 같은 달에 2건 이상이면 자동으로 'M월1차', 'M월2차'로 표시한다.
       const divHist = (Array.isArray(x.div_history) ? x.div_history : [])
         .filter(h => h && h.date && h.amount !== undefined && h.amount !== null && !isNaN(Number(h.amount)))
         .slice(0, 2);
+      const divMonthCounts = {};
+      const divMonthKeys = divHist.map(h => {
+        const mm = /^\d{4}-(\d{2})-/.exec(String(h.date || ""));
+        const k = mm ? String(Number(mm[1])) : String(h.date || "");
+        divMonthCounts[k] = (divMonthCounts[k] || 0) + 1;
+        return k;
+      });
+      const divMonthSeq = {};
+      const divHistStr = divHist.map((h, idx) => {
+        const k = divMonthKeys[idx];
+        let lbl = /^\d+$/.test(k) ? `${k}월` : k;
+        if (divMonthCounts[k] > 1) {
+          divMonthSeq[k] = (divMonthSeq[k] || 0) + 1;
+          lbl = `${k}월${divMonthSeq[k]}차`;
+        }
+        return `${esc(lbl)}:${fmtNum(h.amount)}원`;
+      }).join(" ");
+      const divYieldNum = Number(x.div_ttm_yield);
+      const divYieldTxt = (!isNaN(divYieldNum) && divYieldNum > 0) ? ` (최근 12개월 분배율 ${divYieldNum.toFixed(1)}%)` : "";
       const divUpRec = divUp && divUp.rec_date ? ` · 기준일 ${esc(fmtDivMD(divUp.rec_date))}` : "";
       const divUpWhen = divUpLabel ? `지급예정 ${esc(divUpLabel)}` : "지급일 미정";
       const divUpLine = divUp
         ? `<div class="etf-div-up">예정 분배금: 주당 <b>${fmtNum(divUp.amount)}원</b> (${divUpWhen}${divUpRec})</div>`
         : "";
-      const divHistLine = `<div class="etf-div-hist">최근 분배 이력: ${divHist.length ? divHist.map(h => `${esc(fmtDivDate(h.date))}:${fmtNum(h.amount)}원`).join(" · ") : "없음"}</div>`;
+      const divHistLine = `<div class="etf-div-hist"><b>분배금 현황</b> ${divHist.length ? divHistStr + esc(divYieldTxt) : "없음"}</div>`;
       const divHtml = `<div class="etf-div">${divUpLine}${divHistLine}</div>`;
       const estLow = (x.est_low !== undefined && x.est_low !== null) ? x.est_low : x.est_price;
       const estHigh = (x.est_high !== undefined && x.est_high !== null) ? x.est_high : x.est_price;
@@ -3538,7 +3688,7 @@
           <span class="etf-fx ${fxCls}">${esc(fxText)}</span>
         </div>
         <div class="etf-basis-update">
-          <span class="etf-upd-cycle">화~토 <b>06:15·08:40</b> 갱신 · 최근 ${esc(fmtUpdatedShort(data && data.updated ? data.updated : "—"))}</span>
+          <span class="etf-upd-cycle">화~토 <b>06:15</b> 갱신 · 최근 ${esc(fmtUpdatedShort(data && data.updated ? data.updated : "—"))}</span>
           <span class="etf-upd-latest">이론 예상치 · 비권유</span>
         </div>
       </div>
@@ -3551,7 +3701,7 @@
         <button type="button" class="etf-fav-chip" id="etfFilterFav" aria-pressed="false">★ 즐겨찾기 ${etfFavs.length}</button>
       </div>
       <div class="etf-meta-row">
-        <span class="etf-hint" id="etfHint">종목을 누르면 1년 그래프와 계산 내역, 구성종목 TOP 10이 펼쳐집니다</span>
+        <span class="etf-hint" id="etfHint">▶ 종목을 누르면 그래프 · 분배금 · TOP 10이 열려요</span>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button type="button" id="etfBackToList" class="etf-back-btn">← 전체 목록</button>
           <div class="etf-count" id="etfCount"></div>
@@ -3727,7 +3877,7 @@
   var tabUpdateLabels = {
     us: "업데이트 기준: 화~토 06:10",
     kr: "업데이트 기준: 월~금 15:50",
-    etf: "업데이트 기준: 화~토 06:15 · 08:40",
+    etf: "업데이트 기준: 화~토 06:15",
     macro: "업데이트 기준: 매일 09:00 · 22:50",
     info: "3분증시 사용 안내"
   };
@@ -3842,6 +3992,7 @@
         STORE = json;
         renderAll();
         hideNote();
+        if (typeof window.__checkNotice === "function") window.__checkNotice(json.notice);
         if (typeof window.__syncMacroNoti === "function") window.__syncMacroNoti();
       })
       .catch(function(err) {
@@ -4037,6 +4188,56 @@
   }
 
   var modal = document.getElementById("settingsModal");
+
+  // ── 공지사항 1회 팝업 ───────────────────────────────────────────────
+  var noticeModal = document.getElementById("noticeModal");
+  var noticeTitleEl = document.getElementById("noticeTitle");
+  var noticeBodyEl = document.getElementById("noticeBody");
+  var noticeLinkEl = document.getElementById("noticeLink");
+  var noticeCloseBtn = document.getElementById("noticeCloseBtn");
+  var noticeDismissBtn = document.getElementById("noticeDismissBtn");
+  var noticeShownId = null;
+  var activeNoticeId = null;
+
+  function closeNoticeModal() {
+    if (noticeModal) noticeModal.classList.remove("open");
+  }
+  window.__checkNotice = function(n) {
+    if (!n || n.enabled !== true || !noticeModal) return;
+    var nid = String(n.id || "").trim();
+    var title = String(n.title || "").trim();
+    var body = String(n.body || "").trim();
+    if (!nid || (!title && !body)) return;
+    var dismissed = "";
+    try { dismissed = localStorage.getItem("hub_notice_dismissed_id") || ""; } catch (e) {}
+    if (dismissed === nid || noticeShownId === nid) return;
+    activeNoticeId = nid;
+    noticeShownId = nid;
+    if (noticeTitleEl) noticeTitleEl.textContent = title || "공지사항";
+    if (noticeBodyEl) noticeBodyEl.textContent = body;
+    var lurl = String(n.link_url || "").trim();
+    var llabel = String(n.link_label || "").trim() || "자세히 보기";
+    if (noticeLinkEl) {
+      if (/^https?:\/\//i.test(lurl)) {
+        noticeLinkEl.href = lurl;
+        noticeLinkEl.textContent = llabel;
+        noticeLinkEl.hidden = false;
+      } else {
+        noticeLinkEl.hidden = true;
+      }
+    }
+    noticeModal.classList.add("open");
+  };
+  if (noticeCloseBtn) noticeCloseBtn.addEventListener("click", closeNoticeModal);
+  if (noticeDismissBtn) noticeDismissBtn.addEventListener("click", function() {
+    if (activeNoticeId) {
+      try { localStorage.setItem("hub_notice_dismissed_id", activeNoticeId); } catch (e) {}
+    }
+    closeNoticeModal();
+  });
+  if (noticeModal) noticeModal.addEventListener("click", function(e) {
+    if (e.target === noticeModal) closeNoticeModal();
+  });
   var openSettingsBtn = document.getElementById("openSettingsBtn");
   var closeSettingsBtn = document.getElementById("closeSettingsBtn");
   if (openSettingsBtn) openSettingsBtn.addEventListener("click", function() { if (modal) modal.classList.add("open"); });
