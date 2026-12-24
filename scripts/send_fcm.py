@@ -120,6 +120,31 @@ def fetch_live(timeout=20):
         return None, "JSON 파싱 오류: %s" % e
 
 
+def mask_email(email):
+    try:
+        local, domain = str(email).split("@", 1)
+        return (local[:6] + "***@" + domain) if len(local) > 6 else ("***@" + domain)
+    except Exception:
+        return "***"
+
+
+def describe_sa(sa):
+    """서비스 계정 파싱 결과 점검(비밀값 비노출)."""
+    email = str(sa.get("client_email") or "")
+    key = str(sa.get("private_key") or "")
+    return json.dumps({
+        "email": mask_email(email),
+        "email_len": len(email),
+        "email_format_ok": bool(re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.gserviceaccount\.com", email)),
+        "project_id": sa.get("project_id"),
+        "has_key_id": bool(sa.get("private_key_id")),
+        "key_len": len(key),
+        "key_header_ok": key.startswith("-----BEGIN PRIVATE KEY-----"),
+        "key_footer_ok": "-----END PRIVATE KEY-----" in key,
+        "key_newlines": key.count("\n"),
+    }, ensure_ascii=False)
+
+
 def describe_secret(raw):
     """시크릿 형식 점검용 요약(값 자체는 절대 출력하지 않는다)."""
     d = {
@@ -254,10 +279,11 @@ def main():
     if sa_raw and sa is None:
         log("[FCM] ERROR: FIREBASE_SERVICE_ACCOUNT 시크릿을 서비스 계정 JSON으로 해석하지 못했습니다.")
     elif sa is not None:
+        log("[FCM] 서비스 계정 점검: %s" % describe_sa(sa))
         try:
             token = get_access_token(sa)
             log("[FCM] 서비스 계정 파싱·토큰 발급 OK (client_email=%s, project_id=%s, 토큰 길이 %d)"
-                % (sa.get("client_email"), sa.get("project_id") or DEFAULT_PROJECT_ID, len(token)))
+                % (mask_email(sa.get("client_email")), sa.get("project_id") or DEFAULT_PROJECT_ID, len(token)))
         except Exception as e:
             log("[FCM] ERROR: 서비스 계정 토큰 발급 실패 — %s" % e)
 
