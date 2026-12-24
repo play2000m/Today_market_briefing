@@ -235,11 +235,11 @@ def get_access_token(sa):
     return r.json()["access_token"]
 
 
-def send_fcm(access_token, project_id, kind, title, body, stamp):
+def send_fcm(access_token, project_id, kind, title, body, stamp, topic=TOPIC):
     url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % project_id
     payload = {
         "message": {
-            "topic": TOPIC,
+            "topic": topic,
             "notification": {"title": title, "body": body},
             "data": {"kind": kind, "date": stamp},
             "android": {
@@ -291,6 +291,19 @@ def main():
                 % (mask_email(sa.get("client_email")), sa.get("project_id") or DEFAULT_PROJECT_ID, len(token)))
         except Exception as e:
             log("[FCM] ERROR: 서비스 계정 토큰 발급 실패 — %s" % e)
+
+    # 운영 점검용 셀프테스트: 저장소에 scripts/fcm_selftest.flag 가 있을 때만 구독자 없는 테스트 토픽으로 1건 보낸다.
+    if (not args.dry_run) and (REPO_ROOT / "scripts" / "fcm_selftest.flag").exists():
+        if sa is not None and token is not None:
+            try:
+                resp = send_fcm(token, str(sa.get("project_id") or DEFAULT_PROJECT_ID), "selftest",
+                                "3분증시 푸시 점검", "푸시 발송 경로 점검용 테스트입니다.", today,
+                                topic="market_updates_selftest")
+                log("[FCM] 셀프테스트 발송 성공(테스트 토픽): %s" % json.dumps(resp, ensure_ascii=False)[:200])
+            except Exception as e:
+                log("[FCM] ERROR: 셀프테스트 발송 실패 — %s" % e)
+        else:
+            log("[FCM] ERROR: 셀프테스트 불가 — 서비스 계정/토큰 없음")
 
     deadline = time.time() + max(0, args.max_wait)
     live = None
