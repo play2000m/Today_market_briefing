@@ -247,6 +247,20 @@ def main():
     if os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip():
         log("[FCM] 시크릿 점검: %s" % describe_secret(os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()))
 
+    # 발송 대상이 없어도 매 실행마다 서비스 계정 파싱·토큰 발급을 한 번 점검해 로그로 남긴다.
+    sa = load_service_account()
+    sa_raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
+    token = None
+    if sa_raw and sa is None:
+        log("[FCM] ERROR: FIREBASE_SERVICE_ACCOUNT 시크릿을 서비스 계정 JSON으로 해석하지 못했습니다.")
+    elif sa is not None:
+        try:
+            token = get_access_token(sa)
+            log("[FCM] 서비스 계정 파싱·토큰 발급 OK (client_email=%s, project_id=%s, 토큰 길이 %d)"
+                % (sa.get("client_email"), sa.get("project_id") or DEFAULT_PROJECT_ID, len(token)))
+        except Exception as e:
+            log("[FCM] ERROR: 서비스 계정 토큰 발급 실패 — %s" % e)
+
     deadline = time.time() + max(0, args.max_wait)
     live = None
     info = ""
@@ -274,46 +288,28 @@ def main():
 
     if not propagated:
         log("[FCM] 라이브 market.json이 저장소 값과 달라(배포 지연) 이번 실행에서는 발송하지 않습니다.")
-        if args.dry_run:
-            sa = load_service_account()
-            if sa is not None:
-                try:
-                    token = get_access_token(sa)
-                    log("[FCM] dry-run: 토큰 발급 성공(길이 %d)" % len(token))
-                except Exception as e:
-                    log("[FCM] dry-run: 토큰 발급 실패 — %s" % e)
-                    sys.exit(1)
-            sys.exit(0)
-        sys.exit(2)
+        sys.exit(0 if args.dry_run else 2)
 
     if not due:
         if args.dry_run:
-            sa = load_service_account()
-            if sa is None:
-                log("[FCM] dry-run: 발송 대상 없음. FIREBASE_SERVICE_ACCOUNT 시크릿 없음 — 토큰 점검 생략")
-            else:
-                log("[FCM] dry-run: FIREBASE_SERVICE_ACCOUNT 있음(client_email=%s) — 토큰 발급 점검" % sa.get("client_email"))
-                try:
-                    token = get_access_token(sa)
-                    log("[FCM] dry-run: 토큰 발급 성공(길이 %d)" % len(token))
-                except Exception as e:
-                    log("[FCM] dry-run: 토큰 발급 실패 — %s" % e)
-                    sys.exit(1)
+            log("[FCM] dry-run: 발송 대상 없음 — 토큰 점검 %s" % ("OK" if token else "실패/시크릿 없음"))
+            if sa is not None and token is None:
+                sys.exit(1)
         else:
             log("[FCM] 발송 대상 없음 — 종료")
         return
 
-    sa = load_service_account()
     if sa is None:
         log("[FCM] ERROR: FIREBASE_SERVICE_ACCOUNT 시크릿이 없거나 형식이 잘못되어 발송할 수 없습니다.")
         sys.exit(2)
-
     project_id = str(sa.get("project_id") or DEFAULT_PROJECT_ID)
-    try:
-        token = get_access_token(sa)
-    except Exception as e:
-        log("[FCM] ERROR: %s" % e)
-        sys.exit(2)
+    if token is None:
+        try:
+            token = get_access_token(sa)
+            log("[FCM] 토큰 재발급 OK (길이 %d)" % len(token))
+        except Exception as e:
+            log("[FCM] ERROR: %s" % e)
+            sys.exit(2)
 
     if args.dry_run:
         log("[FCM] dry-run: 토큰 발급 성공(길이 %d) · 발송 대상 %s · 실제 발송과 상태 저장은 생략" % (len(token), ",".join(due.keys())))
