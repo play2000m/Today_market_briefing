@@ -191,6 +191,11 @@ def load_service_account():
             }
     if not isinstance(sa, dict) or not sa.get("client_email") or not sa.get("private_key"):
         return None
+    # 시크릿 붙여넣기 과정에서 긴 줄이 줄바꿈(CR/LF)으로 끊긴 경우를 보정한다.
+    sa["client_email"] = re.sub(r"\s+", "", str(sa.get("client_email")))
+    sa["private_key"] = str(sa.get("private_key")).replace("\r", "").strip() + "\n"
+    if sa.get("project_id"):
+        sa["project_id"] = re.sub(r"\s+", "", str(sa.get("project_id")))
     return sa
 
 
