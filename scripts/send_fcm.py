@@ -120,6 +120,27 @@ def fetch_live(timeout=20):
         return None, "JSON 파싱 오류: %s" % e
 
 
+def describe_secret(raw):
+    """시크릿 형식 점검용 요약(값 자체는 절대 출력하지 않는다)."""
+    d = {
+        "len": len(raw),
+        "has_newline": "\n" in raw,
+        "has_cr": "\r" in raw,
+        "starts_brace": raw.lstrip().startswith("{"),
+        "ends_brace": raw.rstrip().endswith("}"),
+        "has_client_email": "client_email" in raw,
+        "has_private_key": "private_key" in raw,
+        "has_escaped_newline": "\\n" in raw,
+        "looks_base64": bool(re.fullmatch(r"[A-Za-z0-9+/=\s]+", raw)),
+    }
+    try:
+        json.loads(raw)
+        d["json"] = "OK"
+    except Exception as e:
+        d["json"] = "FAIL: %s" % str(e)[:120]
+    return json.dumps(d, ensure_ascii=False)
+
+
 def load_service_account():
     raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
     if not raw:
@@ -130,7 +151,19 @@ def load_service_account():
         try:
             sa = json.loads(base64.b64decode(raw).decode("utf-8"))
         except Exception:
-            return None
+            sa = None
+    if sa is None:
+        # private_key 안에 실제 줄바꿈이 그대로 들어가 JSON이 깨진 경우를 살린다.
+        m_email = re.search(r'"client_email"\s*:\s*"([^"]+)"', raw)
+        m_key = re.search(r'"private_key"\s*:\s*"(-----BEGIN[^"]+?-----END[^"]+?)"\s*(?:,|\})', raw, re.S)
+        m_proj = re.search(r'"project_id"\s*:\s*"([^"]+)"', raw)
+        if m_email and m_key:
+            key = m_key.group(1).replace("\\n", "\n").replace("\r", "")
+            sa = {
+                "client_email": m_email.group(1),
+                "private_key": key,
+                "project_id": m_proj.group(1) if m_proj else DEFAULT_PROJECT_ID,
+            }
     if not isinstance(sa, dict) or not sa.get("client_email") or not sa.get("private_key"):
         return None
     return sa
@@ -199,42 +232,59 @@ def send_fcm(access_token, project_id, kind, title, body, stamp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="발송·상태 저장 없이 조건과 토큰만 점검")
-    ap.add_argument("--max-wait", type=int, default=90, help="Pages 반영 지연을 기다리는 최대 초(기본 90)")
+    ap.add_argument("--max-wait", type=int, default=180, help="Pages 반영 지연을 기다리는 최대 초(기본 180)")
     args = ap.parse_args()
 
     now = datetime.now(KST)
     today = now.strftime("%Y.%m.%d")
     state = load_state()
     local = load_json(LOCAL_MARKET) or {}
-    local_due, _ = evaluate(local, state, today)
+    local_fields = evaluate(local, state, today)[1] if local else {}
 
     log("[FCM] 실행 시각(KST): %s / 오늘: %s / dry-run: %s" % (now.strftime("%Y-%m-%d %H:%M:%S"), today, args.dry_run))
     log("[FCM] 현재 상태: %s" % json.dumps(state, ensure_ascii=False))
+    log("[FCM] 저장소 market.json: %s" % json.dumps(local_fields, ensure_ascii=False))
+    if os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip():
+        log("[FCM] 시크릿 점검: %s" % describe_secret(os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()))
 
     deadline = time.time() + max(0, args.max_wait)
     live = None
     info = ""
     due = {}
     fields = {}
+    propagated = False
     attempt = 0
     while True:
         attempt += 1
         live, info = fetch_live()
         if live is not None:
             due, fields = evaluate(live, state, today)
-            log("[FCM] 라이브 %s 조회 %d회차: us=%s etf=%s kr=%s macro=%s → 발송 대상=%s"
+            # 저장소 market.json(방금 배포한 값)과 라이브가 같아야 '실제 반영 확인'이 된 것으로 본다.
+            propagated = True if not local_fields else (fields == local_fields)
+            log("[FCM] 라이브 %s 조회 %d회차: us=%s etf=%s kr=%s macro=%s (저장소와 %s) → 발송 대상=%s"
                 % (info, attempt, fields["us"], fields["etf"], fields["kr"], fields["macro"],
-                   ",".join(due.keys()) or "없음"))
-            if due:
-                break
-            # 저장소 market.json에는 이미 반영됐는데 Pages 라이브가 아직 이전 값이면 잠시 더 기다린다.
-            if not local_due:
+                   "일치" if propagated else "불일치", ",".join(due.keys()) or "없음"))
+            if propagated:
                 break
         else:
             log("[FCM] 라이브 조회 실패(%d회차): %s" % (attempt, info))
         if time.time() + 5 > deadline:
             break
         time.sleep(min(10, max(1, int(deadline - time.time()))))
+
+    if not propagated:
+        log("[FCM] 라이브 market.json이 저장소 값과 달라(배포 지연) 이번 실행에서는 발송하지 않습니다.")
+        if args.dry_run:
+            sa = load_service_account()
+            if sa is not None:
+                try:
+                    token = get_access_token(sa)
+                    log("[FCM] dry-run: 토큰 발급 성공(길이 %d)" % len(token))
+                except Exception as e:
+                    log("[FCM] dry-run: 토큰 발급 실패 — %s" % e)
+                    sys.exit(1)
+            sys.exit(0)
+        sys.exit(2)
 
     if not due:
         if args.dry_run:
