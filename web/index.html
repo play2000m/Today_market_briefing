@@ -505,11 +505,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 5px 8px;
+    padding: 3px 8px;
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 7px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     width: 100%;
     box-sizing: border-box;
     overflow: hidden;
@@ -527,16 +527,16 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    gap: 1px;
+    gap: 0;
   }
   .rank-tag {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     color: var(--muted);
     background: var(--ivory);
     padding: 0;
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -551,7 +551,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.2;
+    line-height: 1.12;
     min-width: 0;
     flex-shrink: 1;
   }
@@ -560,7 +560,7 @@
     font-size: 10px;
     color: var(--muted);
     white-space: nowrap;
-    line-height: 1.15;
+    line-height: 1.05;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -661,26 +661,28 @@
   .theme-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 5px;
   }
   .theme-col {
     background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px;
+    border-radius: 8px;
+    padding: 6px 9px;
     min-width: 0;
   }
   .theme-col-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
-    margin-bottom: 6px;
+    line-height: 1.2;
+    margin-bottom: 3px;
   }
   .theme-item {
-    font-size: 12.5px;
-    line-height: 1.45;
-    margin-bottom: 4px;
+    font-size: 12.2px;
+    line-height: 1.28;
+    margin-bottom: 2px;
     word-break: keep-all;
   }
+  .theme-item:last-child { margin-bottom: 0; }
 
   /* News links */
   .news-item {
