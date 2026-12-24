@@ -9,6 +9,12 @@ on:
     - cron: "0 0 * * *"
     - cron: "50 6 * * 1-5"
   workflow_dispatch:
+    inputs:
+      fcm_dry_run:
+        description: "FCM 푸시를 실제로 보내지 않고 조건·토큰만 점검"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -72,3 +78,36 @@ jobs:
       - name: GitHub Pages 배포
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: FCM 푸시 확인·발송 (scripts/send_fcm.py)
+        if: success()
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT 시크릿이 비어 있어 FCM 단계를 건너뜁니다."
+            exit 0
+          fi
+          echo "FIREBASE_SERVICE_ACCOUNT 시크릿 있음(길이 ${#FIREBASE_SERVICE_ACCOUNT})"
+          python3 -c "import requests, cryptography" 2>/dev/null || pip install --quiet requests cryptography
+          if [ "${{ inputs.fcm_dry_run }}" = "true" ]; then
+            python3 scripts/send_fcm.py --dry-run
+          else
+            python3 scripts/send_fcm.py
+          fi
+
+      - name: push_state.json 변경 커밋·푸시
+        if: success()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain web/data/push_state.json)" ]; then
+            echo "push_state.json 변경 없음"
+            exit 0
+          fi
+          git add web/data/push_state.json
+          git commit -m "chore(push): FCM 발송 상태 갱신 [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push
