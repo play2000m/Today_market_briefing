@@ -2721,18 +2721,9 @@
     </div>
     <div class="set-sec">
       <div class="set-label">업데이트 알림 (안드로이드 앱 전용)</div>
-      <label class="set-row">
-        <span>미국증시·해외ETF (화~토 06:25)</span>
-        <input type="checkbox" class="switch-inp" id="notiUs">
-      </label>
-      <label class="set-row">
-        <span>국내증시 마감 (월~금 15:55)</span>
-        <input type="checkbox" class="switch-inp" id="notiKr">
-      </label>
-      <label class="set-row">
-        <span>경제지표 발표 (일정 있는 날만)</span>
-        <input type="checkbox" class="switch-inp" id="notiMacro">
-      </label>
+      <div class="set-row">
+        <span>업데이트가 끝나면 푸시 알림으로 한 번에 알려드려요.</span>
+      </div>
     </div>
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
@@ -4925,72 +4916,18 @@
     });
   }
 
+  // 1.3부터 업데이트 알림은 FCM 푸시(market_updates 토픽)로만 보낸다.
+  // 기존 버전이 폰 시계 기준으로 예약해 둔 로컬 알림이 중복으로 울리지 않도록 한 번 정리만 하고 다시 잡지 않는다.
   function syncLocalNotifications() {
     var cap = window.Capacitor;
     var ln = cap && cap.Plugins && cap.Plugins.LocalNotifications;
-    if (!ln) return;
+    if (!ln || typeof ln.cancel !== "function") return;
+    var cancelIds = [101,102,103,104,105,201,202,203,204,205];
+    for (var cid = 301; cid <= 330; cid++) cancelIds.push(cid);
     Promise.resolve()
-      .then(function() { return ln.requestPermissions ? ln.requestPermissions() : { display: "granted" }; })
-      .then(function(res) {
-        if (res && res.display && res.display !== "granted") return;
-        var cancelIds = [101,102,103,104,105,201,202,203,204,205];
-        for (var cid = 301; cid <= 330; cid++) cancelIds.push(cid);
-        return ln.cancel({ notifications: cancelIds.map(function(id) { return { id: id }; }) })
-          .catch(function() {})
-          .then(function() {
-            var list = [];
-            if (prefs.noti.us) {
-              [3,4,5,6,7].forEach(function(wd, idx) {
-                list.push({ id: 101 + idx, title: "3분증시 · 아침 업데이트", body: "미국증시·해외ETF 예상가 확인하기", schedule: { on: { weekday: wd, hour: 6, minute: 25 }, repeats: true } });
-              });
-            }
-            if (prefs.noti.kr) {
-              [2,3,4,5,6].forEach(function(wd, idx) {
-                list.push({ id: 201 + idx, title: "3분증시 · 국내증시 마감", body: "오늘 코스피·코스닥 마감 브리핑을 확인해 보세요.", schedule: { on: { weekday: wd, hour: 15, minute: 55 }, repeats: true } });
-              });
-            }
-            if (prefs.noti.macro) {
-              var upcoming = get("hub_macro_upcoming", []);
-              if (!Array.isArray(upcoming)) upcoming = [];
-              var nowMs = Date.now();
-              var mIdx = 0;
-              upcoming.forEach(function(ev) {
-                if (mIdx >= 20 || !ev || !ev.name) return;
-                var yr = 0, mo = -1, dy = 0, hh = 9, mm = 0;
-                if (ev.date) {
-                  var dParts = String(ev.date).split("-");
-                  if (dParts.length === 3) {
-                    yr = parseInt(dParts[0], 10);
-                    mo = parseInt(dParts[1], 10) - 1;
-                    dy = parseInt(dParts[2], 10);
-                  }
-                } else if (ev.when) {
-                  var ym = String(ev.month || "").match(/(\d{4})/);
-                  yr = ym ? parseInt(ym[1], 10) : new Date().getFullYear();
-                  var dm = String(ev.when).match(/(\d{1,2})\/(\d{1,2})/);
-                  if (!dm) return;
-                  mo = parseInt(dm[1], 10) - 1;
-                  dy = parseInt(dm[2], 10);
-                } else {
-                  return;
-                }
-                var tm = String(ev.when || "").match(/(\d{1,2}):(\d{2})/);
-                if (tm) { hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10); }
-                var fireAt = new Date(yr, mo, dy, hh, mm + 15, 0, 0);
-                if (isNaN(fireAt.getTime()) || fireAt.getTime() <= nowMs) return;
-                list.push({
-                  id: 301 + mIdx,
-                  title: "3분증시 · 경제지표 발표",
-                  body: String(ev.name) + " 발표 결과를 확인해 보세요.",
-                  schedule: { at: fireAt }
-                });
-                mIdx++;
-              });
-            }
-            if (list.length) return ln.schedule({ notifications: list });
-          });
-      })
-      .catch(function(err) { console.warn("알림 설정 오류:", err); });
+      .then(function() { return ln.cancel({ notifications: cancelIds.map(function(id) { return { id: id }; }) }); })
+      .then(function() { try { localStorage.setItem("hub_noti_fcm_v1", "1"); } catch (e) {} })
+      .catch(function(err) { console.warn("기존 알림 정리 오류:", err); });
   }
 
   var modal = document.getElementById("settingsModal");
@@ -5075,8 +5012,7 @@
     __notiResynced = true;
     syncLocalNotifications();
   };
-  if (!localStorage.getItem("hub_noti_init_v2")) {
-    try { localStorage.setItem("hub_noti_init_v2", "1"); } catch (e) {}
+  if (!localStorage.getItem("hub_noti_fcm_v1")) {
     setTimeout(syncLocalNotifications, 2200);
   }
 

@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""3분증시 FCM 푸시 발송기.
+
+- 라이브 https://play2000m.github.io/Today_market_briefing/data/market.json 을 HTTP 200으로 직접 재조회해
+  실제 반영이 확인된 뒤에만 topic `market_updates`로 발송한다.
+- 하루 1번 규칙은 web/data/push_state.json 으로 관리한다.
+    · morning : hub_us_updated 와 hub_etf_list.updated 가 모두 오늘(KST) 날짜일 때 하루 1번
+    · kr      : hub_kr_updated 가 오늘(KST) 날짜일 때 하루 1번
+    · macro   : hub_macro_updated 날짜가 직전 기록과 달라졌을 때 1번
+- 서비스 계정 JSON 은 환경변수 FIREBASE_SERVICE_ACCOUNT 에서 읽는다(JSON 원문 또는 base64).
+- --dry-run : 실제 발송·상태 저장 없이 라이브 조회·조건 판별·토큰 발급까지만 점검한다.
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+KST = timezone(timedelta(hours=9))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+STATE_PATH = REPO_ROOT / "web" / "data" / "push_state.json"
+LOCAL_MARKET = REPO_ROOT / "web" / "data" / "market.json"
+LIVE_URL = "https://play2000m.github.io/Today_market_briefing/data/market.json"
+TOPIC = "market_updates"
+CHANNEL_ID = "market_updates"
+DEFAULT_PROJECT_ID = "market-hub-26a67"
+FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+MESSAGES = {
+    "morning": ("3분증시 아침 브리핑 도착", "미국증시·해외ETF 예상가 업데이트가 완료됐어요."),
+    "kr": ("3분증시 국내증시 마감 브리핑", "오늘 국내증시 마감 정리가 완료됐어요."),
+    "macro": ("3분증시 주요 경제지표 업데이트", "새로 발표된 경제지표가 반영됐어요."),
+}
+
+DATE_RE = re.compile(r"(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})")
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def date_token(text):
+    """'2026.12.24 (목) 06:00 ...' → '2026.12.24'. 없으면 ''."""
+    m = DATE_RE.search(str(text or ""))
+    if not m:
+        return ""
+    return "%04d.%02d.%02d" % (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+
+
+def load_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def load_state():
+    data = load_json(STATE_PATH)
+    if not isinstance(data, dict):
+        data = {}
+    return {
+        "morning_date": str(data.get("morning_date") or ""),
+        "kr_date": str(data.get("kr_date") or ""),
+        "macro_updated": str(data.get("macro_updated") or ""),
+    }
+
+
+def save_state(state):
+    out = {
+        "morning_date": state.get("morning_date", ""),
+        "kr_date": state.get("kr_date", ""),
+        "macro_updated": state.get("macro_updated", ""),
+        "updated_at": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+    }
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(STATE_PATH)
+
+
+def evaluate(data, state, today):
+    """발송해야 할 항목과 현재 날짜 필드를 돌려준다."""
+    us = date_token(data.get("hub_us_updated"))
+    etf = date_token((data.get("hub_etf_list") or {}).get("updated"))
+    kr = date_token(data.get("hub_kr_updated"))
+    macro = date_token(data.get("hub_macro_updated"))
+    due = {}
+    if us and etf and us == today and etf == today and state.get("morning_date") != today:
+        due["morning"] = today
+    if kr and kr == today and state.get("kr_date") != today:
+        due["kr"] = today
+    if macro and state.get("macro_updated") != macro:
+        due["macro"] = macro
+    fields = {"us": us, "etf": etf, "kr": kr, "macro": macro}
+    return due, fields
+
+
+def fetch_live(timeout=20):
+    url = LIVE_URL + "?t=" + str(int(time.time()))
+    try:
+        r = requests.get(
+            url,
+            timeout=timeout,
+            headers={"Cache-Control": "no-cache", "Pragma": "no-cache", "User-Agent": "3min-market-push/1.0"},
+        )
+    except Exception as e:
+        return None, "요청 오류: %s" % e
+    if r.status_code != 200:
+        return None, "HTTP %s" % r.status_code
+    try:
+        return r.json(), "HTTP 200"
+    except Exception as e:
+        return None, "JSON 파싱 오류: %s" % e
+
+
+def load_service_account():
+    raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
+    if not raw:
+        return None
+    try:
+        sa = json.loads(raw)
+    except Exception:
+        try:
+            sa = json.loads(base64.b64decode(raw).decode("utf-8"))
+        except Exception:
+            return None
+    if not isinstance(sa, dict) or not sa.get("client_email") or not sa.get("private_key"):
+        return None
+    return sa
+
+
+def b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def get_access_token(sa):
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+
+    now = int(time.time())
+    header = {"alg": "RS256", "typ": "JWT"}
+    claims = {
+        "iss": sa["client_email"],
+        "scope": FCM_SCOPE,
+        "aud": TOKEN_URL,
+        "iat": now,
+        "exp": now + 3600,
+    }
+    signing_input = (
+        b64url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+        + "."
+        + b64url(json.dumps(claims, separators=(",", ":")).encode("utf-8"))
+    )
+    key = serialization.load_pem_private_key(sa["private_key"].encode("utf-8"), password=None)
+    signature = key.sign(signing_input.encode("ascii"), padding.PKCS1v15(), hashes.SHA256())
+    assertion = signing_input + "." + b64url(signature)
+
+    r = requests.post(
+        TOKEN_URL,
+        data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": assertion},
+        timeout=20,
+    )
+    if r.status_code != 200:
+        raise RuntimeError("OAuth 토큰 발급 실패: HTTP %s %s" % (r.status_code, r.text[:300]))
+    return r.json()["access_token"]
+
+
+def send_fcm(access_token, project_id, kind, title, body, stamp):
+    url = "https://fcm.googleapis.com/v1/projects/%s/messages:send" % project_id
+    payload = {
+        "message": {
+            "topic": TOPIC,
+            "notification": {"title": title, "body": body},
+            "data": {"kind": kind, "date": stamp},
+            "android": {
+                "priority": "high",
+                "notification": {"channel_id": CHANNEL_ID, "sound": "default"},
+            },
+        }
+    }
+    r = requests.post(
+        url,
+        headers={"Authorization": "Bearer %s" % access_token, "Content-Type": "application/json"},
+        json=payload,
+        timeout=20,
+    )
+    if r.status_code != 200:
+        raise RuntimeError("FCM 발송 실패(%s): HTTP %s %s" % (kind, r.status_code, r.text[:300]))
+    return r.json()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true", help="발송·상태 저장 없이 조건과 토큰만 점검")
+    ap.add_argument("--max-wait", type=int, default=90, help="Pages 반영 지연을 기다리는 최대 초(기본 90)")
+    args = ap.parse_args()
+
+    now = datetime.now(KST)
+    today = now.strftime("%Y.%m.%d")
+    state = load_state()
+    local = load_json(LOCAL_MARKET) or {}
+    local_due, _ = evaluate(local, state, today)
+
+    log("[FCM] 실행 시각(KST): %s / 오늘: %s / dry-run: %s" % (now.strftime("%Y-%m-%d %H:%M:%S"), today, args.dry_run))
+    log("[FCM] 현재 상태: %s" % json.dumps(state, ensure_ascii=False))
+
+    deadline = time.time() + max(0, args.max_wait)
+    live = None
+    info = ""
+    due = {}
+    fields = {}
+    attempt = 0
+    while True:
+        attempt += 1
+        live, info = fetch_live()
+        if live is not None:
+            due, fields = evaluate(live, state, today)
+            log("[FCM] 라이브 %s 조회 %d회차: us=%s etf=%s kr=%s macro=%s → 발송 대상=%s"
+                % (info, attempt, fields["us"], fields["etf"], fields["kr"], fields["macro"],
+                   ",".join(due.keys()) or "없음"))
+            if due:
+                break
+            # 저장소 market.json에는 이미 반영됐는데 Pages 라이브가 아직 이전 값이면 잠시 더 기다린다.
+            if not local_due:
+                break
+        else:
+            log("[FCM] 라이브 조회 실패(%d회차): %s" % (attempt, info))
+        if time.time() + 5 > deadline:
+            break
+        time.sleep(min(10, max(1, int(deadline - time.time()))))
+
+    if not due:
+        if args.dry_run:
+            sa = load_service_account()
+            if sa is None:
+                log("[FCM] dry-run: 발송 대상 없음. FIREBASE_SERVICE_ACCOUNT 시크릿 없음 — 토큰 점검 생략")
+            else:
+                log("[FCM] dry-run: FIREBASE_SERVICE_ACCOUNT 있음(client_email=%s) — 토큰 발급 점검" % sa.get("client_email"))
+                try:
+                    token = get_access_token(sa)
+                    log("[FCM] dry-run: 토큰 발급 성공(길이 %d)" % len(token))
+                except Exception as e:
+                    log("[FCM] dry-run: 토큰 발급 실패 — %s" % e)
+                    sys.exit(1)
+        else:
+            log("[FCM] 발송 대상 없음 — 종료")
+        return
+
+    sa = load_service_account()
+    if sa is None:
+        log("[FCM] ERROR: FIREBASE_SERVICE_ACCOUNT 시크릿이 없거나 형식이 잘못되어 발송할 수 없습니다.")
+        sys.exit(2)
+
+    project_id = str(sa.get("project_id") or DEFAULT_PROJECT_ID)
+    try:
+        token = get_access_token(sa)
+    except Exception as e:
+        log("[FCM] ERROR: %s" % e)
+        sys.exit(2)
+
+    if args.dry_run:
+        log("[FCM] dry-run: 토큰 발급 성공(길이 %d) · 발송 대상 %s · 실제 발송과 상태 저장은 생략" % (len(token), ",".join(due.keys())))
+        return
+
+    sent = []
+    for kind in ("morning", "kr", "macro"):
+        if kind not in due:
+            continue
+        title, body = MESSAGES[kind]
+        stamp = due[kind]
+        try:
+            resp = send_fcm(token, project_id, kind, title, body, stamp)
+            log("[FCM] 발송 성공: %s → %s" % (kind, json.dumps(resp, ensure_ascii=False)[:200]))
+            sent.append(kind)
+        except Exception as e:
+            log("[FCM] ERROR: %s" % e)
+
+    if "morning" in sent:
+        state["morning_date"] = due["morning"]
+    if "kr" in sent:
+        state["kr_date"] = due["kr"]
+    if "macro" in sent:
+        state["macro_updated"] = due["macro"]
+    if sent:
+        save_state(state)
+        log("[FCM] 상태 저장: %s" % json.dumps(state, ensure_ascii=False))
+    if len(sent) != len(due):
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

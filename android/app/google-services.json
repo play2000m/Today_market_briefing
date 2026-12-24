@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "805083459272",
+    "project_id": "market-hub-26a67",
+    "storage_bucket": "market-hub-26a67.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:805083459272:android:df9b38e7348d12c24c3ffd",
+        "android_client_info": {
+          "package_name": "com.play2000m.markethub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCv0GaFiUJL-OcJEmN1dkW6nIxUg3VvaWA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
