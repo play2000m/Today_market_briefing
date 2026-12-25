@@ -1083,6 +1083,23 @@ def push_state(json_path):
 
 def update_market_json(market_path, payload, skip_same_us_date=False):
     """market.json 의 etf 와 hub_etf_list 를 네이티브 JSON 객체로 1:1 동기화한다."""
+    items = payload.get("items") or []
+    # 안전장치: 장 마감(비장중) 상태인데 prev_close 가 마지막 일봉(closes[-1])과 크게 어긋나면 덮어쓰기 차단
+    if not is_krx_intraday() and items:
+        mismatches = []
+        checked = 0
+        for x in items:
+            cs = x.get("closes") or []
+            pc = x.get("prev_close")
+            if cs and pc:
+                checked += 1
+                if abs(float(pc) - float(cs[-1])) > max(5.0, float(cs[-1]) * 0.002):
+                    mismatches.append((x.get("code"), pc, cs[-1]))
+        if checked >= 10 and len(mismatches) / checked > 0.10:
+            raise RuntimeError(
+                f"prev_close != closes[-1] 이상 감지 ({len(mismatches)}/{checked}종, 예: {mismatches[:3]}) — market.json 갱신 차단"
+            )
+
     with open(market_path, "r", encoding="utf-8") as f:
         market = json.load(f)
 
