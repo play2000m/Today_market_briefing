@@ -4096,7 +4096,7 @@
   }
   function idxChartCode(market, name) {
     const map = market === "us"
-      ? { "S&P 500": ".INX", "나스닥 종합": ".IXIC", "다우존스": ".DJI" }
+      ? { "S&P 500": ".INX", "S&P500": ".INX", "나스닥 종합": ".IXIC", "나스닥": ".IXIC", "다우존스": ".DJI", "다우": ".DJI" }
       : { "코스피": "KOSPI", "코스닥": "KOSDAQ" };
     return map[String(name || "").trim()] || "";
   }
