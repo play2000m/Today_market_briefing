@@ -240,13 +240,33 @@ def fetch_etf_universe():
     return items
 
 
+_KRX_INTRADAY_CACHE = None
+
+
 def is_krx_intraday():
-    """한국 정규장(평일 09:00~15:30 KST) 장중 여부."""
+    """한국 정규장(KRX) 실제 장중 여부.
+    평일 공휴일·임시공휴일 오판을 막기 위해 네이버 KOSPI marketStatus/localTradedAt을 1회 확인해 캐싱한다.
+    """
+    global _KRX_INTRADAY_CACHE
+    if _KRX_INTRADAY_CACHE is not None:
+        return _KRX_INTRADAY_CACHE
     now = dt.datetime.now(KST)
     if now.weekday() >= 5:
+        _KRX_INTRADAY_CACHE = False
         return False
     hm = now.hour * 60 + now.minute
-    return (9 * 60) <= hm < (15 * 60 + 30)
+    if not ((9 * 60) <= hm < (15 * 60 + 30)):
+        _KRX_INTRADAY_CACHE = False
+        return False
+    try:
+        raw = http_get("https://m.stock.naver.com/api/index/KOSPI/basic", timeout=10)
+        d = json.loads(raw)
+        status = str(d.get("marketStatus") or "").upper()
+        traded = str(d.get("localTradedAt") or "")[:10]
+        _KRX_INTRADAY_CACHE = (status == "OPEN" and traded == now.date().isoformat())
+    except Exception:
+        _KRX_INTRADAY_CACHE = False
+    return _KRX_INTRADAY_CACHE
 
 
 def prev_close_of(it):
