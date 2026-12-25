@@ -693,6 +693,39 @@ def fetch_ticker_return(code, cache, limit_date):
     return result
 
 
+URL_FX_USDKRW = "https://stock.naver.com/api/securityService/marketindex/exchange/FX_USDKRW"
+
+
+def fetch_fx_usdkrw():
+    """미국증시 탭(fetch_market.py)과 동일한 네이버·하나은행 매매기준율(FX_USDKRW)을 조회한다.
+    실패 시에만 Yahoo KRW=X 로 폴백한다.
+    """
+    try:
+        raw = http_get(URL_FX_USDKRW, timeout=15)
+        info = (json.loads(raw).get("exchangeInfo") or {})
+        def _num(v):
+            if v is None or str(v).strip() in ("", "-", "N/A"):
+                return None
+            return float(str(v).replace(",", "").strip())
+        close = _num(info.get("closePrice"))
+        chg_abs = _num(info.get("fluctuations"))
+        ratio = _num(info.get("fluctuationsRatio"))
+        if close is not None:
+            prev = round(close - chg_abs, 2) if chg_abs is not None else None
+            if ratio is None and prev:
+                ratio = (close / prev - 1.0) * 100.0
+            return (float(ratio or 0.0), close, prev, "FX_USDKRW")
+    except Exception:
+        pass
+    fx = yahoo_fetch("KRW=X")
+    if fx and len(fx["closes"]) >= 2:
+        fx_now, fx_prev = fx["closes"][-1], fx["closes"][-2]
+        return ((fx_now / fx_prev - 1.0) * 100.0, fx_now, fx_prev, "KRW=X")
+    if fx and len(fx["closes"]) == 1:
+        return (0.0, fx["closes"][-1], None, "KRW=X")
+    return (0.0, None, None, "none")
+
+
 # --- 메인 ---------------------------------------------------------------------
 def build(out_path=None, workers=6, delay=0.05, verbose=True, limit=100):
     t0 = time.time()
@@ -718,15 +751,10 @@ def build(out_path=None, workers=6, delay=0.05, verbose=True, limit=100):
     if not us_date:
         us_date = (now_kst.date() - dt.timedelta(days=1)).isoformat()
 
-    # 환율 (KRW=X): 가장 최근 봉 vs 직전 봉
-    fx = yahoo_fetch("KRW=X")
-    fx_chg, fx_now, fx_prev = 0.0, None, None
-    if fx and len(fx["closes"]) >= 2:
-        fx_now = fx["closes"][-1]
-        fx_prev = fx["closes"][-2]
-        fx_chg = (fx_now / fx_prev - 1.0) * 100.0
-    elif fx and len(fx["closes"]) == 1:
-        fx_now = fx["closes"][-1]
+    # 환율 (미국증시 탭과 동일한 네이버·하나은행 매매기준율 FX_USDKRW 우선, 실패 시 KRW=X 폴백)
+    fx_chg, fx_now, fx_prev, fx_src = fetch_fx_usdkrw()
+    if verbose:
+        print(f"      환율 출처: {fx_src} ({fx_prev} → {fx_now}, {fx_chg:+.2f}%)")
 
     if verbose:
         print(f"[2/6] etfin.kr 구성종목 + koreacharts(예탁원) 분배금 조회 ({len(top_items)}종, workers={workers})...")
