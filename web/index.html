@@ -211,6 +211,122 @@
   }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
+  .info-icon-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-2);
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .info-icon-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  html[data-theme="dark"] .info-icon-btn.active { background: var(--ink); color: #0f1420; border-color: var(--ink); }
+  .home-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 9px; }
+  .home-head-title { font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .home-head-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .home-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 12px 12px 11px;
+    margin-bottom: 9px;
+    cursor: pointer;
+  }
+  .home-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 9px; }
+  .home-card-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .home-card-title { font-size: 14px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .home-date-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--ivory);
+    padding: 2px 7px;
+    border-radius: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .home-more { font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; flex-shrink: 0; }
+  html[data-theme="dark"] .home-more { color: #94a3b8; }
+  .home-us-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .home-mini-box {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 8px 5px;
+    text-align: center;
+    min-width: 0;
+  }
+  .home-mini-name { font-size: 10.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .home-mini-val { font-size: 13.5px; font-weight: 800; color: var(--ink); margin-top: 3px; letter-spacing: -0.02em; }
+  .home-mini-chg { font-size: 10.5px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+  .home-kr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .home-kr-box {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 10px;
+    min-width: 0;
+  }
+  .home-kr-name { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .home-kr-val { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; letter-spacing: -0.02em; }
+  .home-kr-chg { font-size: 11px; font-weight: 800; margin-top: 2px; }
+  .home-etf-list { display: flex; flex-direction: column; gap: 4px; }
+  .home-etf-row {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 5px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .home-etf-name { font-size: 11.5px; font-weight: 800; color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-etf-right { display: flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
+  .home-etf-price { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .home-etf-chg { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .home-macro-box {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .home-macro-box:last-child { margin-bottom: 0; }
+  .home-macro-box.next { background: #eff6ff; border-color: #bfdbfe; }
+  html[data-theme="dark"] .home-macro-box.next { background: rgba(37, 99, 235, 0.16); border-color: #1d4ed8; }
+  .home-macro-k { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .home-macro-box.next .home-macro-k { color: #1d4ed8; }
+  html[data-theme="dark"] .home-macro-box.next .home-macro-k { color: #93c5fd; }
+  .home-macro-v { font-size: 12px; font-weight: 800; color: var(--ink); word-break: keep-all; }
+  .home-dday {
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .home-foot { text-align: center; font-size: 10px; color: var(--muted); margin: 10px 0 42px; }
+  .home-card .up-c { color: var(--up); }
+  .home-card .dn-c { color: var(--down); }
+  .home-card .fl-c { color: var(--flat); }
 
   .card {
     background: var(--paper);
@@ -2612,6 +2728,7 @@
     <span class="brand-name">3분증시</span>
     <div class="brand-right">
       <span class="brand-tag" id="updateTag">업데이트 기준: 미국 06:10 · 국내 15:50 · ETF 06:15 · 지표 22:50</span>
+      <button type="button" class="info-icon-btn" id="infoIconBtn" aria-label="앱소개" title="앱소개">앱소개</button>
       <button type="button" class="gear-btn" id="openSettingsBtn" aria-label="설정">⚙️</button>
     </div>
   </div>
@@ -2620,14 +2737,15 @@
     <button type="button" id="retryBtn" hidden>다시 시도</button>
   </div>
   <div class="top-tabs" id="topTabs">
-    <button type="button" class="top-tab active" data-tab="us">미국증시</button>
+    <button type="button" class="top-tab active" data-tab="home">홈</button>
+    <button type="button" class="top-tab" data-tab="us">미국증시</button>
     <button type="button" class="top-tab" data-tab="kr">국내증시</button>
     <button type="button" class="top-tab" data-tab="etf">해외ETF</button>
     <button type="button" class="top-tab" data-tab="macro">경제지표</button>
-    <button type="button" class="top-tab" data-tab="info">앱소개</button>
   </div>
 
-  <div class="tab-pane active" id="paneUs"></div>
+  <div class="tab-pane active" id="paneHome"></div>
+  <div class="tab-pane" id="paneUs"></div>
   <div class="tab-pane" id="paneKr"></div>
   <div class="tab-pane" id="paneEtf"></div>
   <div class="tab-pane" id="paneMacro"></div>
@@ -2706,7 +2824,7 @@
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.<br />
     <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;display:inline-block;margin-top:6px;">개인정보처리방침</a>
-    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.3</div>
+    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.4</div>
   </div>
 </div>
 
@@ -2856,6 +2974,208 @@
 
   function fmtChg(s) {
     return esc(s).replace(/\s*\(/, "<br>(");
+  }
+
+  // ── 홈 대시보드 ─────────────────────────────────────────────────
+  // 시장.json(market.json)에 이미 들어 있는 값만 모아 보여 주는 요약 탭.
+  function toneCls(s) {
+    var t = String(s || "");
+    if (t.indexOf("▲") >= 0 || t.indexOf("+") >= 0) return "up-c";
+    if (t.indexOf("▼") >= 0 || t.indexOf("-") >= 0) return "dn-c";
+    return "fl-c";
+  }
+
+  // '2026.12.25 (금) KST 06:00 정규장 마감 기준' → '12/25 06:00 KST 마감'
+  function compactKstBadge(raw, fallback) {
+    var s = String(raw || "").trim();
+    if (!s) return fallback || "";
+    var dm = s.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+    var tm = s.match(/(\d{2}:\d{2})/);
+    var md = dm ? (Number(dm[2]) + "/" + Number(dm[3])) : "";
+    var hm = tm ? (" " + tm[1]) : "";
+    var isClose = /마감/.test(s);
+    if (md) return md + hm + " KST" + (isClose ? " 마감" : " 기준");
+    return s;
+  }
+
+  function renderHome() {
+    try {
+      var pane = document.getElementById("paneHome");
+      if (!pane) return;
+      if (!Object.keys(STORE).length) return;   // 데이터 도착 전에는 로딩 문구만 보여 준다
+
+      var usUpdated = get("hub_us_updated", "");
+      var usAll = get("hub_us_indices", []) || [];
+      function pickIdx(arr, re) {
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && re.test(String(arr[i].name || ""))) return arr[i];
+        }
+        return null;
+      }
+      // 홈 카드 순서: S&P 500 · 나스닥 종합 · 다우존스
+      var usPicked = [pickIdx(usAll, /S&P/), pickIdx(usAll, /나스닥/), pickIdx(usAll, /다우/)].filter(Boolean);
+      var usIdx = usPicked.length ? usPicked : usAll.slice(0, 3);
+      var krUpdated = get("hub_kr_updated", "");
+      var krIdx = (get("hub_kr_indices", []) || []).slice(0, 2);
+
+      var etfObj = get("hub_etf_list", {}) || {};
+      var etfList = Array.isArray(etfObj.items) ? etfObj.items : (Array.isArray(etfObj.list) ? etfObj.list : []);
+
+      var macroUpdated = get("hub_macro_updated", "");
+      var macroUp = get("hub_macro_upcoming", []) || [];
+      var macroPast = get("hub_macro_past", []) || [];
+      var nextMacro = null;
+      for (var mi = 0; mi < macroUp.length; mi++) {
+        if (macroUp[mi] && macroUp[mi].status !== "발표") { nextMacro = macroUp[mi]; break; }
+      }
+      var doneMacro = null;
+      for (var mj = 0; mj < macroUp.length; mj++) {
+        if (macroUp[mj] && macroUp[mj].status === "발표") { doneMacro = macroUp[mj]; break; }
+      }
+      var macroBadgeRaw = "";
+      if (doneMacro && doneMacro.when) {
+        macroBadgeRaw = "2026." + String(doneMacro.when).replace("/", ".");
+      } else {
+        var pastLatest = macroPast.length ? macroPast[0] : null;
+        if (pastLatest && pastLatest.date) {
+          var pastTime = String(pastLatest.when || "").match(/\d{2}:\d{2}/);
+          macroBadgeRaw = String(pastLatest.date).replace(/-/g, ".") + (pastTime ? " " + pastTime[0] : "");
+        } else {
+          macroBadgeRaw = macroUpdated;
+        }
+      }
+      var macroBadgeTxt = compactKstBadge(macroBadgeRaw, "KST 기준");
+      var macroHeadline = String(get("hub_macro_headline", "") || "").trim();
+      var latestMacroTxt = macroHeadline
+        || (doneMacro && doneMacro.name ? doneMacro.name : (macroUpdated ? (macroUpdated + " 발표 반영 완료") : "최신 경제지표 확인"));
+
+      var savedDailyCodes = get("hub_etf_daily_codes", null);
+      var repCodes = (Array.isArray(savedDailyCodes) && savedDailyCodes.length >= 4)
+        ? savedDailyCodes.slice(0, 4).map(String)
+        : ["133690", "360750", "458730", "0183J0"];
+      var repEtfs = [];
+      repCodes.forEach(function(code) {
+        for (var i = 0; i < etfList.length; i++) {
+          if (String(etfList[i].code) === code) { repEtfs.push(etfList[i]); break; }
+        }
+      });
+
+      var usCardsHtml = usIdx.map(function(x) {
+        var nm = String(x.name || "");
+        if (nm === "나스닥") nm = "나스닥 종합";
+        var pct = String(x.chg || "").match(/[▲▼]?\s*[+\-]?\d+(?:\.\d+)?%/) || [x.chg || "-"];
+        return `
+          <div class="home-mini-box">
+            <div class="home-mini-name">${esc(nm)}</div>
+            <div class="home-mini-val num">${esc(x.val || "-")}</div>
+            <div class="home-mini-chg num ${toneCls(x.chg)}">${esc(String(pct[0]).replace(/\s+/g, " "))}</div>
+          </div>
+        `;
+      }).join("");
+
+      var krCardsHtml = krIdx.map(function(x) {
+        return `
+          <div class="home-kr-box">
+            <div class="home-kr-name">${esc(x.name || "")}</div>
+            <div class="home-kr-val num">${esc(x.val || "-")}</div>
+            <div class="home-kr-chg num ${toneCls(x.chg)}">${esc(x.chg || "-")}</div>
+          </div>
+        `;
+      }).join("");
+
+      var etfRowsHtml = repEtfs.map(function(e) {
+        var chgNum = Number(e.gap_est_chg != null ? e.gap_est_chg : e.est_chg);
+        var chgStr = isFinite(chgNum) ? ((chgNum >= 0 ? "▲ +" : "▼ ") + chgNum.toFixed(2) + "%") : "-";
+        var cls = chgNum > 0 ? "up-c" : (chgNum < 0 ? "dn-c" : "fl-c");
+        var priceStr = e.est_price ? ("예상 " + fmtNum(e.est_price) + "원") : "";
+        return `
+          <div class="home-etf-row">
+            <span class="home-etf-name">${esc(e.name || "")}</span>
+            <span class="home-etf-right">
+              <span class="home-etf-price num">${esc(priceStr)}</span>
+              <span class="home-etf-chg num ${cls}">${esc(chgStr)}</span>
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      pane.innerHTML = `
+        <div class="home-head">
+          <span class="home-head-title">한눈에 보는 오늘 증시</span>
+          <span class="home-head-sub">카드 탭하면 상세 이동 ›</span>
+        </div>
+
+        <div class="home-card" data-go-tab="us">
+          <div class="home-card-top">
+            <div class="home-card-left">
+              <span class="home-card-title">미국증시</span>
+              <span class="home-date-pill">${esc(compactKstBadge(usUpdated, "KST 마감"))}</span>
+            </div>
+            <span class="home-more">자세히 ›</span>
+          </div>
+          <div class="home-us-grid">${usCardsHtml}</div>
+        </div>
+
+        <div class="home-card" data-go-tab="kr">
+          <div class="home-card-top">
+            <div class="home-card-left">
+              <span class="home-card-title">국내증시</span>
+              <span class="home-date-pill">${esc(compactKstBadge(krUpdated, "KST 마감"))}</span>
+            </div>
+            <span class="home-more">자세히 ›</span>
+          </div>
+          <div class="home-kr-grid">${krCardsHtml}</div>
+        </div>
+
+        <div class="home-card" data-go-tab="etf">
+          <div class="home-card-top">
+            <div class="home-card-left">
+              <span class="home-card-title">해외ETF Top100 예상가</span>
+              <span class="home-date-pill">${esc(compactKstBadge(etfObj.updated, "KST 기준"))}</span>
+            </div>
+            <span class="home-more">전체 ›</span>
+          </div>
+          <div class="home-etf-list">${etfRowsHtml}</div>
+        </div>
+
+        <div class="home-card" data-go-tab="macro">
+          <div class="home-card-top">
+            <div class="home-card-left">
+              <span class="home-card-title">주요 경제지표</span>
+              <span class="home-date-pill">${esc(macroBadgeTxt)}</span>
+            </div>
+            <span class="home-more">자세히 ›</span>
+          </div>
+          <div class="home-macro-box">
+            <div>
+              <div class="home-macro-k">최근 발표 (KST)</div>
+              <div class="home-macro-v">${esc(latestMacroTxt)}</div>
+            </div>
+            <span class="home-date-pill">${esc((macroUpdated || "").slice(5, 10).replace(".", "/") || "최신")}</span>
+          </div>
+          ${nextMacro ? `
+            <div class="home-macro-box next">
+              <div>
+                <div class="home-macro-k">다음 발표</div>
+                <div class="home-macro-v">${esc(nextMacro.when || "")} · ${esc(nextMacro.name || "")}</div>
+              </div>
+              <span class="home-dday num">${esc(nextMacro.status || "")}</span>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="home-foot">본 화면은 공개 자료 기반 참고 정보이며 투자 권유가 아닙니다.</div>
+      `;
+
+      pane.querySelectorAll("[data-go-tab]").forEach(function(card) {
+        card.addEventListener("click", function() {
+          switchTab(card.getAttribute("data-go-tab"));
+          try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+        });
+      });
+    } catch (e) {
+      console.warn("홈 대시보드 그리기 오류:", e);
+    }
   }
 
   function renderUS() {
@@ -4713,6 +5033,7 @@
 
   var topTabs = document.getElementById("topTabs");
   var panes = {
+    home: document.getElementById("paneHome"),
     us: document.getElementById("paneUs"),
     kr: document.getElementById("paneKr"),
     etf: document.getElementById("paneEtf"),
@@ -4720,12 +5041,13 @@
     info: document.getElementById("paneInfo")
   };
 
-  var TAB_KEYS = ["us", "kr", "etf", "macro", "info"];
-  var TAB_NAMES = { us: "미국증시", kr: "국내증시", etf: "해외ETF", macro: "경제지표", info: "앱소개" };
-  var tabOrder = ["us", "kr", "etf", "macro", "info"];
-  var currentTab = "us";
+  var TAB_KEYS = ["home", "us", "kr", "etf", "macro"];
+  var TAB_NAMES = { home: "홈", us: "미국증시", kr: "국내증시", etf: "해외ETF", macro: "경제지표", info: "앱소개" };
+  var tabOrder = ["home", "us", "kr", "etf", "macro"];
+  var currentTab = "home";
 
   var tabUpdateLabels = {
+    home: "",
     us: "업데이트 기준: 화~토 06:10",
     kr: "업데이트 기준: 월~금 15:50",
     etf: "업데이트 기준: 화~토 06:15",
@@ -4734,20 +5056,33 @@
   };
 
   function switchTab(t) {
-    if (!panes[t]) t = "us";
+    if (!panes[t]) t = "home";
     currentTab = t;
     try { sessionStorage.setItem("hub_tab", t); } catch (e) { /* 저장 못 해도 동작 */ }
     var tagEl = document.getElementById("updateTag");
-    if (tagEl) tagEl.textContent = tabUpdateLabels[t] || tabUpdateLabels.us;
+    if (tagEl) {
+      var tagTxt = tabUpdateLabels[t] || "";
+      tagEl.textContent = tagTxt;
+      tagEl.style.display = tagTxt ? "inline-flex" : "none";
+    }
     topTabs.querySelectorAll(".top-tab").forEach(function(b) {
       b.classList.toggle("active", b.dataset.tab === t);
     });
+    var infoBtn = document.getElementById("infoIconBtn");
+    if (infoBtn) infoBtn.classList.toggle("active", t === "info");
     Object.keys(panes).forEach(function(k) { panes[k].classList.toggle("active", k === t); });
   }
 
   topTabs.querySelectorAll(".top-tab").forEach(function(b) {
     b.addEventListener("click", function() { switchTab(b.dataset.tab); });
   });
+
+  var infoIconBtn = document.getElementById("infoIconBtn");
+  if (infoIconBtn) {
+    infoIconBtn.addEventListener("click", function() {
+      switchTab(currentTab === "info" ? "home" : "info");
+    });
+  }
 
   // 좌우 스와이프(슬라이드)로 탭 전환 (순서는 설정의 탭 순서를 따름)
   (function() {
@@ -4820,6 +5155,7 @@
   }
 
   function renderAll() {
+    renderHome();
     renderUS();
     renderKR();
     renderMacro();
@@ -4874,22 +5210,26 @@
   switchTab((function() {
     try {
       var st = sessionStorage.getItem("hub_tab");
-      if (st) return st;
-      if (!localStorage.getItem("three_min_intro_seen")) return "info";
-      return "us";
-    } catch (e) { return "us"; }
+      if (st && panes[st]) return st;
+      return "home";
+    } catch (e) { return "home"; }
   })());
   var infoCloseBtn = document.getElementById("infoCloseBtn");
   if (infoCloseBtn) {
     infoCloseBtn.addEventListener("click", function() {
       try { localStorage.setItem("three_min_intro_seen", "1"); } catch (e) {}
-      var firstTab = "us";
+      var firstTab = "home";
       try {
         var p = JSON.parse(localStorage.getItem("hub_prefs_v1") || "{}");
-        if (Array.isArray(p.order) && p.order[0] && p.order[0] !== "info") firstTab = p.order[0];
+        if (Array.isArray(p.order) && p.order[0] && panes[p.order[0]]) firstTab = p.order[0];
       } catch (e) {}
       switchTab(firstTab);
       try { window.scrollTo(0, 0); } catch (e) {}
+    });
+  }
+  if (infoIconBtn) {
+    infoIconBtn.addEventListener("click", function() {
+      try { localStorage.setItem("three_min_intro_seen", "1"); } catch (e) {}
     });
   }
   topTabs.querySelectorAll(".top-tab").forEach(function(b) {
