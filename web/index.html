@@ -3635,6 +3635,7 @@
   html[data-theme="dark"] .home-macro-box,
   html[data-theme="dark"] .home-date-pill { background: var(--ivory); border-color: var(--line); color: var(--ink-2); }
   html[data-theme="dark"] .home-night-sec { border-top-color: var(--line); }
+  html[data-theme="dark"] .home-stock-intro { background: var(--ivory); border-color: var(--line); color: var(--ink-2); }
   html[data-theme="dark"] .home-card .up-c { color: var(--up); }
   html[data-theme="dark"] .home-card .dn-c { color: var(--down); }
   html[data-theme="dark"] .home-card .fl-c { color: var(--flat); }
@@ -5268,8 +5269,8 @@
   }
   function wVolShort(n) {
     n = Number(n) || 0;
-    if (n >= 100000000) return (n / 100000000).toFixed(1) + "억";
-    if (n >= 10000) return (n / 10000).toFixed(1) + "만";
+    if (n >= 100000000) return (n / 100000000).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "억";
+    if (n >= 10000) return (n / 10000).toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "만";
     return Math.round(n).toLocaleString("ko-KR");
   }
   function wEok(v) {
@@ -5539,7 +5540,7 @@
     }
     const r1mLine = wNum(wInfo(integ, "oneMonthEarnRate"));
     if (isFinite(r1mLine) && r1mLine > 0) {
-      bullAll.push({ k: `1개월 +${r1mLine.toFixed(1)}% 반등`, v: `최근 한 달 ${r1mLine.toFixed(1)}% 올랐고, MACD도 ${histPrev} → ${histNow}로 ${histNow >= 0 ? "0선 위" : "개선"}` });
+      bullAll.push({ k: `1개월 +${r1mLine.toFixed(1)}% 반등`, v: `최근 한 달 ${r1mLine.toFixed(1)}% 올랐고, MACD도 ${wWon(histPrev)} → ${wWon(histNow)}로 ${histNow >= 0 ? "0선 위" : "개선"}` });
     }
     if (!isEtf) {
       const perNum2 = wNum(wInfo(integ, "per"));
@@ -5551,7 +5552,7 @@
     [fFlow, oFlow, pFlow].forEach(fl => {
       if (fl.sign > 0 && fl.streak >= 2) bullAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매수`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 유입이 이어지고 있음` });
     });
-    if (histNow > histPrev) bullAll.push({ k: "MACD 개선", v: `MACD 히스토그램 ${histPrev} → ${histNow}로 상승 힘이 커짐` });
+    if (histNow > histPrev) bullAll.push({ k: "MACD 개선", v: `MACD 히스토그램 ${wWon(histPrev)} → ${wWon(histNow)}로 상승 힘이 커짐` });
     if (isFinite(rsi) && rsi <= 30) bullAll.push({ k: "RSI 과매도", v: `RSI ${rsiVal}로 30 아래, 기술적 반등 여지` });
     bullAll.push({ k: "거래량", v: `오늘 거래량 ${volVal}, 20일 평균(${wVolShort(volAvg20)})의 ${volAvg20 > 0 ? (volToday / volAvg20).toFixed(2) : "-"}배` });
 
