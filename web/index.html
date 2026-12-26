@@ -3013,6 +3013,17 @@
     color: var(--muted);
     font-size: 13px;
   }
+#paneStock .empty-state.sa-guide { padding: 18px 13px 16px; }
+#paneStock .sa-guide-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 4px; word-break: keep-all; }
+#paneStock .sa-guide-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; line-height: 1.45; word-break: keep-all; }
+#paneStock .sa-guide-box { margin-top: 11px; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; display: grid; gap: 6px; }
+#paneStock .sa-guide-row { display: flex; gap: 7px; align-items: baseline; font-size: 11.5px; line-height: 1.45; word-break: keep-all; }
+#paneStock .sa-guide-k { flex: 0 0 auto; font-weight: 800; color: var(--ink); font-size: 10.5px; min-width: 42px; white-space: nowrap; }
+#paneStock .sa-guide-v { color: var(--ink-2); font-weight: 600; min-width: 0; }
+#paneStock .sa-support-box { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: var(--ink-2); font-weight: 600; word-break: keep-all; }
+#paneStock .sa-support-box b { color: var(--ink); font-weight: 800; }
+#paneStock .sa-support-items { margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 600; }
+#paneStock .sa-guide-box b, #paneStock .empty-state strong { color: var(--ink); font-weight: 800; }
 #paneStock .saetf-toggle-wrap {
     margin-top: 10px;
   }
@@ -3828,7 +3839,7 @@
           <button class="horizon-btn" type="button" data-mode="hold">보유 중</button>
         </div>
         <div id="saAvgWrap" style="display:none;margin-top:6px;">
-          <label class="field-label" for="saAvgInput">평단가 (선택, 숫자만 입력)</label>
+          <label class="field-label" for="saAvgInput" id="saAvgLabel">평단가 (선택, 숫자만 입력)</label>
           <input class="field-input" id="saAvgInput" type="number" inputmode="decimal" placeholder="예: 1200000">
         </div>
 
@@ -3839,6 +3850,10 @@
         <div class="composer-actions">
           <button class="cancel-btn" id="saCancelBtn" type="button">닫기</button>
           <button class="done-btn" id="saDoneBtn" type="button">분석 요청</button>
+        </div>
+        <div class="sa-support-box">
+          <div><b>국내</b> 주식·ETF 4,371종 (예: 삼성전자, 005930) · <b>미국</b> 영문 티커 (예: NVDA, AAPL, TSLA, QQQ, SCHD)</div>
+          <div class="sa-support-items">70거래일 차트 · 추세선 · 이동평균선 · RSI(과열도) · MACD(추세 힘) · 핵심 가격대 · 보유 평단 수익률 <b>+ 국내는 5일 수급</b></div>
         </div>
       </div>
       <div id="saRoot"></div>
@@ -3878,8 +3893,8 @@
         <div class="info-tab-desc" id="infoKrDesc">코스피·코스닥(1일·1개월·1년 차트) · 개인·외국인·기관 수급 · 시총 Top 20</div>
       </div>
       <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">주식분석</span><span class="info-tab-when">신규 · 전 종목 검색</span></div>
-        <div class="info-tab-desc">국내 주식·ETF 전 종목을 이름·코드로 자동완성 검색 → 차트·추세선 · RSI(과열도) · MACD(추세 힘) · 최근 5일 수급 · 핵심 가격대 참고 · 판단 체크 카드</div>
+        <div class="info-tab-head"><span class="info-tab-name">주식분석</span><span class="info-tab-when">국내 + 미국 · 전 종목 검색</span></div>
+        <div class="info-tab-desc">국내 주식·ETF 4,371종 + 미국 주식·ETF 영문 티커(NVDA·AAPL·TSLA·QQQ·SCHD 등) 검색 → 70거래일 차트·추세선·이동평균선 · RSI(과열도) · MACD(추세 힘) · 핵심 가격대 · 보유 평단 수익률 (국내는 + 최근 5일 수급)</div>
       </div>
       <div class="info-tab">
         <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-when">Top100 예상가 · 분배금 · 차트</span></div>
@@ -4324,7 +4339,7 @@
     const rsiTxt = String(a.rsiDesc || "").replace(/\s*(하단|상단)/g, "").trim() || (rsiN >= 70 ? "과열" : (rsiN <= 30 ? "과매도" : "중립"));
     const macdBase = String(a.macdDesc || a.macdVal || "").replace(/\s*\([^)]*\)/g, "").trim();
     const hasPair = typeof a.macdHistPrev === "number" && typeof a.macdHistNow === "number";
-    const fmtSign = (n) => (n >= 0 ? "+" : "") + Math.round(n).toLocaleString("ko-KR");
+    const fmtSign = (n) => wSigned(n);
     const pairTxt = hasPair ? `(${fmtSign(a.macdHistPrev)} → ${fmtSign(a.macdHistNow)})` : (a.macdVal || "");
     const pl = priceLineFor(a);
     return {
@@ -4463,12 +4478,18 @@
       "중기 (1~3개월)": "20·60일선 배열 · 저항/지지 가격대 기준으로 봅니다",
       "장기 (6개월+)": "60·120일선 · 52주 고점 대비 · PER/PBR 기준으로 봅니다"
     };
+    const HORIZON_HINTS_US = {
+      "단기 (1~2주)": "20일선 · 거래량 · MACD 힘 변화 기준으로 봅니다 (미국은 수급 없음)",
+      "중기 (1~3개월)": "20·60일선 배열 · 저항/지지 가격대 기준으로 봅니다",
+      "장기 (6개월+)": "60·120일선 · 52주 고점 대비 · PER/PBR 기준으로 봅니다"
+    };
     const horizonHintEl = document.getElementById("saHorizonHint");
     function syncHorizonUI() {
       horizonGroup.querySelectorAll(".horizon-btn").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-horizon") === selectedHorizon);
       });
-      if (horizonHintEl) horizonHintEl.textContent = HORIZON_HINTS[selectedHorizon] || "";
+      const hintMap = isUsTickerCode(avgTargetCode) ? HORIZON_HINTS_US : HORIZON_HINTS;
+      if (horizonHintEl) horizonHintEl.textContent = hintMap[selectedHorizon] || "";
     }
     function syncPosModeUI() {
       posModeGroup.querySelectorAll("button").forEach(b => {
@@ -4485,7 +4506,11 @@
       if (byCode) return byCode;
       const key = t.replace(/\s+/g, "").toLowerCase();
       const hit = ALL_SYMBOLS.find(x => String(x.name).replace(/\s+/g, "").toLowerCase() === key);
-      return hit ? String(hit.code).trim().toUpperCase() : "";
+      if (hit) return String(hit.code).trim().toUpperCase();
+      // 미국 영문 티커 직접 입력 (예: NVDA, SCHD, BRK.B) — 한 글자는 자동완성에 있을 때만
+      const up = t.replace(/\s+/g, "").toUpperCase();
+      if (isUsTickerCode(up) && (up.length >= 2 || ALL_SYMBOLS.some(x => String(x.code).toUpperCase() === up))) return up;
+      return "";
     }
     function currentInputCode() { return avgTargetCode; }
     // 종목 선택 시 그 종목의 저장 평단가 불러오기 (없으면 빈 값으로 비움)
@@ -4495,7 +4520,12 @@
       const v = c ? avgOfCode(c) : "";
       if (avgPriceInput) avgPriceInput.value = v;
       if (v) holdingMode = "hold";
+      const usNow = isUsTickerCode(c);
+      const avgLbl = document.getElementById("saAvgLabel");
+      if (avgLbl) avgLbl.textContent = usNow ? "평단가 ($, 선택 — 숫자만 입력)" : "평단가 (선택, 숫자만 입력)";
+      if (avgPriceInput) avgPriceInput.placeholder = usNow ? "예: 141.50" : "예: 1200000";
       syncPosModeUI();
+      syncHorizonUI();
       saveInput({ holdingMode: holdingMode, avgPrice: v });
     }
 
@@ -4659,14 +4689,17 @@
         if (!code && rawText) {
           const t = rawText.replace(/\s+/g, "").toUpperCase();
           if (/^[0-9A-Z]{6}$/.test(t)) code = t;
+          else if (isUsTickerCode(t)) code = t;
           else {
             const byCode = ALL_SYMBOLS.find(x => String(x.code).toUpperCase() === t);
             if (byCode) code = String(byCode.code).toUpperCase();
           }
         }
-        if (!rawText) { setMsg("종목명 또는 6자리 종목코드를 입력해 주세요.", true); if (symbolInput.focus) symbolInput.focus(); return; }
-        if (!code || !/^[0-9A-Z]{6}$/.test(code)) {
-          setMsg("국내 상장 주식·ETF의 6자리 코드만 분석할 수 있어요. (예: 삼성전자 005930)", true);
+        if (!rawText) { setMsg("종목명 또는 영문 티커를 입력해 주세요.", true); if (symbolInput.focus) symbolInput.focus(); return; }
+        const isKrCode = /^[0-9A-Z]{6}$/.test(code);
+        const isUsCode = !isKrCode && isUsTickerCode(code);
+        if (!code || !(isKrCode || isUsCode)) {
+          setMsg("국내 6자리 코드(예: 005930) 또는 미국 영문 티커(예: NVDA)를 입력해 주세요.", true);
           return;
         }
         analyzing = true;
@@ -4685,9 +4718,15 @@
           reqHorizon: selectedHorizon
         });
         fetch(WORKER_BASE + "?code=" + encodeURIComponent(code))
-          .then(res => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+          .then(res => res.json().catch(() => ({})).then(json => {
+            if (!json || json.ok !== true) {
+              const e = new Error((json && json.error) || ("HTTP " + res.status));
+              e.httpStatus = res.status;
+              throw e;
+            }
+            return json;
+          }))
           .then(json => {
-            if (!json || json.ok !== true) throw new Error((json && json.error) || "조회 실패");
             const item = buildAnalysisItem(json, {
               code: code,
               horizon: selectedHorizon,
@@ -4706,7 +4745,14 @@
           })
           .catch(err => {
             console.warn("주식분석 조회 실패:", err);
-            setMsg("분석 데이터를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요." + (err && err.message ? " (" + err.message + ")" : ""), true);
+            const em = String((err && err.message) || "");
+            if (isUsCode && (/6자리|HTTP 400/.test(em) || err && err.httpStatus === 400)) {
+              setMsg("미국 주식 분석은 서버 업데이트 후 바로 작동해요. (Cloudflare Worker에 새 코드를 붙여넣고 Deploy하면 열려요)", true);
+            } else if (isUsCode && err && err.httpStatus === 404) {
+              setMsg(em || ("미국 티커 " + code + "을(를) 찾지 못했어요. 영문 티커를 다시 확인해 주세요."), true);
+            } else {
+              setMsg("분석 데이터를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요." + (em ? " (" + em + ")" : ""), true);
+            }
           })
           .then(() => {
             analyzing = false;
@@ -4886,7 +4932,7 @@
       ryNum = toY(Number(d.resistVal));
       const ry = ryNum.toFixed(1);
       const isUsd = d.price && /^\$/.test(String(d.price).trim());
-      const rTxt = isUsd ? `저항 $${Number(d.resistVal).toLocaleString("en-US", { maximumFractionDigits: 0 })}` : `저항 ${shortWon(d.resistVal)}`;
+      const rTxt = isUsd ? `저항 $${Number(d.resistVal).toLocaleString("en-US", { maximumFractionDigits: 1 })}` : `저항 ${shortWon(d.resistVal)}`;
       const rW = Math.min(62, rTxt.length * 5.3 + 9);
       const rY = clampY(ryNum);
       placed.push({ x1: padL, x2: padL + rW, y: rY });
@@ -4898,7 +4944,7 @@
       syNum = toY(Number(d.supportVal));
       const sy = syNum.toFixed(1);
       const isUsd = d.price && /^\$/.test(String(d.price).trim());
-      const sTxt = isUsd ? `지지 $${Number(d.supportVal).toLocaleString("en-US", { maximumFractionDigits: 0 })}` : `지지 ${shortWon(d.supportVal)}`;
+      const sTxt = isUsd ? `지지 $${Number(d.supportVal).toLocaleString("en-US", { maximumFractionDigits: 1 })}` : `지지 ${shortWon(d.supportVal)}`;
       const sW = Math.min(62, sTxt.length * 5.3 + 9);
       let sY = clampY(syNum);
       if (overlaps(padL, padL + sW, sY)) sY = clampY(syNum + 13.5);
@@ -4990,6 +5036,7 @@
     const cur = Number(d.currentNum) || (pts.length ? pts[pts.length - 1] : 0);
     const hasMa = ma20 > 0 && cur > 0;
     const okMa = hasMa && cur >= ma20;
+    const isUs = d.market === "US" || /^\$/.test(String(d.price || "").trim());
 
     let fVal = null;
     if (typeof d.foreign5dVal === "number") fVal = d.foreign5dVal;
@@ -5003,14 +5050,31 @@
     const hasF = fVal !== null;
     const okF = hasF && fVal > 0;
 
+    // 미국 종목은 외국인 수급 데이터가 없어 -> RSI 과열 여부로 대체
+    const rsiN = Number(d.rsiVal);
+    const hasRsi = Number.isFinite(rsiN) && rsiN > 0;
+    const okRsi = hasRsi && rsiN < 70;
+
     const vols = Array.isArray(d.chartVols) ? d.chartVols.map(Number).filter(n => n > 0) : [];
     const volToday = Number(d.volToday) > 0 ? Number(d.volToday) : (vols.length ? vols[vols.length - 1] : 0);
     const volAvg = Number(d.volAvg20) > 0 ? Number(d.volAvg20) : (vols.length >= 20 ? vols.slice(-20).reduce((a, b) => a + b, 0) / 20 : 0);
     const hasVol = volToday > 0 && volAvg > 0;
     const okVol = hasVol && volToday >= volAvg;
 
-    const totalAvail = (hasMa ? 1 : 0) + (hasF ? 1 : 0) + (hasVol ? 1 : 0);
-    const passCnt = (okMa ? 1 : 0) + (okF ? 1 : 0) + (okVol ? 1 : 0);
+    const midHas = isUs ? hasRsi : hasF;
+    const midOk = isUs ? okRsi : okF;
+    const midHtml = isUs
+      ? `<div class="check-item ${midHas ? (midOk ? 'ok' : 'no') : 'no'}">
+            <div class="check-item-k">RSI 과열 아님</div>
+            <div class="check-item-v">${midHas ? (midOk ? '충족' : '과열') : '자료 없음'}</div>
+          </div>`
+      : `<div class="check-item ${midHas ? (midOk ? 'ok' : 'no') : 'no'}">
+            <div class="check-item-k">외국인 5일</div>
+            <div class="check-item-v">${midHas ? (midOk ? '순매수' : '순매도') : '자료 없음'}</div>
+          </div>`;
+
+    const totalAvail = (hasMa ? 1 : 0) + (midHas ? 1 : 0) + (hasVol ? 1 : 0);
+    const passCnt = (okMa ? 1 : 0) + (midOk ? 1 : 0) + (okVol ? 1 : 0);
     const cls = passCnt >= 2 ? "good" : (passCnt === 1 ? "mid" : "low");
     return `
       <div class="check-card">
@@ -5023,10 +5087,7 @@
             <div class="check-item-k">20일선 회복</div>
             <div class="check-item-v">${hasMa ? (okMa ? '충족' : '미충족') : '자료 없음'}</div>
           </div>
-          <div class="check-item ${hasF ? (okF ? 'ok' : 'no') : 'no'}">
-            <div class="check-item-k">외국인 5일</div>
-            <div class="check-item-v">${hasF ? (okF ? '순매수' : '순매도') : '자료 없음'}</div>
-          </div>
+          ${midHtml}
           <div class="check-item ${hasVol ? (okVol ? 'ok' : 'no') : 'no'}">
             <div class="check-item-k">거래량 평균↑</div>
             <div class="check-item-v">${hasVol ? (okVol ? '이상' : '미달') : '자료 없음'}</div>
@@ -5205,7 +5266,7 @@
     if ((data.macdVal && Array.isArray(data.valItems) && data.valItems.length >= 2) || (data.backtestShort && data.backtestCriteria)) {
       const macdBase = String(data.macdDesc || data.macdVal || "").replace(/\s*\([^)]*\)/g, "").trim();
       const hasHistPair = typeof data.macdHistPrev === "number" && typeof data.macdHistNow === "number";
-      const fmtSign = (n) => (n >= 0 ? "+" : "") + Math.round(n).toLocaleString("ko-KR");
+      const fmtSign = (n) => wSigned(n);
       const macdNumTxt = hasHistPair ? ` (${fmtSign(data.macdHistPrev)} → ${fmtSign(data.macdHistNow)})` : "";
       const btPart = (data.backtestShort && data.backtestCriteria) ? ` · ${data.backtestShort} (${data.backtestCriteria})` : "";
       metaHtml += `<div class="bt-row" style="flex-direction:column;align-items:flex-start;gap:2px;">
@@ -5269,6 +5330,16 @@
     return "";
   }
   function wWon(n) { return Math.round(Number(n) || 0).toLocaleString("ko-KR"); }
+  function isUsTickerCode(c) {
+    const v = String(c || "").trim().toUpperCase();
+    if (!v || /^[0-9A-Z]{6}$/.test(v)) return false; // 국내 6자리 종목코드
+    return /^[A-Z]{1,5}([.-][A-Z]{1,2})?$/.test(v);
+  }
+  function wSigned(n) {
+    const v = Number(n) || 0;
+    if (Number.isInteger(v)) return (v >= 0 ? "+" : "") + Math.round(v).toLocaleString("ko-KR");
+    return (v >= 0 ? "+" : "") + v.toFixed(2);
+  }
   function wShort(v) {
     const n = Number(v);
     if (!(n > 0)) return "-";
@@ -5361,8 +5432,16 @@
       .sort((a, b) => String(a.d).localeCompare(String(b.d)));
     if (candles.length < 20) throw new Error("일봉 데이터가 부족해요");
     const code = String(payload.code || basic.itemCode || opts.code || "").toUpperCase();
-    const name = String(basic.stockName || opts.name || code).trim();
+    const name = String(basic.stockName || opts.name || code).trim().replace(/\s+/g, " ");
     const isEtf = String(basic.stockEndType || "").toLowerCase() === "etf";
+    const isUs = String(payload.market || "").toUpperCase() === "US" || String(payload.currency || "").toUpperCase() === "USD" || String((basic.currencyType && basic.currencyType.code) || "").toUpperCase() === "USD";
+    const rdP = (v) => isUs ? Math.round(Number(v) * 100) / 100 : Math.round(Number(v));
+    const fmtPrice = (v) => isUs
+      ? "$" + (Number(v) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : wWon(v) + "원";
+    const fmtShortP = (v) => isUs
+      ? "$" + (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 1 })
+      : wShort(v);
     const closes = candles.map(c => Number(c.c));
     const vols = candles.map(c => Number(c.v) || 0);
     const n = closes.length;
@@ -5370,8 +5449,10 @@
     const chgAmt = wNum(basic.compareToPreviousClosePrice);
     const ratio = Number(basic.fluctuationsRatio);
     const priceTone = ratio > 0 ? "up" : (ratio < 0 ? "down" : "flat");
-    const price = wWon(cur) + "원";
-    const change = `${(chgAmt > 0 ? "+" : "")}${wWon(chgAmt)}원 (${(ratio >= 0 ? "+" : "")}${ratio.toFixed(2)}%)`;
+    const price = fmtPrice(cur);
+    const change = isUs
+      ? `${chgAmt > 0 ? "+" : (chgAmt < 0 ? "-" : "")}$${Math.abs(chgAmt).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${(ratio >= 0 ? "+" : "")}${Number.isFinite(ratio) ? ratio.toFixed(2) : "0.00"}%)`
+      : `${(chgAmt > 0 ? "+" : "")}${wWon(chgAmt)}원 (${(ratio >= 0 ? "+" : "")}${ratio.toFixed(2)}%)`;
 
     const lt = String(basic.localTradedAt || "");
     const dm = lt.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -5387,17 +5468,17 @@
       return s / k;
     };
     const ma20 = avgArr(20), ma60 = avgArr(60), ma120 = avgArr(120);
-    const ma20Val = ma20 ? Math.round(ma20) : 0;
-    const ma60Val = ma60 ? Math.round(ma60) : 0;
-    const ma120Val = ma120 ? Math.round(ma120) : 0;
+    const ma20Val = ma20 ? rdP(ma20) : 0;
+    const ma60Val = ma60 ? rdP(ma60) : 0;
+    const ma120Val = ma120 ? rdP(ma120) : 0;
     const prev60 = closes.slice(Math.max(0, n - 61), n - 1);
     const hi60 = prev60.length ? Math.max(...prev60) : cur;
 
-    // 수급 (최근 10거래일 기준 5일 합계·연속 일수)
+    // 수급 (최근 10거래일 기준 5일 합계·연속 일수) — 미국 종목은 수급 미제공
     const fFlow = wFlow(trend, "foreignerPureBuyQuant", "외국인");
     const oFlow = wFlow(trend, "organPureBuyQuant", "기관");
     const pFlow = wFlow(trend, "individualPureBuyQuant", "개인");
-    const flowItems = [fFlow, oFlow, pFlow].map(x => ({ k: x.k, v: x.v }));
+    const flowItems = isUs ? [] : [fFlow, oFlow, pFlow].map(x => ({ k: x.k, v: x.v }));
 
     // 거래량
     const volToday = vols[n - 1] || 0;
@@ -5412,20 +5493,22 @@
     const rsiVal = isFinite(rsi) ? rsi.toFixed(2) : "-";
     const rsiDesc = !isFinite(rsi) ? "자료 없음" : (rsi >= 70 ? "과열" : (rsi <= 30 ? "과매도" : "중립"));
     const mc = wMacd(closes);
-    const macdVal = wWon(mc.line[n - 1]);
-    const histPrev = Math.round(mc.hist[n - 2]);
-    const histNow = Math.round(mc.hist[n - 1]);
-    const macdDesc = histNow > histPrev ? "상승 힘 커짐" : (histNow < histPrev ? "상승 힘 약해짐" : "상승 힘 유지");
+    const macdLineNow = mc.line[n - 1];
+    const macdVal = isUs ? (macdLineNow >= 0 ? "+" : "") + macdLineNow.toFixed(2) : wWon(macdLineNow);
+    const histPrevRaw = mc.hist[n - 2], histNowRaw = mc.hist[n - 1];
+    const histPrev = isUs ? Math.round(histPrevRaw * 100) / 100 : Math.round(histPrevRaw);
+    const histNow = isUs ? Math.round(histNowRaw * 100) / 100 : Math.round(histNowRaw);
+    const macdDesc = histNowRaw > histPrevRaw ? "상승 힘 커짐" : (histNowRaw < histPrevRaw ? "상승 힘 약해짐" : "상승 힘 유지");
 
     // 52주 고저
     const hi52Raw = wNum(wInfo(integ, "highPriceOf52Weeks"));
     const lo52Raw = wNum(wInfo(integ, "lowPriceOf52Weeks"));
-    const high52Val = Math.round(isFinite(hi52Raw) && hi52Raw > 0 ? hi52Raw : Math.max(...closes));
-    const low52Val = Math.round(isFinite(lo52Raw) && lo52Raw > 0 ? lo52Raw : Math.min(...closes));
+    const high52Val = rdP(isFinite(hi52Raw) && hi52Raw > 0 ? hi52Raw : Math.max(...closes));
+    const low52Val = rdP(isFinite(lo52Raw) && lo52Raw > 0 ? lo52Raw : Math.min(...closes));
 
     // 차트(70거래일)
     const cn = Math.min(70, n);
-    const chartPoints = closes.slice(-cn).map(v => Number(v));
+    const chartPoints = closes.slice(-cn).map(v => isUs ? Math.round(v * 100) / 100 : Number(v));
     const chartVols = vols.slice(-cn).map(v => Number(v));
     const cd = candles.slice(-cn).map(c => String(c.d || ""));
     const chartWeekTicks = [];
@@ -5440,31 +5523,31 @@
       if (chartPoints[i] < chartPoints[loI]) loI = i;
     }
     const chartMarkers = [
-      { idx: hiI, label: "고점 " + wShort(chartPoints[hiI]), color: "#142c54", pos: "top" },
-      { idx: loI, label: "저점 " + wShort(chartPoints[loI]), color: "#16a34a", pos: "bottom" },
-      { idx: chartPoints.length - 1, label: "현재 " + wShort(cur), color: "#2563eb", pos: "bottom" }
+      { idx: hiI, label: "고점 " + fmtShortP(chartPoints[hiI]), color: "#142c54", pos: "top" },
+      { idx: loI, label: "저점 " + fmtShortP(chartPoints[loI]), color: "#16a34a", pos: "bottom" },
+      { idx: chartPoints.length - 1, label: "현재 " + fmtShortP(cur), color: "#2563eb", pos: "bottom" }
     ].sort((a, b) => a.idx - b.idx);
     const mdd = (s) => { const x = String(s || ""); return x.length >= 8 ? x.slice(4, 6) + "/" + x.slice(6, 8) : ""; };
     const chartStartLabel = mdd(cd[0]);
     const chartEndLabel = mdd(cd[cd.length - 1]);
 
     // 핵심 가격대 (20일선·70거래일 저점·60일선·저점 -5%)
-    const supportVal = Math.round(Math.min(...chartPoints));
-    const stopVal = Math.round(supportVal * 0.95 / 100) * 100;
+    const supportVal = rdP(Math.min(...chartPoints));
+    const stopVal = isUs ? Math.round(supportVal * 0.95 * 100) / 100 : Math.round(supportVal * 0.95 / 100) * 100;
     const watchVal = ma20Val;
-    let resistVal = ma60Val, resistLabel = `60일선 ${wWon(ma60Val)}원`;
-    if (ma60 && ma60 > cur) { resistVal = ma60Val; resistLabel = `60일선 ${wWon(ma60Val)}원`; }
-    else if (ma120 && ma120 > cur) { resistVal = ma120Val; resistLabel = `120일선 ${wWon(ma120Val)}원`; }
-    else { resistVal = Math.round(Math.max(...chartPoints)); resistLabel = `70거래일 고점 ${wWon(resistVal)}원`; }
-    const supportLabel = `저점 ${wWon(supportVal)}원`;
-    const supportShort = `${wWon(supportVal)}원`;
-    const resistShort = `${wWon(resistVal)}원`;
-    const stopShort = `${wWon(stopVal)}원`;
-    const watchShort = `${wWon(watchVal)}원`;
+    let resistVal = ma60Val, resistLabel = `60일선 ${fmtPrice(ma60Val)}`;
+    if (ma60 && ma60 > cur) { resistVal = ma60Val; resistLabel = `60일선 ${fmtPrice(ma60Val)}`; }
+    else if (ma120 && ma120 > cur) { resistVal = ma120Val; resistLabel = `120일선 ${fmtPrice(ma120Val)}`; }
+    else { resistVal = rdP(Math.max(...chartPoints)); resistLabel = `70거래일 고점 ${fmtPrice(resistVal)}`; }
+    const supportLabel = `저점 ${fmtPrice(supportVal)}`;
+    const supportShort = fmtPrice(supportVal);
+    const resistShort = fmtPrice(resistVal);
+    const stopShort = fmtPrice(stopVal);
+    const watchShort = fmtPrice(watchVal);
 
     const pos20 = ma20 && cur >= ma20 ? "위" : (ma20 && cur >= ma20 * 0.99 ? "턱밑" : "아래");
     const pos60 = ma60 && ma60 > cur ? "저항" : "지지";
-    const chartPatternShort = `20일선(${wShort(ma20Val)}) ${pos20} · 60일선(${wShort(ma60Val)}) ${pos60}`;
+    const chartPatternShort = `20일선(${fmtShortP(ma20Val)}) ${pos20} · 60일선(${fmtShortP(ma60Val)}) ${pos60}`;
 
     const directionLabel = wDirection(cur, ma20, ma60, ma120, hi60);
     const actionTone = "hold";
@@ -5477,7 +5560,12 @@
     let marketCap = marketValue;
     let feeRate = "";
     let valItems = [];
-    const sizeSub = /조/.test(marketValue) ? "대형" : (marketValue ? "중형" : "보통");
+    let sizeSub = /조/.test(marketValue) ? "대형" : (marketValue ? "중형" : "");
+    if (isUs && marketValue) {
+      const em = marketValue.match(/([\d,]+)억/);
+      const eokNum = em ? Number(em[1].replace(/,/g, "")) : 0;
+      sizeSub = (/조/.test(marketValue) || eokNum >= 1000) ? "대형" : "중형";
+    }
     if (isEtf) {
       const totalFee = eki && eki.totalFee != null ? Number(eki.totalFee) : wNum(wInfo(integ, "fundPay"));
       feeRate = isFinite(totalFee) && totalFee >= 0 ? totalFee.toFixed(2) + "%" : "";
@@ -5489,7 +5577,7 @@
       valItems = [
         { k: "1개월", v: r1mRaw || "자료 없음", sub: (isFinite(r1mNum) && r1mNum >= 0) ? "반등" : "조정", subTone: (isFinite(r1mNum) && r1mNum >= 0) ? "high" : "mid", desc: feeRate ? `(총보수 ${feeRate})` : "" },
         { k: "시총", v: marketValue || "자료 없음", sub: sizeSub, subTone: "high", desc: totalNavTxt ? `(NAV ${totalNavTxt})` : "" },
-        { k: "괴리율", v: isFinite(dispPct) ? (dispPct >= 0 ? "+" : "") + dispPct.toFixed(2) + "%" : "자료 없음", sub: isFinite(dispPct) && dispPct >= 0 ? "할증" : "할인", subTone: "mid", desc: isFinite(navInfo) ? `(NAV ${wWon(navInfo)}원)` : "" }
+        { k: "괴리율", v: isFinite(dispPct) ? (dispPct >= 0 ? "+" : "") + dispPct.toFixed(2) + "%" : "자료 없음", sub: isFinite(dispPct) ? (dispPct >= 0 ? "할증" : "할인") : "미제공", subTone: "mid", desc: isFinite(navInfo) ? `(NAV ${fmtPrice(navInfo)})` : "" }
       ];
       marketCap = marketValue || "";
     } else {
@@ -5498,14 +5586,14 @@
       const pbrTxt = String(wInfo(integ, "pbr") || "").trim();
       const bpsNum = wNum(wInfo(integ, "bps"));
       const perNum = wNum(perTxt), pbrNum = wNum(pbrTxt);
-      const perSub = !isFinite(perNum) ? "보통" : (perNum <= 10 ? "낮음" : (perNum <= 20 ? "보통" : "높음"));
+      const perSub = !isFinite(perNum) ? "" : (perNum <= 10 ? "낮음" : (perNum <= 20 ? "보통" : "높음"));
       const perTone = !isFinite(perNum) ? "mid" : (perNum <= 10 ? "high" : (perNum <= 20 ? "mid" : "bad"));
-      const pbrSub = !isFinite(pbrNum) ? "보통" : (pbrNum <= 1 ? "낮음" : (pbrNum <= 2 ? "보통" : "높음"));
+      const pbrSub = !isFinite(pbrNum) ? "" : (pbrNum <= 1 ? "낮음" : (pbrNum <= 2 ? "보통" : "높음"));
       const pbrTone = !isFinite(pbrNum) ? "mid" : (pbrNum <= 1 ? "high" : (pbrNum <= 2 ? "mid" : "bad"));
       valItems = [
         { k: "PER", v: perTxt || "자료 없음", sub: perSub, subTone: perTone, desc: cnsPerTxt ? `(추정 ${cnsPerTxt})` : "" },
-        { k: "시총", v: marketValue || "자료 없음", sub: sizeSub, subTone: "high", desc: `(52주 고점 ${wWon(high52Val)}원)` },
-        { k: "PBR", v: pbrTxt || "자료 없음", sub: pbrSub, subTone: pbrTone, desc: isFinite(bpsNum) ? `(BPS ${wWon(bpsNum)}원)` : "" }
+        { k: "시총", v: marketValue || "자료 없음", sub: sizeSub, subTone: "high", desc: `(52주 고점 ${fmtPrice(high52Val)})` },
+        { k: "PBR", v: pbrTxt || "자료 없음", sub: pbrSub, subTone: pbrTone, desc: isFinite(bpsNum) ? `(BPS ${fmtPrice(bpsNum)})` : "" }
       ];
     }
 
@@ -5529,12 +5617,16 @@
       : (ma20 && cur >= ma20)
         ? "60일선 아래, 20일선 위 반등 중임"
         : (ma20 && cur >= ma20 * 0.99)
-          ? `종가 ${wShort(cur)}, 20일선 턱밑 ${directionLabel}`
+          ? `종가 ${fmtShortP(cur)}, 20일선 턱밑 ${directionLabel}`
           : `60일·120일선 아래, ${directionLabel} 흐름임`;
-    const op2 = `외국인 5일 ${wEok(fFlow.eok)}, 기관 ${oFlow.sign >= 0 ? "순매수" : "순매도"}`;
+    const op2 = isUs
+      ? `RSI ${rsiVal} · MACD ${macdDesc}`
+      : `외국인 5일 ${wEok(fFlow.eok)}, 기관 ${oFlow.sign >= 0 ? "순매수" : "순매도"}`;
     let op3;
     if (hasAvg) op3 = `평단보다 ${Math.abs(avgDiff).toFixed(1)}% ${avgDiff >= 0 ? "위" : "아래"}, 본전까지 ${avgNeed >= 0 ? "+" : ""}${avgNeed.toFixed(1)}%`;
-    else {
+    else if (isUs) {
+      op3 = `고점 대비 ${ddTxt}, 60일선 ${cur >= ma60 ? "지지 확인" : "돌파 관건"}`;
+    } else {
       const cnsPerForLine = !isEtf ? String(wInfo(integ, "cnsPer") || "").trim() : "";
       op3 = `${cnsPerForLine ? "추정 PER " + cnsPerForLine : "MACD " + macdDesc}, ${cur >= ma60 ? "60일선 지지 확인" : "60일선 돌파 관건"}`;
     }
@@ -5544,11 +5636,11 @@
     const bullAll = [];
     const bearAll = [];
     if (ma20 && cur >= ma20) {
-      bullAll.push({ k: "20일선 위로 반등", v: `종가 ${wWon(cur)}원이 20일선(${wWon(ma20Val)}원)보다 ${((cur / ma20 - 1) * 100).toFixed(1)}% 위, ${low52Val > 0 ? `52주 저점(${wWon(low52Val)}원)보다 ${((cur / low52Val - 1) * 100).toFixed(1)}% 높음` : "단기 흐름 개선"}` });
+      bullAll.push({ k: "20일선 위로 반등", v: `종가 ${fmtPrice(cur)}이 20일선(${fmtPrice(ma20Val)})보다 ${((cur / ma20 - 1) * 100).toFixed(1)}% 위, ${low52Val > 0 ? `52주 저점(${fmtPrice(low52Val)})보다 ${((cur / low52Val - 1) * 100).toFixed(1)}% 높음` : "단기 흐름 개선"}` });
     }
     const r1mLine = wNum(wInfo(integ, "oneMonthEarnRate"));
     if (isFinite(r1mLine) && r1mLine > 0) {
-      bullAll.push({ k: `1개월 +${r1mLine.toFixed(1)}% 반등`, v: `최근 한 달 ${r1mLine.toFixed(1)}% 올랐고, MACD도 ${wWon(histPrev)} → ${wWon(histNow)}로 ${histNow >= 0 ? "0선 위" : "개선"}` });
+      bullAll.push({ k: `1개월 +${r1mLine.toFixed(1)}% 반등`, v: `최근 한 달 ${r1mLine.toFixed(1)}% 올랐고, MACD도 ${wSigned(histPrev)} → ${wSigned(histNow)}로 ${histNow >= 0 ? "0선 위" : "개선"}` });
     }
     if (!isEtf) {
       const perNum2 = wNum(wInfo(integ, "per"));
@@ -5557,23 +5649,27 @@
         bullAll.push({ k: "이익 대비 낮은 PER", v: `PER ${String(wInfo(integ, "per") || "").trim()}${cnsTxt2 ? `(추정 ${cnsTxt2})` : ""}·PBR ${String(wInfo(integ, "pbr") || "-").trim()}로 실적 대비 부담 낮음` });
       }
     }
-    [fFlow, oFlow, pFlow].forEach(fl => {
-      if (fl.sign > 0 && fl.streak >= 2) bullAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매수`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 유입이 이어지고 있음` });
-    });
-    if (histNow > histPrev) bullAll.push({ k: "MACD 개선", v: `MACD 히스토그램 ${wWon(histPrev)} → ${wWon(histNow)}로 상승 힘이 커짐` });
+    if (!isUs) {
+      [fFlow, oFlow, pFlow].forEach(fl => {
+        if (fl.sign > 0 && fl.streak >= 2) bullAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매수`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 유입이 이어지고 있음` });
+      });
+    }
+    if (histNow > histPrev) bullAll.push({ k: "MACD 개선", v: `MACD 히스토그램 ${wSigned(histPrev)} → ${wSigned(histNow)}로 상승 힘이 커짐` });
     if (isFinite(rsi) && rsi <= 30) bullAll.push({ k: "RSI 과매도", v: `RSI ${rsiVal}로 30 아래, 기술적 반등 여지` });
     bullAll.push({ k: "거래량", v: `오늘 거래량 ${volVal}, 20일 평균(${wVolShort(volAvg20)})의 ${volAvg20 > 0 ? (volToday / volAvg20).toFixed(2) : "-"}배` });
 
     if (ma60 && cur < ma60) {
-      bearAll.push({ k: "장기 이평선이 저항", v: `60일선 ${wWon(ma60Val)}원(${((ma60 / cur - 1) * 100).toFixed(1)}% 위)${ma120 && cur < ma120 ? `·120일선 ${wWon(ma120Val)}원(${((ma120 / cur - 1) * 100).toFixed(1)}% 위)` : ""}이 위를 막고 있음` });
+      bearAll.push({ k: "장기 이평선이 저항", v: `60일선 ${fmtPrice(ma60Val)}(${((ma60 / cur - 1) * 100).toFixed(1)}% 위)${ma120 && cur < ma120 ? `·120일선 ${fmtPrice(ma120Val)}(${((ma120 / cur - 1) * 100).toFixed(1)}% 위)` : ""}이 위를 막고 있음` });
     }
-    if (isFinite(dd) && dd <= -20) bearAll.push({ k: `고점 대비 ${ddTxt}`, v: `52주 고점 ${wWon(high52Val)}원 대비 ${ddTxt} 내려온 자리` });
-    [fFlow, oFlow, pFlow].forEach(fl => {
-      if (fl.sign < 0 && fl.streak >= 2) bearAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매도`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 순매도가 이어지고 있음` });
-    });
+    if (isFinite(dd) && dd <= -20) bearAll.push({ k: `고점 대비 ${ddTxt}`, v: `52주 고점 ${fmtPrice(high52Val)} 대비 ${ddTxt} 내려온 자리` });
+    if (!isUs) {
+      [fFlow, oFlow, pFlow].forEach(fl => {
+        if (fl.sign < 0 && fl.streak >= 2) bearAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매도`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 순매도가 이어지고 있음` });
+      });
+    }
     if (isFinite(rsi) && rsi >= 70) bearAll.push({ k: "RSI 과열", v: `RSI ${rsiVal}로 70 위, 단기 과열 부담` });
-    if (hasAvg) bearAll.push({ k: `본전까지 +${Math.max(0, avgNeed).toFixed(1)}%`, v: `현재가가 평단 ${wWon(avgNum)}원보다 ${Math.abs(avgDiff).toFixed(1)}% ${avgDiff >= 0 ? "위" : "아래"}에 있음` });
-    bearAll.push({ k: "주의할 가격대", v: `${wWon(supportVal)}원 하회 후 ${wWon(stopVal)}원 이탈 시 추가 하락 주의` });
+    if (hasAvg) bearAll.push({ k: `본전까지 +${Math.max(0, avgNeed).toFixed(1)}%`, v: `현재가가 평단 ${fmtPrice(avgNum)}보다 ${Math.abs(avgDiff).toFixed(1)}% ${avgDiff >= 0 ? "위" : "아래"}에 있음` });
+    bearAll.push({ k: "주의할 가격대", v: `${fmtPrice(supportVal)} 하회 후 ${fmtPrice(stopVal)} 이탈 시 추가 하락 주의` });
     const bullPoints = bullAll.slice(0, 3);
     const bearPoints = bearAll.slice(0, 3);
 
@@ -5583,17 +5679,18 @@
     else if (directionLabel === "하락") hookSuffix = "장기 하락 추세 속 반등";
     else if (directionLabel === "눌림") hookSuffix = "20일선 아래 조정";
     else hookSuffix = cur >= ma20 ? "장기 이평선 아래 반등" : "20일선 회복이 관건";
-    const threadHook = `${name} ${wShort(cur)}, 고점 ${ddTxt} ${hookSuffix}`;
+    const threadHook = `${name} ${fmtShortP(cur)}, 고점 ${ddTxt} ${hookSuffix}`;
 
     return {
       updated: updated,
       symbol: `${name} (${code})`,
       code: code,
+      market: isUs ? "US" : "KR",
       horizon: opts.horizon || "중기 (1~3개월)",
       directionLabel: directionLabel,
       actionTone: actionTone,
       price: price,
-      currentNum: Math.round(cur),
+      currentNum: isUs ? rdP(cur) : Math.round(cur),
       change: change,
       priceTone: priceTone,
       marketCap: marketCap,
@@ -5601,7 +5698,7 @@
       ma20Val: ma20Val,
       ma60Val: ma60Val,
       ma120Val: ma120Val,
-      foreign5dVal: Number(fFlow.eok.toFixed(2)),
+      foreign5dVal: isUs ? null : Number(fFlow.eok.toFixed(2)),
       volToday: Math.round(volToday),
       volAvg20: Math.round(volAvg20),
       headline: headline,
@@ -5702,7 +5799,15 @@
       topSymbol.textContent = "내 주식분석";
       if (updatedMeta) updatedMeta.textContent = "";
       if (composer) composer.classList.add("open");
-      dashboardRoot.innerHTML = `<div class="empty-state">종목명을 검색하고 <strong>분석 요청</strong>을 누르면 이 탭에 분석이 표시됩니다.</div>`;
+      dashboardRoot.innerHTML = `<div class="empty-state sa-guide">
+        <div class="sa-guide-title">국내 + 미국 주식·ETF 분석</div>
+        <div class="sa-guide-sub">종목명을 검색하고 <strong>분석 요청</strong>을 누르면 이 탭에 분석이 표시됩니다.</div>
+        <div class="sa-guide-box">
+          <div class="sa-guide-row"><span class="sa-guide-k">검색 대상</span><span class="sa-guide-v">국내 주식·ETF 4,371종 · 미국 영문 티커 (NVDA, AAPL, TSLA, QQQ, SCHD 등)</span></div>
+          <div class="sa-guide-row"><span class="sa-guide-k">제공 항목</span><span class="sa-guide-v">70거래일 차트 · 추세선 · 이동평균선 · RSI(과열도) · MACD(추세 힘) · 핵심 가격대 · 보유 평단 수익률</span></div>
+          <div class="sa-guide-row"><span class="sa-guide-k">국내 전용</span><span class="sa-guide-v">최근 5일 수급(외국인·기관·개인) — 미국 종목은 자동으로 숨겨요</span></div>
+        </div>
+      </div>`;
       return;
     }
 
@@ -5729,6 +5834,7 @@
     ).join("");
 
     let avgBanner = "";
+    const isUsData = data.market === "US" || /^\$/.test(String(data.price || "").trim());
     {
       const avgCode = String(stockCodeOf(data) || "").toUpperCase();
       const avg = Number(loadAvgMap()[avgCode] || 0);
@@ -5737,7 +5843,9 @@
         const diffPct = (((cur - avg) / avg) * 100).toFixed(1);
         const sign = Number(diffPct) >= 0 ? "+" : "";
         const posTxt = Number(diffPct) >= 0 ? "평단 위" : "평단 아래";
-        avgBanner = `<div class="avg-banner"><span>내 평단가 ${avg.toLocaleString("ko-KR")}원 대비</span><span class="num" style="color:${Number(diffPct) >= 0 ? '#dc2626' : '#2563eb'}">${sign}${diffPct}% (${posTxt})</span></div>`;
+        avgBanner = isUsData
+          ? `<div class="avg-banner"><span>내 평단가 $${avg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 대비</span><span class="num" style="color:${Number(diffPct) >= 0 ? '#dc2626' : '#2563eb'}">${sign}${diffPct}% (${posTxt})</span></div>`
+          : `<div class="avg-banner"><span>내 평단가 ${avg.toLocaleString("ko-KR")}원 대비</span><span class="num" style="color:${Number(diffPct) >= 0 ? '#dc2626' : '#2563eb'}">${sign}${diffPct}% (${posTxt})</span></div>`;
       }
     }
 
@@ -7920,7 +8028,7 @@
           </div>
           <span class="home-more">검색하기 ›</span>
         </div>
-        <div class="home-stock-intro">주식·ETF 검색 → 차트·추세선·지표·수급 한눈에</div>
+        <div class="home-stock-intro">국내·미국 주식·ETF 검색 → 차트·추세선·지표 한눈에</div>
       </div>
 
       <div class="home-card" data-go-tab="etf">
