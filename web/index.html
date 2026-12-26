@@ -2764,6 +2764,11 @@
   }
 #paneStock .suggest-fav.on { color: #E8A81C; }
 #paneStock .suggest-fav:active { background: #FBF3DC; }
+#paneStock .suggest-item + .suggest-direct { border-top: 1px solid #e7e5e4; }
+#paneStock .suggest-direct { background: #f8fafc; }
+#paneStock .suggest-direct .suggest-main { padding-right: 10px; }
+#paneStock .suggest-direct .suggest-name { font-weight: 700; color: #142c54; }
+#paneStock .suggest-direct .suggest-meta { font-weight: 700; color: #142c54; }
 #paneStock .chip-row {
     display: flex;
     flex-wrap: wrap;
@@ -3677,6 +3682,9 @@
   html[data-theme="dark"] #paneStock .suggest-item { border-bottom-color: var(--line); }
   html[data-theme="dark"] #paneStock .suggest-item:active { background: var(--ivory); }
   html[data-theme="dark"] #paneStock .suggest-main { color: var(--ink); }
+  html[data-theme="dark"] #paneStock .suggest-direct { background: var(--ivory); }
+  html[data-theme="dark"] #paneStock .suggest-direct .suggest-name,
+  html[data-theme="dark"] #paneStock .suggest-direct .suggest-meta { color: #BFD4FF; }
   html[data-theme="dark"] #paneStock .field-input,
   html[data-theme="dark"] #paneStock .field-textarea { background: #101828; color: var(--ink); border-color: var(--line); }
   html[data-theme="dark"] #paneStock .tech-box,
@@ -4608,7 +4616,15 @@
           return a.name.length - b.name.length;
         });
         const top = hits.slice(0, 12);
-        if (!top.length) { suggestList.classList.remove("show"); return; }
+        // 목록(symbols-data.js)에 없는 미국 영문 티커 — '바로 분석' 행 추가
+        const upper = String(symbolInput.value || "").trim().replace(/\s+/g, "").toUpperCase();
+        const directUs = (upper.length >= 2 && isUsTickerCode(upper) && !hits.some(h => String(h.code).toUpperCase() === upper)) ? upper : "";
+        if (!top.length && !directUs) { suggestList.classList.remove("show"); return; }
+        const directHtml = directUs
+          ? `<div class="suggest-item suggest-direct" data-direct-us="${esc(directUs)}">` +
+            `<button type="button" class="suggest-main suggest-direct-main" data-direct-us="${esc(directUs)}"><span class="suggest-name">🇺🇸 ${esc(directUs)} 티커로 바로 분석</span><span class="suggest-meta">US · 직접 조회</span></button>` +
+            `</div>`
+          : "";
         suggestList.innerHTML = top.map(h => {
           const sym = h.name + " (" + h.code + ")";
           const on = isFavCode(h.code);
@@ -4616,12 +4632,24 @@
             `<button type="button" class="suggest-main" data-sym="${esc(sym)}"><span class="suggest-name">${esc(h.name)}</span><span class="suggest-meta">${h.market ? esc(h.market) + ' · ' : ''}${esc(h.code)}</span></button>` +
             `<button type="button" class="suggest-fav${on ? " on" : ""}" data-fav-code="${esc(h.code)}" data-fav-name="${esc(h.name)}" data-fav-market="${esc(h.market || "")}" aria-label="${on ? "내 종목 해제" : "내 종목 추가"}" aria-pressed="${on ? "true" : "false"}">${on ? "★" : "☆"}</button>` +
             `</div>`;
-        }).join("");
+        }).join("") + directHtml;
         suggestList.classList.add("show");
       });
     }
     if (suggestList) {
       suggestList.addEventListener("click", (e) => {
+        const directEl = e.target && e.target.closest ? e.target.closest("[data-direct-us]") : null;
+        if (directEl) {
+          const ticker = String(directEl.getAttribute("data-direct-us") || "").trim().toUpperCase();
+          if (!ticker) return;
+          symbolInput.value = ticker;
+          saveInput({ symbol: ticker });
+          applyAvgForCode(ticker);
+          suggestList.classList.remove("show");
+          if (symbolInput.blur) symbolInput.blur();
+          if (doneBtn) doneBtn.click();
+          return;
+        }
         const favEl = e.target && e.target.closest ? e.target.closest("[data-fav-code]") : null;
         if (favEl) {
           const on = toggleFav({
