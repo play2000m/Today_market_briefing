@@ -5,17 +5,17 @@
 
 네이버 증권 공개 API에서 아래 값을 읽어 web/data/market.json을 갱신한다.
 
-  - 미국 3대 지수 (다우존스 · S&P 500 · 나스닥)
+  - 미국 3대 지수 (S&P 500 · 나스닥 종합 · 다우존스 — 피클 표기·순서와 동일)
   - VIX, CNN Fear & Greed, 미국채 10년·30년 금리, 원/달러 환율, WTI 유가
   - 코스피 · 코스닥 지수와 투자자별(개인·외국인·기관) 순매수·순매도
-  - 코스피 시가총액 1~10위 종목(보통주)
-  - 미국 시가총액 상위 10개 종목 (Yahoo Finance 시세·시총)
+  - 코스피 시가총액 1~20위 종목(보통주)
+  - 미국 시가총액 상위 20개 종목 (Yahoo Finance 시세·시총)
   - scripts/events.json의 경제지표 일정 D-day 계산 (당월+다음달 예정 / 지난 발표 기록)
   - scripts/us_earnings.json의 미국 주요 기업 실적 일정·최근 발표 결과
 
 갱신 모드(MARKET_MODE 환경변수 또는 --mode 인자):
-  - us    : 미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~10위 + 미국증시 요약
-  - kr    : 국내증시 지수·수급·시총 1~10위 + 국내증시 요약
+  - us    : 미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~20위 + 미국증시 요약
+  - kr    : 국내증시 지수·수급·시총 1~20위 + 국내증시 요약
   - macro : 경제지표 캘린더(hub_macro_upcoming · hub_macro_past)만 갱신
   - all   : 세 모드를 모두 갱신 (기본값)
   선택한 모드의 키만 새로 쓰고 나머지 영역(예: macro가 us·kr 수치)은 기존 값을 그대로 보존한다.
@@ -83,10 +83,10 @@ URL_KR_TREND = (
 )
 URL_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=30"
 
-US_INDEX_NAMES = [(".DJI", "다우존스"), (".INX", "S&P 500"), (".IXIC", "나스닥")]
+US_INDEX_NAMES = [(".INX", "S&P 500"), (".IXIC", "나스닥 종합"), (".DJI", "다우존스")]
 
 # 미국 시가총액 상위 후보 풀 (Yahoo 심볼, 한국어 표시 이름).
-# 이 중에서 실제 시가총액 내림차순 1~10위를 골라 hub_us_top_stocks에 저장한다.
+# 이 중에서 실제 시가총액 내림차순 1~20위를 골라 hub_us_top_stocks에 저장한다.
 US_TOP_POOL = [
     ("NVDA", "엔비디아"), ("AAPL", "애플"), ("MSFT", "마이크로소프트"),
     ("GOOGL", "알파벳"), ("AMZN", "아마존"), ("META", "메타"),
@@ -226,11 +226,17 @@ def _parse_iso(text) -> datetime.datetime | None:
 
 def _us_updated_text(dt: datetime.datetime) -> str:
     """미국 정규장 16:00(현지) 마감을 한국시간(KST)으로 바꿔 표기.
-    겨울(EST, UTC-5)이면 다음 날 06:00, 서머타임(EDT, UTC-4)이면 05:00."""
-    local_close = dt.replace(hour=16, minute=0, second=0, microsecond=0)
+    겨울(EST, UTC-5)이면 다음 날 06:00, 서머타임(EDT, UTC-4)이면 05:00.
+    크리스마스 이브·추수감사절 다음 날처럼 13:00(현지) 조기 마감이면
+    마지막 체결 시각이 16:00보다 이르므로 조기 마감으로 판별해 03:00/02:00 조기 마감 기준으로 쓴다."""
+    off = dt.utcoffset()
+    is_us_tz = off is not None and datetime.timedelta(hours=-5) <= off <= datetime.timedelta(hours=-4)
+    early = is_us_tz and dt.hour < 16
+    local_close = dt.replace(hour=13 if early else 16, minute=0, second=0, microsecond=0)
     kst_close = local_close.astimezone(KST)
+    label = "조기 마감 기준" if early else "정규장 마감 기준"
     return (f"{kst_close:%Y.%m.%d} ({WEEKDAY_KR[kst_close.weekday()]}) "
-            f"KST {kst_close.hour:02d}:00 정규장 마감 기준")
+            f"KST {kst_close.hour:02d}:00 {label}")
 
 
 def _old_indicator(old_items, name: str):
@@ -270,7 +276,7 @@ def _yahoo_quotes(symbols):
 
 
 def build_us_top_stocks():
-    """미국 시가총액 상위 10개 종목(시총 내림차순)."""
+    """미국 시가총액 상위 20개 종목(시총 내림차순)."""
     quotes = _yahoo_quotes([sym for sym, _ in US_TOP_POOL])
     name_by_symbol = dict(US_TOP_POOL)
     rows = []
@@ -283,12 +289,12 @@ def build_us_top_stocks():
         if not sym or cap is None or price is None or change is None:
             continue
         rows.append((sym, cap, price, change, ratio or 0.0))
-    if len(rows) < 10:
-        raise RuntimeError(f"미국 시총 상위 후보가 10개 미만 ({len(rows)}개)")
+    if len(rows) < 20:
+        raise RuntimeError(f"미국 시총 상위 후보가 20개 미만 ({len(rows)}개)")
     rows.sort(key=lambda r: r[1], reverse=True)
 
     items = []
-    for i, (sym, cap, price, change, ratio) in enumerate(rows[:10]):
+    for i, (sym, cap, price, change, ratio) in enumerate(rows[:20]):
         if cap >= 1e12:
             cap_text = f"${cap / 1e12:.2f}T"
         else:
@@ -424,7 +430,8 @@ def build_us_indicators(old_items=None):
         if _old_indicator(old_items, "WTI 유가"):
             result["WTI 유가"] = _old_indicator(old_items, "WTI 유가")
 
-    order = ["VIX", "Fear & Greed", "미국채 10년", "미국채 30년", "원/달러 환율", "WTI 유가"]
+    # 피클 미국증시 탭 3열×2행 순서와 동일: VIX · F&G / WTI · 10년 / 30년 · 환율
+    order = ["VIX", "Fear & Greed", "WTI 유가", "미국채 10년", "미국채 30년", "원/달러 환율"]
     return [result[k] for k in order if k in result]
 
 
@@ -464,12 +471,12 @@ def build_kr_indices():
 
 
 def _flow_item(name: str, won: float, chg: str) -> dict:
-    """원 단위 순매수 금액을 '-6,043억' / '+2.64조' 표기로."""
-    eok = won / 1e8
-    if abs(eok) >= 10000:
-        val = f"{'+' if eok > 0 else '-'}{abs(eok) / 10000:,.2f}조"
+    """원 단위 순매수 금액을 피클 국내증시 카드와 같은 '▲ 15,424억' / '▼ 11,799억' 표기로."""
+    eok = abs(won) / 1e8
+    if eok < 1:
+        val = "0억"
     else:
-        val = f"{eok:+,.0f}억" if abs(eok) >= 1 else "0억"
+        val = f"{'▲' if won > 0 else '▼'} {eok:,.0f}억"
     return {"name": name, "val": val, "prev": "", "chg": chg, "dir": sign_dir(won)}
 
 
@@ -521,7 +528,7 @@ PREFERRED_NAME_RE = re.compile(r"(?:\d*우B?|우선주)$")
 
 
 def build_kr_top_stocks():
-    """코스피 보통주 시가총액 1~10위."""
+    """코스피 보통주 시가총액 1~20위."""
     data = fetch_json(
         URL_KR_TOP,
         headers={"Referer": "https://m.stock.naver.com/"},
@@ -538,10 +545,10 @@ def build_kr_top_stocks():
         if PREFERRED_NAME_RE.search(name) or not code.endswith("0"):
             continue
         picked.append(s)
-        if len(picked) == 10:
+        if len(picked) == 20:
             break
-    if len(picked) < 10:
-        raise RuntimeError("시가총액 상위 종목이 10개 미만")
+    if len(picked) < 20:
+        raise RuntimeError("시가총액 상위 종목이 20개 미만")
 
     items = []
     for i, s in enumerate(picked):
@@ -713,7 +720,7 @@ def make_us_summary(indices, indicators):
         mood, mdir, banner = "혼조", "flat", "3대 지수 혼조 마감"
 
     by_name = {x["name"]: x for x in indices}
-    dow, nas = by_name.get("다우존스"), by_name.get("나스닥")
+    dow, nas = by_name.get("다우존스"), (by_name.get("나스닥 종합") or by_name.get("나스닥"))
     sub_bits = []
     if dow:
         sub_bits.append(f"다우 {ratio_of(dow)}")
@@ -850,7 +857,7 @@ def parse_mode(argv=None) -> str:
 
 
 def update_us(old: dict, new: dict) -> int:
-    """미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~10위 + 미국증시 요약."""
+    """미국증시 3대 지수·지표 + 미국 실적 + 미국 시총 1~20위 + 미국증시 요약."""
     ok = 0
 
     # 1) 미국 3대 지수
@@ -884,14 +891,14 @@ def update_us(old: dict, new: dict) -> int:
     except Exception as err:  # noqa: BLE001
         log(f"미국 실적 실패 → 기존 값 유지: {err}")
 
-    # 4) 미국 시가총액 상위 10개 종목
+    # 4) 미국 시가총액 상위 20개 종목
     try:
         tops = build_us_top_stocks()
         new["hub_us_top_stocks"] = tops
         ok += 1
-        log("미국 시총 1~10위 갱신: " + ", ".join(f"{x['name']} {x['cap']}" for x in tops))
+        log("미국 시총 1~20위 갱신: " + ", ".join(f"{x['name']} {x['cap']}" for x in tops))
     except Exception as err:  # noqa: BLE001
-        log(f"미국 시총 1~10위 실패 → 기존 값 유지: {err}")
+        log(f"미국 시총 1~20위 실패 → 기존 값 유지: {err}")
 
     # 5) 숫자로 만드는 자동 요약(헤드라인·결론·체크포인트)
     if new.get("hub_us_indices") and new.get("hub_us_indicators"):
@@ -909,7 +916,7 @@ def update_us(old: dict, new: dict) -> int:
 
 
 def update_kr(old: dict, new: dict) -> int:
-    """국내증시 지수·수급·시총 1~10위 + 국내증시 요약."""
+    """국내증시 지수·수급·시총 1~20위 + 국내증시 요약."""
     ok = 0
     bizdate = ""
 
@@ -934,14 +941,14 @@ def update_kr(old: dict, new: dict) -> int:
         except Exception as err:  # noqa: BLE001
             log(f"수급 실패 → 기존 값 유지: {err}")
 
-    # 3) 시총 1~10위
+    # 3) 시총 1~20위
     try:
         tops = build_kr_top_stocks()
         new["hub_kr_top_stocks"] = tops
         ok += 1
-        log("시총 1~10위 갱신: " + ", ".join(f"{x['name']} {x.get('price', x.get('val'))}" for x in tops))
+        log("시총 1~20위 갱신: " + ", ".join(f"{x['name']} {x.get('price', x.get('val'))}" for x in tops))
     except Exception as err:  # noqa: BLE001
-        log(f"시총 1~10위 실패 → 기존 값 유지: {err}")
+        log(f"시총 1~20위 실패 → 기존 값 유지: {err}")
 
     # 4) 숫자로 만드는 자동 요약
     if new.get("hub_kr_indices"):
@@ -987,12 +994,14 @@ def update_macro(old: dict, new: dict) -> int:
 def main(argv=None) -> int:
     # 2026-12-21: GitHub Actions의 push/schedule 자동 실행은 피클 브리핑이 동기화한
     # market.json(해외ETF·정리 요약 포함)을 덮어쓰지 않도록 건너뛴다.
-    # (cron 지연으로 장중 수치가 덮어써진 사고 이후 · 수동 workflow_dispatch(--mode)와 로컬 실행만 갱신)
+    # 2026-12-26: 수동 workflow_dispatch(run_etf=true 테스트 등)도 fetch_market.py가 mode=all로
+    # 돌아 피클 확정값(Top20·조기 마감·수급 억 단위·정리 문구)을 덮어썼던 사고가 있어 함께 건너뛴다.
+    # (자동 수집이 꼭 필요할 때만 workflow에서 MARKET_ALLOW_AUTO=1 또는 --mode <us|kr|macro>로 실행 · 로컬 실행은 그대로 갱신)
     args_for_check = sys.argv[1:] if argv is None else list(argv)
-    if os.environ.get("GITHUB_EVENT_NAME") in ("push", "schedule") and not any(
-        str(a) == "--mode" or str(a).startswith("--mode=") for a in args_for_check
-    ):
-        log("GitHub push/schedule 자동 갱신은 건너뜁니다 — 브리핑 동기화 market.json을 보존합니다.")
+    if (os.environ.get("GITHUB_EVENT_NAME") in ("push", "schedule", "workflow_dispatch")
+            and os.environ.get("MARKET_ALLOW_AUTO") != "1"
+            and not any(str(a) == "--mode" or str(a).startswith("--mode=") for a in args_for_check)):
+        log("GitHub Actions 자동 갱신은 건너뜁니다 — 피클이 동기화한 market.json을 보존합니다.")
         return 0
     mode = parse_mode(argv)
     log(f"갱신 모드: {mode} ({MODE_LABELS[mode]})")
