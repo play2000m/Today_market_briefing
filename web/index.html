@@ -3699,6 +3699,14 @@
   html[data-theme="dark"] #paneStock .sa-analyze-msg { background: var(--ivory); color: var(--ink-2); }
   html[data-theme="dark"] #paneStock .sa-analyze-msg.err { background: rgba(220,38,38,0.18); color: #FCA5A5; }
   html[data-theme="dark"] #paneStock .avg-banner { background: rgba(14,116,144,0.25); color: #BAE6FD; }
+  html[data-theme="dark"] #paneStock .headline-box [style*="color"] { color: var(--ink) !important; }
+  html[data-theme="dark"] #paneStock .chart-svg text.chart-axis-label { fill: #CBD5E1; }
+  html[data-theme="dark"] #paneStock .opinion-num,
+  html[data-theme="dark"] #paneStock .bt-k { color: #93C5FD; }
+  html[data-theme="dark"] #paneStock .pr-box.sup .pr-v { color: #4ADE80; }
+  html[data-theme="dark"] #paneStock .pr-box.res .pr-v { color: #FDBA74; }
+  html[data-theme="dark"] #paneStock .pr-box.stp .pr-v { color: #FCA5A5; }
+  html[data-theme="dark"] #paneStock .pr-box.rng .pr-v { color: #93C5FD; }
 
 </style>
 </head>
@@ -4817,7 +4825,7 @@
       const isMonth = !!w.monthStart;
       gridSvg += `<line x1="${wx}" y1="${padTop - 4}" x2="${wx}" y2="${H - padBot + 4}" stroke="rgba(20,44,84,${isMonth ? '0.24' : '0.10'})" stroke-width="${isMonth ? '1.1' : '0.8'}" ${isMonth ? 'stroke-dasharray="2 2"' : ''}/>`;
       if (w.label) {
-        gridSvg += `<text x="${wx}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="${isMonth ? '800' : '600'}" fill="${isMonth ? '#10284B' : '#6b7280'}">${esc(w.label)}</text>`;
+        gridSvg += `<text class="chart-axis-label" x="${wx}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="${isMonth ? '800' : '600'}" fill="${isMonth ? '#10284B' : '#6b7280'}">${esc(w.label)}</text>`;
       }
     });
 
