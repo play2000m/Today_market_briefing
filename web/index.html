@@ -5470,6 +5470,15 @@
     const fmtShortP = (v) => isUs
       ? "$" + (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 1 })
       : wShort(v);
+    // 근거 카드(긍정 근거·부담 요인)용 1줄 축약 가격: 원화 1만 원 이상 "130.4만"(1억 이상 "1.2억"), 1만 원 미만 "6,115원", 미국은 "$141.83"
+    const fmtCompactP = (v) => {
+      const n = Number(v) || 0;
+      if (isUs) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const a = Math.abs(n);
+      if (a >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, "") + "억";
+      if (a >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, "") + "만";
+      return wWon(n) + "원";
+    };
     const closes = candles.map(c => Number(c.c));
     const vols = candles.map(c => Number(c.v) || 0);
     const n = closes.length;
@@ -5664,7 +5673,7 @@
     const bullAll = [];
     const bearAll = [];
     if (ma20 && cur >= ma20) {
-      bullAll.push({ k: "20일선 위로 반등", v: `종가 ${fmtPrice(cur)}이 20일선(${fmtPrice(ma20Val)})보다 ${((cur / ma20 - 1) * 100).toFixed(1)}% 위, ${low52Val > 0 ? `52주 저점(${fmtPrice(low52Val)})보다 ${((cur / low52Val - 1) * 100).toFixed(1)}% 높음` : "단기 흐름 개선"}` });
+      bullAll.push({ k: "20일선 위로 반등", v: `종가 ${fmtCompactP(cur)}이 20일선(${fmtCompactP(ma20Val)})보다 ${((cur / ma20 - 1) * 100).toFixed(1)}% 위, ${low52Val > 0 ? `52주 저점(${fmtCompactP(low52Val)})보다 ${((cur / low52Val - 1) * 100).toFixed(1)}% 높음` : "단기 흐름 개선"}` });
     }
     const r1mLine = wNum(wInfo(integ, "oneMonthEarnRate"));
     if (isFinite(r1mLine) && r1mLine > 0) {
@@ -5687,17 +5696,17 @@
     bullAll.push({ k: "거래량", v: `오늘 거래량 ${volVal}, 20일 평균(${wVolShort(volAvg20)})의 ${volAvg20 > 0 ? (volToday / volAvg20).toFixed(2) : "-"}배` });
 
     if (ma60 && cur < ma60) {
-      bearAll.push({ k: "장기 이평선이 저항", v: `60일선 ${fmtPrice(ma60Val)}(${((ma60 / cur - 1) * 100).toFixed(1)}% 위)${ma120 && cur < ma120 ? `·120일선 ${fmtPrice(ma120Val)}(${((ma120 / cur - 1) * 100).toFixed(1)}% 위)` : ""}이 위를 막고 있음` });
+      bearAll.push({ k: "장기 이평선이 저항", v: `60일선 ${fmtCompactP(ma60Val)}(+${((ma60 / cur - 1) * 100).toFixed(1)}%)${ma120 && cur < ma120 ? ` · 120일선 ${fmtCompactP(ma120Val)}(+${((ma120 / cur - 1) * 100).toFixed(1)}%)` : ""}` });
     }
-    if (isFinite(dd) && dd <= -20) bearAll.push({ k: `고점 대비 ${ddTxt}`, v: `52주 고점 ${fmtPrice(high52Val)} 대비 ${ddTxt} 내려온 자리` });
+    if (isFinite(dd) && dd <= -20) bearAll.push({ k: `고점 대비 ${ddTxt}`, v: `52주 고점 ${fmtCompactP(high52Val)} 대비 ${ddTxt} 내려온 자리` });
     if (!isUs) {
       [fFlow, oFlow, pFlow].forEach(fl => {
         if (fl.sign < 0 && fl.streak >= 2) bearAll.push({ k: `${fl.who} ${fl.streak}일 연속 순매도`, v: `최근 5일 ${fl.who} ${wEok(fl.eok)} 순매도가 이어지고 있음` });
       });
     }
     if (isFinite(rsi) && rsi >= 70) bearAll.push({ k: "RSI 과열", v: `RSI ${rsiVal}로 70 위, 단기 과열 부담` });
-    if (hasAvg) bearAll.push({ k: `본전까지 +${Math.max(0, avgNeed).toFixed(1)}%`, v: `현재가가 평단 ${fmtPrice(avgNum)}보다 ${Math.abs(avgDiff).toFixed(1)}% ${avgDiff >= 0 ? "위" : "아래"}에 있음` });
-    bearAll.push({ k: "주의할 가격대", v: `${fmtPrice(supportVal)} 하회 후 ${fmtPrice(stopVal)} 이탈 시 추가 하락 주의` });
+    if (hasAvg) bearAll.push({ k: `본전까지 +${Math.max(0, avgNeed).toFixed(1)}%`, v: `현재가가 평단 ${fmtCompactP(avgNum)}보다 ${Math.abs(avgDiff).toFixed(1)}% ${avgDiff >= 0 ? "위" : "아래"}에 있음` });
+    bearAll.push({ k: "주의할 가격대", v: `${fmtCompactP(supportVal)} 하회 후 ${fmtCompactP(stopVal)} 이탈 시 추가 하락 주의` });
     const bullPoints = bullAll.slice(0, 3);
     const bearPoints = bearAll.slice(0, 3);
 
