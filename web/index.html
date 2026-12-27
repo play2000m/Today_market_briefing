@@ -3093,43 +3093,6 @@
     text-align: right;
     font-weight: 700;
   }
-#paneStock .hook-copy-card {
-    margin-top: 10px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
-#paneStock .hook-copy-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-  }
-#paneStock .hook-copy-title {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--muted);
-  }
-#paneStock .hook-copy-btn {
-    border: 1px solid var(--line);
-    background: #142c54;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 6px;
-    padding: 4px 10px;
-    cursor: pointer;
-  }
-#paneStock .hook-copy-text {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.45;
-    word-break: keep-all;
-    user-select: text;
-    -webkit-user-select: text;
-  }
   #paneStock .sa-sym-wrap { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; min-width: 0; }
   #paneStock .sym-chips { display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex: 1 1 auto; min-width: 0; margin: 0; }
   #paneStock .sym-chips::-webkit-scrollbar { display: none; }
@@ -3674,7 +3637,6 @@
   html[data-theme="dark"] #paneStock .panel,
   html[data-theme="dark"] #paneStock .headline-box,
   html[data-theme="dark"] #paneStock .side-card,
-  html[data-theme="dark"] #paneStock .hook-copy-card,
   html[data-theme="dark"] #paneStock .check-card,
   html[data-theme="dark"] #paneStock .empty-state,
   html[data-theme="dark"] #paneStock .suggest-list,
@@ -3989,7 +3951,7 @@
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.<br />
     <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;display:inline-block;margin-top:6px;">개인정보처리방침</a>
-    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.6</div>
+    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.7</div>
   </div>
 </div>
 
@@ -4029,7 +3991,7 @@
     </div>
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
-      <span>3분증시 v1.6</span>
+      <span>3분증시 v1.7</span>
     </div>
   </div>
 </div>
@@ -5710,14 +5672,6 @@
     const bullPoints = bullAll.slice(0, 3);
     const bearPoints = bearAll.slice(0, 3);
 
-    // 스레드 훅 한 줄
-    let hookSuffix;
-    if (directionLabel === "상승" || directionLabel === "돌파") hookSuffix = cur >= ma60 ? "60일선 위 안착" : "60일선 돌파 관건";
-    else if (directionLabel === "하락") hookSuffix = "장기 하락 추세 속 반등";
-    else if (directionLabel === "눌림") hookSuffix = "20일선 아래 조정";
-    else hookSuffix = cur >= ma20 ? "장기 이평선 아래 반등" : "20일선 회복이 관건";
-    const threadHook = `${name} ${fmtShortP(cur)}, 고점 ${ddTxt} ${hookSuffix}`;
-
     return {
       updated: updated,
       symbol: `${name} (${code})`,
@@ -5777,7 +5731,6 @@
       backtestCriteria: "",
       bullPoints: bullPoints,
       bearPoints: bearPoints,
-      threadHook: threadHook,
       etfHoldingsDate: "",
       etfHoldings: [],
       macdHistPrev: histPrev,
@@ -5922,13 +5875,6 @@
         </div>
       </div>
       ${buildEtfHtml(data)}
-      <div class="hook-copy-card">
-        <div class="hook-copy-head">
-          <span class="hook-copy-title">스레드 훅 한 줄</span>
-          <button class="hook-copy-btn" id="hookCopyBtn" type="button">복사</button>
-        </div>
-        <div class="hook-copy-text" id="hookCopyText">${esc(data.threadHook || ((data.symbol || "").split(" (")[0] + ", " + (data.headline || "")))}</div>
-      </div>
       <div class="disclaimer-foot">본 화면은 공개 자료 기반 참고 정보이며 투자 권유가 아닙니다.</div>
     `;
 
@@ -5947,25 +5893,6 @@
       etfBtn.addEventListener("click", () => {
         const isOpen = etfPanel.classList.toggle("open");
         if (etfPlus) etfPlus.textContent = isOpen ? "−" : "+";
-      });
-    }
-    const hookBtn = document.getElementById("hookCopyBtn");
-    const hookTextEl = document.getElementById("hookCopyText");
-    if (hookBtn && hookTextEl) {
-      hookBtn.addEventListener("click", () => {
-        const txt = hookTextEl.textContent.trim();
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand("copy"); } catch (_) {}
-        document.body.removeChild(ta);
-        hookBtn.textContent = ok ? "복사됨" : "길게 눌러 복사";
-        setTimeout(() => { hookBtn.textContent = "복사"; }, 1400);
       });
     }
   }
