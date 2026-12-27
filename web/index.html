@@ -863,52 +863,6 @@
     color: #FFFFFF;
     border-color: var(--ink);
   }
-  .thread-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .thread-head .sec-title { margin: 0; }
-  .thread-actions {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .thread-btn {
-    border: 1px solid var(--line);
-    background: var(--paper-soft);
-    color: var(--ink);
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 10px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .thread-btn.primary {
-    background: var(--navy);
-    color: #FFFFFF;
-    border-color: var(--navy);
-  }
-  .thread-box {
-    width: 100%;
-    min-height: 155px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--paper-soft);
-    color: var(--ink);
-    padding: 10px 11px;
-    font-family: inherit;
-    font-size: 12.5px;
-    line-height: 1.55;
-    resize: vertical;
-    outline: none;
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
   /* ===== 해외ETF 탭 ===== */
   .etf-basis {
     background: var(--paper);
@@ -3742,7 +3696,6 @@
       <div>· 미 국채 금리: 장기 대출·투자 기준 · 오르면 기술주 부담</div>
       <div>· 공포·탐욕(F&amp;G): 25 이하 공포 · 45~55 중립 · 75 이상 탐욕</div>
     </div>
-    <div id="usThreadWrap"></div>
   </div>
   <div class="tab-pane" id="paneKr">
     <div id="krDynamic"></div>
@@ -3761,7 +3714,6 @@
         <div class="news-title">코스피 상승 마감, 5,246.43P (0.44%↑) 코스피 증권, KRX 삼성전자 TR 지수 등 상승 주도</div>
       </a>
     </div>
-    <div id="krThreadWrap"></div>
   </div>
   <div class="tab-pane" id="paneStock">
       <div class="top-bar">
@@ -3951,7 +3903,7 @@
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.<br />
     <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;display:inline-block;margin-top:6px;">개인정보처리방침</a>
-    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.7</div>
+    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.8</div>
   </div>
 </div>
 
@@ -3991,7 +3943,7 @@
     </div>
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
-      <span>3분증시 v1.7</span>
+      <span>3분증시 v1.8</span>
     </div>
   </div>
 </div>
@@ -5924,54 +5876,6 @@
     return esc(s).replace(/\s*\(/, "<br>(");
   }
 
-  function renderThreadCard(key, boxId, title) {
-    const raw = readLS(key, "");
-    const text = typeof raw === "string" ? raw : (raw && raw.text ? raw.text : "");
-    if (!text) return "";
-    return `
-      <div class="card">
-        <div class="thread-head">
-          <h2 class="sec-title">${esc(title)}</h2>
-          <div class="thread-actions">
-            <button type="button" class="thread-btn" data-select-box="${boxId}">전체 선택</button>
-            <button type="button" class="thread-btn primary" data-copy-box="${boxId}">복사</button>
-          </div>
-        </div>
-        <textarea readonly class="thread-box" id="${boxId}">${esc(text)}</textarea>
-      </div>
-    `;
-  }
-
-  function bindThreadActions(root) {
-    if (!root) return;
-    root.querySelectorAll("[data-select-box]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const ta = document.getElementById(btn.getAttribute("data-select-box"));
-        if (!ta) return;
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-      });
-    });
-    root.querySelectorAll("[data-copy-box]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const ta = document.getElementById(btn.getAttribute("data-copy-box"));
-        if (!ta) return;
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        try {
-          const ok = document.execCommand("copy");
-          if (ok) {
-            const orig = btn.textContent;
-            btn.textContent = "복사됨!";
-            setTimeout(() => { btn.textContent = orig; }, 1400);
-          }
-        } catch (e) {}
-      });
-    });
-  }
-
   function renderUS() {
     const el = document.getElementById("usDynamic");
     const updated = readLS("hub_us_updated", "");
@@ -6085,11 +5989,6 @@
         <button type="button" class="stock-more-btn" data-stock-toggle="kr" data-more-label="11~${topStocks.length}위 펼치기 ▾" data-less-label="접기 ▴">11~${topStocks.length}위 펼치기 ▾</button>` : ""}
       </div>` : ""}
     `;
-    const usTW = document.getElementById("usThreadWrap");
-    if (usTW) {
-      usTW.innerHTML = renderThreadCard("hub_us_thread", "usThreadBox", "스레드용 텍스트 (미국증시)");
-      bindThreadActions(usTW);
-    }
   }
 
   function renderKR() {
@@ -6209,11 +6108,6 @@
         <button type="button" class="stock-more-btn" data-stock-toggle="us" data-more-label="11~${topStocks.length}위 펼치기 ▾" data-less-label="접기 ▴">11~${topStocks.length}위 펼치기 ▾</button>` : ""}
       </div>` : ""}
     `;
-    const krTW = document.getElementById("krThreadWrap");
-    if (krTW) {
-      krTW.innerHTML = renderThreadCard("hub_kr_thread", "krThreadBox", "스레드용 텍스트 (국내증시)");
-      bindThreadActions(krTW);
-    }
   }
 
   let selectedPastKey = null;
@@ -6338,9 +6232,7 @@
           </div>
         ` : ""}
       </div>
-      ${renderThreadCard("hub_macro_thread", "macroThreadBox", "스레드용 텍스트 (경제지표)")}
     `;
-    bindThreadActions(el);
 
     el.querySelectorAll(".past-clickable").forEach(row => {
       row.addEventListener("click", () => {
