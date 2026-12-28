@@ -106,6 +106,7 @@ TICKER_MAP = {
     # 유럽·아시아 거래소 코드 -> 미국 본주/ADR
     "LLYCL1.SN": "LLY",     # 릴리 (빈)
     "LLYC.VI": "LLY",       # 릴리 (비엔나)
+    "1LLY.MI": "LLY",       # 릴리 (밀라노)
     "IBM.DE": "IBM",        # IBM (자트라)
     "SNWF.VI": "SNOW",      # 스노우플레이크 (비엔나)
     "SPOT.VI": "SPOT",      # 스포티파이 (비엔나)
