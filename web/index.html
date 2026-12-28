@@ -2058,13 +2058,18 @@
   }
 
   /* ===== 지수 5종 · 시총 Top20 인라인 차트 ===== */
-  .idx-box[data-idx-chart] { cursor: pointer; position: relative; }
-  .idx-box[data-idx-chart]:active { opacity: 0.88; }
+  .idx-box[data-idx-chart],
+  .ind-box[data-ind-chart] { cursor: pointer; position: relative; }
+  .idx-box[data-idx-chart]:active,
+  .ind-box[data-ind-chart]:active { opacity: 0.88; }
   .idx-box[data-idx-chart]:focus,
+  .ind-box[data-ind-chart]:focus,
   .stock-row[data-stock-chart]:focus { outline: none; }
   .idx-box[data-idx-chart]:focus-visible,
+  .ind-box[data-ind-chart]:focus-visible,
   .stock-row[data-stock-chart]:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
-  .idx-box.tap-open { box-shadow: 0 0 0 2px var(--navy); }
+  .idx-box.tap-open,
+  .ind-box.tap-open { box-shadow: 0 0 0 2px var(--navy); }
   .idx-chart-panel {
     background: var(--paper);
     border: 1.5px solid #D7E0EE;
@@ -2135,6 +2140,50 @@
     line-height: 1;
   }
   .idx-close-btn:active { background: var(--line); }
+  /* 차트 헤더 아래 보조 줄: VIX·공포탐욕 기준 한 줄 설명 + 이평선 ON/OFF 토글(1개월·1년 공통) */
+  .idx-chart-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: -1px 0 5px;
+    min-width: 0;
+  }
+  .idx-thresh {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6E7685;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ma-toggle-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 4px 11px;
+    border: 1px solid #D6D3D1;
+    border-radius: 999px;
+    background: #FAFAF9;
+    color: #57534E;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ma-toggle-btn.on { background: #142C54; border-color: #142C54; color: #FFFFFF; }
+  .ma-toggle-btn:active { opacity: 0.82; }
   .idx-chart-panel .etf-chart-box { margin-bottom: 0; }
   .stock-row[data-stock-chart] { cursor: pointer; }
   .stock-row[data-stock-chart]:active { background: var(--ivory); }
@@ -3523,6 +3572,13 @@
   html[data-theme="dark"] .etf-chart-box .etf-chart-title {
     color: #111827;
   }
+  html[data-theme="dark"] .idx-thresh { color: var(--muted); }
+  html[data-theme="dark"] .ma-toggle-btn {
+    background: var(--ivory);
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+  html[data-theme="dark"] .ma-toggle-btn.on { background: #3B4D6B; border-color: #3B4D6B; color: #FFFFFF; }
 
   /* ─────────────────────────────────────────────────────────────
      3분증시 1.5 앱 셸 추가분 (주식분석 탭·야간선물·로딩/오류 안내·다크 보정)
@@ -3701,17 +3757,17 @@
     <div id="krDynamic"></div>
     <div class="card" id="krNewsCard">
       <h2 class="sec-title">주요 뉴스</h2>
-      <a class="news-item" href="https://www.yna.co.kr/view/AKR20261224123200008" target="_blank" rel="noopener noreferrer">
-        <div class="news-meta">연합뉴스 15:35</div>
-        <div class="news-title">코스피, 성탄연휴 앞두고 0.4% 상승 마감…코스닥은 하락</div>
+      <a class="news-item" href="https://www.yna.co.kr/view/AKR20261228119600008" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">연합뉴스 15:38</div>
+        <div class="news-title">코스피, 2.05% 내려 5,139로 마감…코스닥 강보합</div>
       </a>
-      <a class="news-item" href="https://www.wikitree.co.kr/articles/1186184" target="_blank" rel="noopener noreferrer">
+      <a class="news-item" href="https://www.wikitree.co.kr/articles/1187027" target="_blank" rel="noopener noreferrer">
         <div class="news-meta">위키트리 15:36</div>
-        <div class="news-title">코스피 5246.43 마감…시총 상위 5개 중 4개 빨간불</div>
+        <div class="news-title">코스피 5139.09 마감…상위 5개 종목 중 '이곳'만 상승</div>
       </a>
-      <a class="news-item" href="https://www.mk.co.kr/news/stock/12242333" target="_blank" rel="noopener noreferrer">
+      <a class="news-item" href="https://www.mk.co.kr/news/stock/12244191" target="_blank" rel="noopener noreferrer">
         <div class="news-meta">매일경제 15:36</div>
-        <div class="news-title">코스피 상승 마감, 5,246.43P (0.44%↑) 코스피 증권, KRX 삼성전자 TR 지수 등 상승 주도</div>
+        <div class="news-title">코스피 마감, 5,139.09P (-2.05%↓) 현대차, SK하이닉스등 하락세</div>
       </a>
     </div>
   </div>
@@ -3903,7 +3959,7 @@
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.<br />
     <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;display:inline-block;margin-top:6px;">개인정보처리방침</a>
-    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.8</div>
+    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.9</div>
   </div>
 </div>
 
@@ -3943,7 +3999,7 @@
     </div>
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
-      <span>3분증시 v1.8</span>
+      <span>3분증시 v1.9</span>
     </div>
   </div>
 </div>
@@ -5901,7 +5957,7 @@
         <div class="us-headline-text">${esc(headline.sub || "")}</div>
       </div>` : ""}
 
-      <div style="text-align:right;font-size:10.5px;font-weight:600;color:var(--muted);margin:2px 2px 5px;line-height:1.3;">지수를 누르면 1일·1개월·1년 그래프가 보여요</div>
+      <div style="text-align:right;font-size:10.5px;font-weight:600;color:var(--muted);margin:2px 2px 5px;line-height:1.3;">지수·지표를 누르면 그래프가 보여요</div>
       <div class="grid-3">
         ${indices.map(x => {
           const cid = idxChartCode("us", x.name);
@@ -5916,14 +5972,16 @@
       </div>
 
       <div class="grid-3">
-        ${indicators.map(x => `
-          <div class="ind-box" style="padding:7px 5px;">
+        ${indicators.map(x => {
+          const icid = indChartCode(x.name);
+          return `
+          <div class="ind-box" style="padding:7px 5px;"${icid ? ` data-ind-chart="${esc(icid)}" role="button" tabindex="0" aria-label="${esc(x.name)} 차트 보기"` : ""}>
             <div class="ind-name" style="font-size:13px;white-space:nowrap;">${esc(x.name)}</div>
             <div class="ind-val" style="font-size:clamp(15px,4.2vw,18.5px);">${esc(x.val)}</div>
             ${x.prev ? `<div class="ind-prev-right" style="margin:1px 0;font-size:11.5px;">전일 ${esc(x.prev)}</div>` : ""}
             <div class="ind-chg ${esc(x.dir || "")}" style="text-align:center;font-size:clamp(9.5px,2.5vw,11px);white-space:nowrap;">${esc(x.chg)}</div>
-          </div>
-        `).join("")}
+          </div>`;
+        }).join("")}
       </div>
 
       ${conclusion.banner ? `
@@ -6730,6 +6788,30 @@
   const MCHART_HI_COLOR = "#DC2626", MCHART_LO_COLOR = "#2563EB";
   const MCHART_MONTH_GAP = 36;
   const MCHART_END_LABEL_GAP = 10.5;
+  let showMALines = true; // 이평선 표시 공통 상태(1개월·1년 차트, 기본 ON)
+  const IND_THRESH = {
+    VIX: "20↓ 안정 · 20~30 중립 · 30↑ 공포",
+    FEARGREED: "25↓ 공포 · 50 중립 · 75↑ 과열"
+  };
+  function maToggleHtml() {
+    return `<button type="button" class="ma-toggle-btn${showMALines ? " on" : ""}" data-ma-toggle aria-pressed="${showMALines ? "true" : "false"}">이평선 ${showMALines ? "ON" : "OFF"}</button>`;
+  }
+  function renderChartPanel(panel) {
+    const period = panel.getAttribute("data-period") || "";
+    if (panel.hasAttribute("data-ind-panel")) {
+      panel.innerHTML = renderIndPanelInner(panel.getAttribute("data-ind-panel"), period);
+    } else if (panel.hasAttribute("data-idx-panel")) {
+      panel.innerHTML = renderIdxPanelInner(panel.getAttribute("data-idx-panel"), period);
+    }
+    const act = panel.querySelector(".idx-period-btn.active");
+    if (act) panel.setAttribute("data-period", act.getAttribute("data-idx-period") || period);
+  }
+  function refreshMaCharts() {
+    document.querySelectorAll(".idx-chart-panel, .ind-chart-panel").forEach(panel => renderChartPanel(panel));
+    document.querySelectorAll(".stock-chart-detail[data-stock-detail]").forEach(detail => {
+      detail.innerHTML = buildStockChart(detail.getAttribute("data-stock-detail"));
+    });
+  }
 
   function hubChartData() {
     try {
@@ -6740,6 +6822,13 @@
     const map = market === "us"
       ? { "S&P 500": ".INX", "S&P500": ".INX", "나스닥 종합": ".IXIC", "나스닥": ".IXIC", "다우존스": ".DJI", "다우": ".DJI" }
       : { "코스피": "KOSPI", "코스닥": "KOSDAQ" };
+    return map[String(name || "").trim()] || "";
+  }
+  function indChartCode(name) {
+    const map = {
+      "VIX": "VIX", "WTI 유가": "WTI", "원/달러 환율": "USDKRW",
+      "미국채 10년": "US10Y", "미국채 30년": "US30Y", "Fear & Greed": "FEARGREED"
+    };
     return map[String(name || "").trim()] || "";
   }
   function hubStockKey(market, name) {
@@ -6773,7 +6862,122 @@
     const s = fmtFixed(v, cfg.dec);
     if (cfg.unit === "$") return "$" + s;
     if (cfg.unit === "원") return s + "원";
+    if (cfg.unit === "%") return s + "%";
     return s;
+  }
+  // 좌측 세로축 숫자 눈금: 데이터 범위를 감싸는 깔끔한 등간격 눈금(3~4개)을 반올림해 만든다
+  const MCHART_TICK_FS = 9.5, MCHART_TICK_GAP = 5;
+  function mchartCommaInt(n) {
+    return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function mchartCommaFixed(v, dec) {
+    const parts = Number(v).toFixed(dec).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join(".");
+  }
+  // 눈금 간격(step)이 소수 몇 자리까지 필요한지 (0.1→1, 0.25→2, 2.5→1, 25→0)
+  function mchartStepDecimals(step) {
+    for (let d = 0; d <= 4; d++) {
+      const s = step * Math.pow(10, d);
+      if (Math.abs(s - Math.round(s)) < 1e-6) return d;
+    }
+    return 4;
+  }
+  // 눈금 표기에 쓸 수 있는 최대 소수 자릿수(정수 표기 지수·환율·등락지수는 정수 간격만)
+  function mchartMaxTickDec(cfg) {
+    if (cfg.kind === "indicator") {
+      if (cfg.code === "FEARGREED" || cfg.code === "USDKRW") return 0;
+      if (cfg.code === "VIX") return 1;
+      return 2;
+    }
+    if (cfg.kind === "index") return 0;
+    if (cfg.kind === "stock" && cfg.unit === "원") return 0;
+    return 2;
+  }
+  // nice ticks: step ∈ {1, 2, 2.5, 5}×10^k 중에서 lo=floor(min/step)*step, hi=ceil(max/step)*step가
+  // 데이터를 감싸면서 눈금이 3~4개가 되는 간격을 고르고, 빈 공간이 가장 적은(곡선이 덜 눌리는) 것을 고른다.
+  // 값 크기의 0.1% 미만 미세 간격(예: 1,334·1,335·1,336·1,337처럼 끝자리가 다 드러나는 눈금)은 피한다.
+  function mchartNiceTicks(cfg, rawMin, rawMax) {
+    const maxDec = mchartMaxTickDec(cfg);
+    let lo0 = Number(rawMin), hi0 = Number(rawMax);
+    if (!(hi0 - lo0 > 0) || !isFinite(hi0 - lo0)) {
+      const base = Math.max(Math.abs(hi0) * 0.02, 1e-6);
+      lo0 = hi0 - base; hi0 = hi0 + base;
+    }
+    const rawSpan = hi0 - lo0;
+    const minStep = Math.max(Math.abs(lo0), Math.abs(hi0)) * 1e-3;
+    const mant = [1, 2, 2.5, 5];
+    const e0 = Math.floor(Math.log10(rawSpan)) - 2;
+    const cands = [];
+    for (let e = e0; e <= e0 + 5; e++) {
+      const p = Math.pow(10, e);
+      for (let m = 0; m < mant.length; m++) cands.push(mant[m] * p);
+    }
+    cands.sort((a, b) => a - b);
+    const pick = (useMinStep) => {
+      let best = null;
+      for (let i = 0; i < cands.length; i++) {
+        const step = cands[i];
+        if (useMinStep && step < minStep) continue;
+        const loIdx = Math.floor(lo0 / step + 1e-9);
+        const hiIdx = Math.ceil(hi0 / step - 1e-9);
+        const n0 = hiIdx - loIdx + 1;
+        if (n0 < 3 || n0 > 4) continue;
+        const dec = mchartStepDecimals(step);
+        if (dec > maxDec) continue; // 표기 자릿수보다 잘게 쪼개지는 간격은 제외(라벨 왜곡 방지)
+        const stepR = Number(step.toFixed(dec));
+        let loT = Number((loIdx * step).toFixed(dec));
+        let hiT = Number((hiIdx * step).toFixed(dec));
+        if (loT > lo0) loT = Number((loT - stepR).toFixed(dec));
+        if (hiT < hi0) hiT = Number((hiT + stepR).toFixed(dec));
+        const n = Math.round((hiT - loT) / stepR) + 1;
+        if (n < 3 || n > 4) continue;
+        const ticks = [];
+        for (let k = 0; k < n; k++) ticks.push(Number((loT + k * stepR).toFixed(dec)));
+        const fill = rawSpan / (hiT - loT);
+        if (!best || fill > best.fill + 1e-9) best = { dec: dec, ticks: ticks, fill: fill };
+      }
+      return best;
+    };
+    const got = pick(true) || pick(false);
+    if (got) return got;
+    // 예외적으로 3~4개가 안 나오면 원래 최고·중간·최저값으로 되돌린다(데이터는 그래도 감싸게)
+    const dec = Math.max(0, Math.min(maxDec, 2 - Math.floor(Math.log10(rawSpan || 1))));
+    const u = Math.pow(10, dec);
+    const loF = Math.floor(rawMin * u - 1e-9) / u;
+    let hiF = Math.ceil(rawMax * u + 1e-9) / u;
+    if (hiF <= loF) hiF = loF + 1 / u;
+    const midF = Math.round(((loF + hiF) / 2) * u) / u;
+    return { dec: dec, ticks: [loF, midF, hiF], fill: 1 };
+  }
+  // dec: 눈금 간격(step)에서 나온 소수 자릿수 — 눈금 값 자체에 맞는 깔끔한 표기
+  function mchartTickLabel(cfg, v, dec) {
+    const vv = Number(v);
+    if (!isFinite(vv)) return "";
+    const d = Math.max(0, Math.min(4, dec == null ? 0 : dec));
+    if (cfg.kind === "indicator") {
+      switch (cfg.code) {
+        case "FEARGREED": return String(Math.round(vv));
+        case "VIX": return d > 0 ? mchartCommaFixed(vv, d) : String(Math.round(vv));
+        case "WTI": return "$" + (d > 0 ? mchartCommaFixed(vv, d) : mchartCommaInt(vv));
+        case "US10Y": case "US30Y": return mchartCommaFixed(vv, Math.max(d, 1)) + "%";
+        case "USDKRW": return mchartCommaInt(vv);
+        default: return mchartFmt(cfg, vv);
+      }
+    }
+    if (cfg.kind === "index") return mchartCommaInt(vv);
+    if (cfg.kind === "stock") {
+      if (cfg.unit === "원") {
+        // 국내주식: 만 단위 (예: 300만, 125만, 12.5만, 0)
+        if (Math.abs(vv) < 1e-9) return "0";
+        const man = vv / 10000;
+        const r = Math.round(man);
+        const txt = Math.abs(man - r) < 1e-6 ? String(r) : String(Number(man.toFixed(2)));
+        return txt + "만";
+      }
+      return "$" + (d > 0 ? mchartCommaFixed(vv, d) : mchartCommaInt(vv));
+    }
+    return mchartFmt(cfg, vv);
   }
 
   // 공용 라인 차트(기존 ETF 차트 규격·스타일): 320x136, 월/시간 눈금, 고점·저점·현재 라벨, 60·120일선
@@ -6786,13 +6990,13 @@
     const winN = cfg.winN ? Math.min(cfg.winN, nAll) : (isY1 ? Math.min(250, nAll) : nAll);
     const startIdx = nAll - winN;
     const win = closes.slice(startIdx);
-    const isNew = isY1 && nAll < 250;
+    const isNew = isY1 && nAll < 250 && cfg.kind === "stock";
 
     let dates = Array.isArray(cfg.dates) ? cfg.dates.map(String) : [];
     if (dates.length > winN) dates = dates.slice(dates.length - winN);
     if (dates.length < winN) dates = new Array(winN - dates.length).fill("").concat(dates);
 
-    const maPeriods = ((isY1 || isM1) && Array.isArray(cfg.ma)) ? cfg.ma : [];
+    const maPeriods = (showMALines && (isY1 || isM1) && Array.isArray(cfg.ma)) ? cfg.ma : [];
     const maSeries = {};
     maPeriods.forEach(p => { maSeries[p] = etfSMA(closes, p).slice(startIdx); });
 
@@ -6807,18 +7011,37 @@
       if (prevClose < minV) minV = prevClose;
       if (prevClose > maxV) maxV = prevClose;
     }
-    const span = (maxV - minV) || 1;
+    // 좌측 세로축 숫자 눈금: 데이터 범위를 감싸는 깔끔한 등간격 눈금(3~4개)으로 반올림하고,
+    // y좌표 매핑(toY)도 그 눈금 범위(yMin~yMax)에 정확히 맞춘다(점선·라벨 = 실제 데이터 값).
+    const niceT = mchartNiceTicks(cfg, minV, maxV);
+    const yMin = niceT.ticks[0];
+    const yMax = niceT.ticks[niceT.ticks.length - 1];
+    const ySpan = (yMax - yMin) || 1;
+    const tickItems = [];
+    for (let i = niceT.ticks.length - 1; i >= 0; i--) {
+      const v = niceT.ticks[i];
+      const label = mchartTickLabel(cfg, v, niceT.dec);
+      if (!label) continue;
+      if (tickItems.length && tickItems[tickItems.length - 1].label === label) continue;
+      tickItems.push({ v: v, label: label, w: etfTextW(label, MCHART_TICK_FS) });
+    }
+    const maxTickW = tickItems.reduce((m, t) => Math.max(m, t.w), 0);
 
-    const W = MCHART_W, H = MCHART_H, padL = MCHART_PAD_L, padR = MCHART_PAD_R;
+    const W = MCHART_W, H = MCHART_H, padR = MCHART_PAD_R;
+    const padL = Math.max(MCHART_PAD_L, maxTickW > 0 ? Math.ceil(maxTickW + MCHART_TICK_GAP + 1) : 0);
     const padTop = MCHART_PAD_TOP, padBot = MCHART_PAD_BOT;
     const plotRight = W - padR;
     const plotBot = H - padBot;
     const toX = i => padL + (i / (winN - 1)) * (plotRight - padL);
-    const toY = v => padTop + (1 - (v - minV) / span) * (plotBot - padTop);
+    const toY = v => padTop + (1 - (v - yMin) / ySpan) * (plotBot - padTop);
     const ptStr = (v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`;
 
-    const grid = [maxV, (maxV + minV) / 2, minV].map(v =>
-      `<line x1="${padL}" y1="${toY(v).toFixed(1)}" x2="${plotRight.toFixed(1)}" y2="${toY(v).toFixed(1)}" stroke="#E2E7F0" stroke-width="1" stroke-dasharray="2 3"/>`
+    const grid = tickItems.map(t =>
+      `<line x1="${padL}" y1="${toY(t.v).toFixed(1)}" x2="${plotRight.toFixed(1)}" y2="${toY(t.v).toFixed(1)}" stroke="#E2E7F0" stroke-width="1" stroke-dasharray="2 3"/>`
+    ).join("");
+    const yTickX = (padL - MCHART_TICK_GAP).toFixed(1);
+    const yTickSvg = tickItems.map(t =>
+      `<text class="etf-y-tick" x="${yTickX}" y="${toY(t.v).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="${MCHART_TICK_FS}" font-weight="600" fill="#8B95A1">${esc(t.label)}</text>`
     ).join("");
 
     // 수익률·선 색: 기간 시작(1일은 전일 종가) 대비 상승 빨강 / 하락 파랑
@@ -6852,7 +7075,7 @@
       }
       if (lastMa !== null) maEnds.push({ key: "ma" + p, label: p + "일", y: toY(lastMa), color: MCHART_MA_COLORS[p] });
     });
-    const endLabels = [{ key: "price", label: cfg.kind === "index" ? "지수" : "주가", y: toY(last), color: color }].concat(maEnds);
+    const endLabels = [{ key: "price", label: cfg.kind === "index" ? "지수" : (cfg.kind === "indicator" ? "지표" : "주가"), y: toY(last), color: color }].concat(maEnds);
     endLabels.sort((a, b) => a.y - b.y);
     const endYMin = 10, endYMax = plotBot + 10;
     for (let i = 0; i < endLabels.length; i++) {
@@ -7003,7 +7226,7 @@
       dEnd = fmtChartDate(isoDates[winN - 1]);
       if (cfg.mode === "m1") { title = maPolys.length ? "1개월 추이 · 20일선" : "1개월 추이"; aria = "1개월 추이"; }
       else if (isNew) { title = maPolys.length ? "상장 후 주가 · 이동평균선" : "상장 후 주가"; aria = "상장 후 주가 추이"; }
-      else if (cfg.kind === "index") { title = maPolys.length ? "1년 추이 · 이동평균선" : "1년 추이"; aria = "1년 추이"; }
+      else if (cfg.kind === "index" || cfg.kind === "indicator") { title = maPolys.length ? "1년 추이 · 이동평균선" : "1년 추이"; aria = "1년 추이"; }
       else { title = maPolys.length ? "1년 주가 · 이동평균선" : "1년 주가"; aria = "1년 주가 추이"; }
     }
     const retLabel = cfg.mode === "d1" ? "1일" : (cfg.mode === "m1" ? "1개월" : (isNew ? "상장 후" : "1년"));
@@ -7018,6 +7241,7 @@
         <svg class="etf-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
           ${vlines.join("")}
           ${grid}
+          ${yTickSvg}
           ${prevLine}
           <polygon class="etf-chart-area" fill="${color}" fill-opacity="0.06" points="${areaPts}"/>
           <polyline class="etf-chart-price" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pricePts}"/>
@@ -7037,7 +7261,7 @@
     const hc = hubChartData();
     const ix = hc && hc.indices ? hc.indices[code] : null;
     if (!ix) return '<div class="mchart-note">차트 데이터를 불러오지 못했습니다.</div>';
-    const base = { kind: "index", dec: 2, unit: "" };
+    const base = { kind: "index", code: code, dec: 2, unit: "" };
     if (period === "m1") {
       const m1Len = (ix.m1 && Array.isArray(ix.m1.c) && ix.m1.c.length >= 2) ? ix.m1.c.length : 22;
       const y1c = (ix.y1 && Array.isArray(ix.y1.c) && ix.y1.c.length >= m1Len) ? ix.y1.c : null;
@@ -7057,11 +7281,62 @@
     }));
   }
 
+  function buildIndicatorChart(code, period) {
+    const hc = hubChartData();
+    const ind = hc && hc.indicators ? hc.indicators[code] : null;
+    if (!ind) return '<div class="mchart-note">차트 데이터를 불러오지 못했습니다.</div>';
+    const periods = Array.isArray(ind.periods) && ind.periods.length ? ind.periods : ["m1", "y1"];
+    const p = periods.indexOf(period) >= 0 ? period : periods[0];
+    const base = { kind: "indicator", code: code, dec: ind.decimals, unit: ind.unit || "" };
+    if (p === "d1") {
+      return buildMChart(Object.assign({}, base, {
+        mode: "d1", closes: ind.d1 && ind.d1.c, times: ind.d1 && ind.d1.t, date: ind.d1 && ind.d1.date, prevClose: ind.prev
+      }));
+    }
+    if (p === "m1") {
+      const m1Len = (ind.m1 && Array.isArray(ind.m1.c) && ind.m1.c.length >= 2) ? ind.m1.c.length : 22;
+      const y1c = (ind.y1 && Array.isArray(ind.y1.c) && ind.y1.c.length >= m1Len) ? ind.y1.c : null;
+      return buildMChart(Object.assign({}, base, {
+        mode: "m1",
+        closes: y1c || (ind.m1 && ind.m1.c),
+        dates: ind.m1 && ind.m1.d,
+        winN: y1c ? m1Len : undefined,
+        ma: y1c ? [20] : []
+      }));
+    }
+    return buildMChart(Object.assign({}, base, {
+      mode: "y1", closes: ind.y1 && ind.y1.c, dates: ind.y1 && ind.y1.d, ma: MCHART_MA_PERIODS
+    }));
+  }
+
+  function renderIndPanelInner(code, period) {
+    const hc = hubChartData();
+    const ind = hc && hc.indicators ? hc.indicators[code] : null;
+    const nm = ind && ind.name ? ind.name : code;
+    const periods = (ind && Array.isArray(ind.periods) && ind.periods.length) ? ind.periods : ["m1", "y1"];
+    const p = periods.indexOf(period) >= 0 ? period : periods[0];
+    const labels = { d1: "1일", m1: "1개월", y1: "1년" };
+    const tab = (k) => `<button type="button" class="idx-period-btn${p === k ? " active" : ""}" data-idx-period="${k}" aria-pressed="${p === k ? "true" : "false"}">${labels[k] || k}</button>`;
+    const thresh = IND_THRESH[code] || "";
+    const sub = `${thresh ? `<span class="idx-thresh">${esc(thresh)}</span>` : ""}${p !== "d1" ? maToggleHtml() : ""}`;
+    return `
+      <div class="idx-chart-top">
+        <span class="idx-chart-name">${esc(nm)}</span>
+        <div class="idx-period-tabs" role="group" aria-label="차트 기간">
+          ${periods.map(tab).join("")}
+          <button type="button" class="idx-close-btn" data-idx-close aria-label="차트 닫기">✕</button>
+        </div>
+      </div>
+      ${sub ? `<div class="idx-chart-sub">${sub}</div>` : ""}
+      ${buildIndicatorChart(code, p)}
+    `;
+  }
+
   function buildStockChart(key) {
     const hc = hubChartData();
     const st = hc && hc.stocks ? hc.stocks[key] : null;
     if (!st) return '<div class="mchart-note">차트 데이터를 불러오지 못했습니다.</div>';
-    return buildMChart({
+    return `<div class="idx-chart-sub">${maToggleHtml()}</div>` + buildMChart({
       kind: "stock", mode: "y1",
       closes: st.y1 && st.y1.c, dates: st.y1 && st.y1.d,
       dec: st.decimals === 0 ? 0 : 2,
@@ -7076,6 +7351,7 @@
     const nm = ix && ix.name ? ix.name : code;
     const p = (period === "m1" || period === "y1") ? period : "d1";
     const tab = (k, label) => `<button type="button" class="idx-period-btn${p === k ? " active" : ""}" data-idx-period="${k}" aria-pressed="${p === k ? "true" : "false"}">${label}</button>`;
+    const sub = p !== "d1" ? `<div class="idx-chart-sub">${maToggleHtml()}</div>` : "";
     return `
       <div class="idx-chart-top">
         <span class="idx-chart-name">${esc(nm)}</span>
@@ -7084,13 +7360,14 @@
           <button type="button" class="idx-close-btn" data-idx-close aria-label="차트 닫기">✕</button>
         </div>
       </div>
+      ${sub}
       ${buildIndexChart(code, p)}
     `;
   }
 
   function closeIdxPanel() {
-    document.querySelectorAll(".idx-chart-panel").forEach(el => el.remove());
-    document.querySelectorAll(".idx-box.tap-open").forEach(el => el.classList.remove("tap-open"));
+    document.querySelectorAll(".idx-chart-panel, .ind-chart-panel").forEach(el => el.remove());
+    document.querySelectorAll(".idx-box.tap-open, .ind-box.tap-open").forEach(el => el.classList.remove("tap-open"));
   }
   function openIdxPanel(box) {
     const code = box.getAttribute("data-idx-chart");
@@ -7102,7 +7379,26 @@
     const panel = document.createElement("div");
     panel.className = "idx-chart-panel";
     panel.setAttribute("data-idx-panel", code);
-    panel.innerHTML = renderIdxPanelInner(code, "d1");
+    panel.setAttribute("data-period", "d1");
+    renderChartPanel(panel);
+    grid.insertAdjacentElement("afterend", panel);
+    box.classList.add("tap-open");
+  }
+  function openIndPanel(box) {
+    const code = box.getAttribute("data-ind-chart");
+    if (!code) return;
+    if (box.classList.contains("tap-open")) { closeIdxPanel(); return; }
+    closeIdxPanel();
+    const grid = box.closest(".grid-3");
+    if (!grid) return;
+    const hc = hubChartData();
+    const ind = hc && hc.indicators ? hc.indicators[code] : null;
+    const firstPeriod = (ind && Array.isArray(ind.periods) && ind.periods.length) ? ind.periods[0] : "m1";
+    const panel = document.createElement("div");
+    panel.className = "idx-chart-panel ind-chart-panel";
+    panel.setAttribute("data-ind-panel", code);
+    panel.setAttribute("data-period", firstPeriod);
+    renderChartPanel(panel);
     grid.insertAdjacentElement("afterend", panel);
     box.classList.add("tap-open");
   }
@@ -7987,19 +8283,25 @@
   document.addEventListener("click", function(e) {
     const t = e.target;
     if (!t || !t.closest) return;
+    if (t.closest("[data-ma-toggle]")) {
+      showMALines = !showMALines;
+      refreshMaCharts();
+      return;
+    }
     const pbtn = t.closest(".idx-period-btn");
     if (pbtn) {
-      const panel = pbtn.closest(".idx-chart-panel");
+      const panel = pbtn.closest(".idx-chart-panel, .ind-chart-panel");
       if (panel) {
-        const code = panel.getAttribute("data-idx-panel");
-        const period = pbtn.getAttribute("data-idx-period");
-        panel.innerHTML = renderIdxPanelInner(code, period);
+        panel.setAttribute("data-period", pbtn.getAttribute("data-idx-period") || "");
+        renderChartPanel(panel);
       }
       return;
     }
     if (t.closest("[data-idx-close]")) { closeIdxPanel(); return; }
     const idxBox = t.closest(".idx-box[data-idx-chart]");
     if (idxBox) { openIdxPanel(idxBox); return; }
+    const indBox = t.closest(".ind-box[data-ind-chart]");
+    if (indBox) { openIndPanel(indBox); return; }
     const stockRow = t.closest(".stock-row[data-stock-chart]");
     if (stockRow) { toggleStockDetail(stockRow); return; }
   });
@@ -8009,6 +8311,8 @@
     if (!t || !t.closest) return;
     const idxBox = t.closest(".idx-box[data-idx-chart]");
     if (idxBox) { e.preventDefault(); openIdxPanel(idxBox); return; }
+    const indBox = t.closest(".ind-box[data-ind-chart]");
+    if (indBox) { e.preventDefault(); openIndPanel(indBox); return; }
     const stockRow = t.closest(".stock-row[data-stock-chart]");
     if (stockRow) { e.preventDefault(); toggleStockDetail(stockRow); }
   });
