@@ -2089,6 +2089,21 @@
     color: var(--ink-2);
     line-height: 1.55;
   }
+  /* 6개 탭 카드: 배지 옆에 1줄 설명 정렬 */
+  .info-tab-line {
+    padding: 7px 10px;
+  }
+  .info-tab-line .info-tab-head {
+    margin-bottom: 0;
+    align-items: baseline;
+    gap: 3px 8px;
+  }
+  .info-tab-line .info-tab-desc {
+    flex: 1 1 0;
+    min-width: 0;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
   .info-list {
     margin: 0;
     padding-left: 16px;
@@ -4192,40 +4207,33 @@
     <div class="info-card">
       <h3 class="info-h">3분증시는?</h3>
       <div class="info-story">
-        <p>안녕하세요.<br>평범한 직장인이자 아이 셋을 키우는 가장입니다.</p>
-        <p>SNS를 통해 경제 공부를 시작하면서,<br>누구나 어렵지 않게 증시와 경제를 이해할 수 있는 앱을 만들고 싶었습니다.</p>
-        <p>출근 전마다 '내 해외 ETF가 오늘 얼마 정도에서 움직일까'<br>궁금했던 마음도 이 앱을 만든 큰 이유였습니다.</p>
-        <p>무엇보다 아이들에게도 아빠가 새로운 것에 도전해<br>해낼 수 있다는 걸 직접 보여주고 싶었습니다.</p>
-        <p>바쁜 아침, 저처럼 3분만 투자해 시장을 훑어보고 싶은 분들께<br>작은 도움이 되길 바랍니다.</p>
+        <p>안녕하세요.<br>평범한 직장인이자 아이 셋을 키우는 가장입니다.<br>SNS 정보와 책을 통해 경제 공부를 시작하면서<br>뛰어난 분석 앱이나 정보는 많아도<br>쉽게 이해할 수 있는 앱은 부족해 보였습니다.</p>
+        <p>출근 전<br>'오늘 미국장이 어땠고 국장은 어제 어땠는지'<br>'내 해외 ETF가 오늘 얼마 정도에서 움직일지'<br>'내가 관심 있는 주식의 추세가 어떤지'도<br>보통의 비전문가로서 쉽게 보고 싶었습니다.</p>
+        <p>무엇보다 아이들에게도<br>아빠가 새로운 것에 도전해 해낼 수 있다는 것을<br>직접 보여주고 싶었습니다!</p>
+        <p>바쁜 아침, 저처럼 3분만 투자해<br>시장을 훑어보고 싶은 분들께<br>작은 도움이 되길 바랍니다.</p>
       </div>
-      <p class="info-p">바쁜 아침, 미국·국내 증시와 해외 ETF·경제지표, 궁금한 <b>주식·ETF 검색 분석</b>까지 <b>3분 만에 한눈에</b> 확인하는 <b>완전 무료</b> 브리핑 앱입니다.</p>
-      <p class="info-p"><b>투자 권유 앱이 아닙니다</b>: 모든 수치와 예상가 범위는 공개 데이터를 바탕으로 계산한 단순 참고용입니다.</p>
+      <p class="info-p">미국·국내 증시와 해외 ETF·경제지표,<br>궁금한 <b>주식·ETF 검색 분석</b>까지<br><b>3분 만에 한눈에</b> 확인하는<br><b>완전 무료</b> 브리핑 앱입니다.<br><b>투자 권유 앱이 아닙니다.</b></p>
+      <p class="info-p">모든 수치와 예상가 범위는<br>공개 데이터를 바탕으로 계산한 단순 참고용입니다.</p>
     </div>
     <div class="info-card">
       <h3 class="info-h">6개 탭에서 뭘 볼 수 있나요?</h3>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">홈</span><span class="info-tab-when">오늘 증시 한눈에</span></div>
-        <div class="info-tab-desc">미국·국내 지수, 대표 해외ETF, 경제지표 요약</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">홈</span><span class="info-tab-desc">미국·국내 지수, 대표 해외ETF, 경제지표 요약</span></div>
       </div>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">미국</span><span class="info-tab-when">3대 지수 · 6개 지표 · 시총 Top 20</span></div>
-        <div class="info-tab-desc" id="infoUsDesc">3대 지수 · 6개 지표 차트 · 시총 Top 20</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">미국</span><span class="info-tab-desc" id="infoUsDesc">3대 지수 · 6개 지표 차트 · 시총 Top 20</span></div>
       </div>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">국내</span><span class="info-tab-when">코스피·코스닥 · 수급 · 시총 Top 20</span></div>
-        <div class="info-tab-desc" id="infoKrDesc">코스피·코스닥 차트 · 투자자 수급 · 시총 Top 20</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">국내</span><span class="info-tab-desc" id="infoKrDesc">코스피·코스닥 차트 · 투자자 수급 · 시총 Top 20</span></div>
       </div>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">주식분석</span><span class="info-tab-when">국내 + 미국 · 전 종목 검색</span></div>
-        <div class="info-tab-desc">국내·미국 종목 검색 · 차트 점검 · 평단 수익률</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">주식분석</span><span class="info-tab-desc">국내·미국 종목 검색 · 차트 점검 · 평단 수익률</span></div>
       </div>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-when">Top100 예상가 · 분배금 · 차트</span></div>
-        <div class="info-tab-desc" id="infoEtfDesc">Top100 예상가 · 분배금 · 추세선 차트</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">해외ETF</span><span class="info-tab-desc" id="infoEtfDesc">Top100 예상가 · 분배금 · 추세선 차트</span></div>
       </div>
-      <div class="info-tab">
-        <div class="info-tab-head"><span class="info-tab-name">경제지표</span><span class="info-tab-when">일정 · 결과 · 쉬운 해설</span></div>
-        <div class="info-tab-desc" id="infoMacroDesc">주요 일정 D-day · 결과 · 쉬운 해설</div>
+      <div class="info-tab info-tab-line">
+        <div class="info-tab-head"><span class="info-tab-name">경제지표</span><span class="info-tab-desc" id="infoMacroDesc">주요 일정 D-day · 결과 · 쉬운 해설</span></div>
       </div>
     </div>
     <div class="info-card">
