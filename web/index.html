@@ -2063,16 +2063,23 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px 7px;
+    gap: 4px 8px;
     margin-bottom: 3px;
   }
+  /* 6개 탭·시간표 두 카드 공통: 배지 60px 고정 폭·가운데 정렬(시작선 통일) */
   .info-tab-name {
-    flex-shrink: 0;
+    flex: 0 0 60px;
+    width: 60px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     font-size: 12px;
     font-weight: 800;
     color: #FFFFFF;
     background: var(--navy);
-    padding: 2px 8px;
+    padding: 2px 0;
     border-radius: 999px;
     line-height: 1.4;
     white-space: nowrap;
@@ -2097,16 +2104,6 @@
     margin-bottom: 0;
     align-items: baseline;
     gap: 3px 8px;
-  }
-  .info-tab-line .info-tab-name {
-    flex: 0 0 60px;
-    width: 60px;
-    box-sizing: border-box;
-    padding: 2px 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
   }
   .info-tab-line .info-tab-desc {
     flex: 1 1 0;
@@ -3883,8 +3880,7 @@
   html[data-font="large"] .info-p,
   html[data-font="large"] .info-list,
   html[data-font="large"] .info-list li { font-size: 16px; }
-  html[data-font="large"] .info-tab-name { font-size: 14px; }
-  html[data-font="large"] .info-tab-line .info-tab-name { flex-basis: 68px; width: 68px; }
+  html[data-font="large"] .info-tab-name { font-size: 14px; flex-basis: 68px; width: 68px; }
   html[data-font="large"] .info-tab-desc { font-size: 14.5px; }
   html[data-font="large"] .cal-subtitle,
   html[data-font="large"] .cal-toggle,
