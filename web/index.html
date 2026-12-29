@@ -2290,6 +2290,14 @@
     margin-bottom: 5px;
     min-width: 0;
   }
+  .idx-chart-title-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    overflow: hidden;
+  }
   .idx-chart-name {
     flex: 0 1 auto;
     min-width: 0;
@@ -2300,6 +2308,18 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .idx-chart-desc {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
   }
   .idx-period-tabs {
     flex: 0 0 auto;
@@ -3927,6 +3947,7 @@
     color: #111827;
   }
   html[data-theme="dark"] .idx-thresh { color: var(--muted); }
+  html[data-theme="dark"] .idx-chart-desc { color: var(--muted); }
   html[data-theme="dark"] .ma-toggle-btn {
     background: var(--ivory);
     border-color: var(--line);
@@ -4091,17 +4112,17 @@
     <div id="usDynamic"></div>
     <div class="card" id="usNewsCard">
       <h2 class="sec-title">주요 뉴스</h2>
-      <a class="news-item" href="https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612250001">
-        <div class="news-meta">한국경제TV 05:47</div>
-        <div class="news-title">산타 랠리 기대감 번진 뉴욕증시…반도체주는 '나 홀로 부진'</div>
+      <a class="news-item" href="https://www.newsis.com/view/NISX20261229_0003926755" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">뉴시스 06:04</div>
+        <div class="news-title">[속보] 뉴욕증시, 쿠바 공습·칩 통제법 속 하락…나스닥 0.38%↓</div>
       </a>
-      <a class="news-item" href="https://www.yna.co.kr/view/AKR20261225004151072">
-        <div class="news-meta">연합뉴스 04:29</div>
-        <div class="news-title">뉴욕증시, 일제히 상승 마감…'산타랠리' 기대감(종합)</div>
+      <a class="news-item" href="https://www.yna.co.kr/view/MYH20261229002600038" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">연합뉴스 05:16</div>
+        <div class="news-title">트럼프 &#x27;보복 시도 말라&#x27; 경고…쿠바 정권교체도 시사</div>
       </a>
-      <a class="news-item" href="https://newspim.com/news/view/20261225000006">
-        <div class="news-meta">뉴스핌 03:14</div>
-        <div class="news-title">뉴욕증시, 산타랠리 첫날 상승 마감…미중 무역휴전 연장에 투자심리 회복</div>
+      <a class="news-item" href="https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">로이터 06:00</div>
+        <div class="news-title">Nasdaq, S&amp;P 500 end lower as Cuba attack dampens risk appetite</div>
       </a>
     </div>
     <div class="us-guide">
@@ -4114,17 +4135,17 @@
     <div id="krDynamic"></div>
     <div class="card" id="krNewsCard">
       <h2 class="sec-title">주요 뉴스</h2>
-      <a class="news-item" href="https://www.yna.co.kr/view/AKR20261228119600008" target="_blank" rel="noopener noreferrer">
-        <div class="news-meta">연합뉴스 15:38</div>
-        <div class="news-title">코스피, 2.05% 내려 5,139로 마감…코스닥 강보합</div>
+      <a class="news-item" href="https://www.yna.co.kr/view/AKR20261229134000008" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">연합뉴스 15:39</div>
+        <div class="news-title">코스피, 1.93% 반등해 5,200선 회복…코스닥 3%대 급등</div>
       </a>
-      <a class="news-item" href="https://www.wikitree.co.kr/articles/1187027" target="_blank" rel="noopener noreferrer">
-        <div class="news-meta">위키트리 15:36</div>
-        <div class="news-title">코스피 5139.09 마감…상위 5개 종목 중 '이곳'만 상승</div>
+      <a class="news-item" href="https://www.mk.co.kr/news/stock/12245078" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">매일경제 15:35</div>
+        <div class="news-title">코스닥 마감, 761.8P (3.27%↑) 삼천당제약·보로노이 상승세</div>
       </a>
-      <a class="news-item" href="https://www.mk.co.kr/news/stock/12244191" target="_blank" rel="noopener noreferrer">
-        <div class="news-meta">매일경제 15:36</div>
-        <div class="news-title">코스피 마감, 5,139.09P (-2.05%↓) 현대차, SK하이닉스등 하락세</div>
+      <a class="news-item" href="https://www.etoday.co.kr/news/view/2666163" target="_blank" rel="noopener noreferrer">
+        <div class="news-meta">이투데이 09:19</div>
+        <div class="news-title">배당락에도 코스피·코스닥 1%대 동반 강세…SK하이닉스 3%↑</div>
       </a>
     </div>
   </div>
@@ -6654,6 +6675,31 @@
     return esc(s).replace(/\s*\(/, "<br>(");
   }
 
+  // 주요 뉴스 카드(#usNewsCard · #krNewsCard): market.json의 hub_us_news / hub_kr_news로 동적 렌더
+  // 항목: [{ meta: "언론사 HH:MM", title: "...", url: "https://..." }]
+  // 빈 배열·유효한 http(s) 링크 없음 → 정적 fallback HTML 유지
+  var NEWS_CARD_FALLBACK = {};
+  function renderNewsCard(cardId, news) {
+    var card = document.getElementById(cardId);
+    if (!card) return;
+    if (!(cardId in NEWS_CARD_FALLBACK)) NEWS_CARD_FALLBACK[cardId] = card.innerHTML;
+    var items = "";
+    if (Array.isArray(news)) {
+      news.forEach(function(n) {
+        if (!n || typeof n !== "object") return;
+        var url = String(n.url == null ? "" : n.url).trim();
+        if (!/^https?:\/\//i.test(url)) return;
+        var meta = String(n.meta == null ? "" : n.meta);
+        var title = String(n.title == null ? "" : n.title);
+        items += `<a class="news-item" href="${esc(url)}" target="_blank" rel="noopener noreferrer">` +
+          `<div class="news-meta">${esc(meta)}</div>` +
+          `<div class="news-title">${esc(title)}</div>` +
+          `</a>`;
+      });
+    }
+    card.innerHTML = items || NEWS_CARD_FALLBACK[cardId];
+  }
+
   function renderUS() {
     const el = document.getElementById("usDynamic");
     const updated = readLS("hub_us_updated", "");
@@ -6769,6 +6815,7 @@
         <button type="button" class="stock-more-btn" data-stock-toggle="kr" data-more-label="11~${topStocks.length}위 펼치기 ▾" data-less-label="접기 ▴">11~${topStocks.length}위 펼치기 ▾</button>` : ""}
       </div>` : ""}
     `;
+    renderNewsCard("usNewsCard", news);
   }
 
   const KR_FLOW_ACTS = ["개인", "외국인", "기관"];
@@ -6946,6 +6993,7 @@
         <button type="button" class="stock-more-btn" data-stock-toggle="us" data-more-label="11~${topStocks.length}위 펼치기 ▾" data-less-label="접기 ▴">11~${topStocks.length}위 펼치기 ▾</button>` : ""}
       </div>` : ""}
     `;
+    renderNewsCard("krNewsCard", news);
   }
 
   let selectedPastKey = null;
@@ -7570,8 +7618,19 @@
   const MCHART_END_LABEL_GAP = 10.5;
   let showMALines = true; // 이평선 표시 공통 상태(1개월·1년 차트, 기본 ON)
   const IND_THRESH = {
-    VIX: "20↓ 안정 · 20~30 중립 · 30↑ 공포",
-    FEARGREED: "25↓ 공포 · 50 중립 · 75↑ 과열"
+    VIX: "20↓ 안정 · 20~30 주의 · 30↑ 공포",
+    FEARGREED: "25↓ 공포 · 45~55 중립 · 75↑ 탐욕",
+    US10Y: "장기 대출·투자 기준 · 오르면 기술주 부담",
+    US30Y: "장기 대출·투자 기준 · 오르면 기술주 부담"
+  };
+  // 지표 차트 제목 오른쪽 한 줄 설명(작은 회색 글씨)
+  const IND_DESC = {
+    VIX: "공포지수",
+    FEARGREED: "투자심리",
+    WTI: "국제유가",
+    US10Y: "대표 장기금리",
+    US30Y: "초장기 금리",
+    USDKRW: "달러 가격"
   };
   function maToggleHtml() {
     return `<button type="button" class="ma-toggle-btn${showMALines ? " on" : ""}" data-ma-toggle aria-pressed="${showMALines ? "true" : "false"}">이평선 ${showMALines ? "ON" : "OFF"}</button>`;
@@ -8098,10 +8157,14 @@
     const labels = { d1: "1일", m1: "1개월", y1: "1년" };
     const tab = (k) => `<button type="button" class="idx-period-btn${p === k ? " active" : ""}" data-idx-period="${k}" aria-pressed="${p === k ? "true" : "false"}">${labels[k] || k}</button>`;
     const thresh = IND_THRESH[code] || "";
+    const desc = IND_DESC[code] || "";
     const sub = `${thresh ? `<span class="idx-thresh">${esc(thresh)}</span>` : ""}${p !== "d1" ? maToggleHtml() : ""}`;
     return `
       <div class="idx-chart-top">
-        <span class="idx-chart-name">${esc(nm)}</span>
+        <div class="idx-chart-title-wrap">
+          <span class="idx-chart-name">${esc(nm)}</span>
+          ${desc ? `<span class="idx-chart-desc">${esc(desc)}</span>` : ""}
+        </div>
         <div class="idx-period-tabs" role="group" aria-label="차트 기간">
           ${periods.map(tab).join("")}
           <button type="button" class="idx-close-btn" data-idx-close aria-label="차트 닫기">✕</button>
