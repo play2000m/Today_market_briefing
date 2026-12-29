@@ -2098,6 +2098,16 @@
     align-items: baseline;
     gap: 3px 8px;
   }
+  .info-tab-line .info-tab-name {
+    flex: 0 0 60px;
+    width: 60px;
+    box-sizing: border-box;
+    padding: 2px 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
   .info-tab-line .info-tab-desc {
     flex: 1 1 0;
     min-width: 0;
@@ -3874,6 +3884,7 @@
   html[data-font="large"] .info-list,
   html[data-font="large"] .info-list li { font-size: 16px; }
   html[data-font="large"] .info-tab-name { font-size: 14px; }
+  html[data-font="large"] .info-tab-line .info-tab-name { flex-basis: 68px; width: 68px; }
   html[data-font="large"] .info-tab-desc { font-size: 14.5px; }
   html[data-font="large"] .cal-subtitle,
   html[data-font="large"] .cal-toggle,
@@ -4239,7 +4250,7 @@
     <div class="info-card">
       <h3 class="info-h">6개 탭에서 뭘 볼 수 있나요?</h3>
       <div class="info-tab info-tab-line">
-        <div class="info-tab-head"><span class="info-tab-name">홈</span><span class="info-tab-desc">미국·국내 지수, 대표 해외ETF, 경제지표 요약</span></div>
+        <div class="info-tab-head"><span class="info-tab-name">홈</span><span class="info-tab-desc">미국·국내 지수 · 해외ETF · 경제지표</span></div>
       </div>
       <div class="info-tab info-tab-line">
         <div class="info-tab-head"><span class="info-tab-name">미국</span><span class="info-tab-desc" id="infoUsDesc">3대 지수 · 6개 지표 차트 · 시총 Top 20</span></div>
