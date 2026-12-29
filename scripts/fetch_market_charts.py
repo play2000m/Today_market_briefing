@@ -12,10 +12,15 @@
       · 국내 종목: Yahoo Finance .KS 일별 종가
         (네이버 국내 일별 차트 종가가 피클 저장값·3분증시 market.json(네이버 시세 피드)과
          12-23 기준 불일치가 있어, 저장값의 현재가·전일가와 20/20 일치하는 Yahoo .KS로 맞춘다.)
+  - 미국 탭 6개 지표: VIX(^VIX) · WTI 유가(CL=F) · 원/달러 환율(KRW=X) · 미국채 10년(^TNX) ·
+    미국채 30년(^TYX) · Fear & Greed(CNN)
+      · VIX·WTI·원/달러: 1일(5분) · 1개월(22거래일) · 1년(250거래일 + 60·120일선용 370종가)
+      · 미국채 10년·30년·Fear & Greed: 1개월 · 1년 (1일 분봉 없음)
+      · 기준일(cutoff) = 지수 세션의 미국 최근 정규장 날짜 — 장중 미완성 당일 봉은 제외한다.
+      · 일부 지표 수집이 실패하면 기존 charts.json의 해당 값을 유지(폴백)한다.
 
 쓰는 곳:
-  mini-apps/market-hub/charts.json     (GitHub Pages 3분증시 이관용 원본 JSON)
-  mini-apps/market-hub/charts-data.js  (픽클 미니앱용 window.HUB_CHARTS = {...})
+  web/data/charts.json (GitHub Pages 3분증시 — 웹/앱이 fetch, 피클 mini-apps/market-hub/charts-data.js 의 원본)
 
 실행:
   python3 scripts/fetch_market_charts.py
@@ -45,6 +50,8 @@ NAVER_ITEM_DAY = "https://api.stock.naver.com/chart/domestic/item/{code}/day?sta
 NAVER_FOREIGN_ITEM_DAY = "https://api.stock.naver.com/chart/foreign/item/{symbol}/day?startDateTime={start}&endDateTime={end}"
 NAVER_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page={page}&pageSize=40"
 YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?{query}"
+CNN_FEAR_GREED = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+INDICATOR_KEYS = ["VIX", "WTI", "USDKRW", "US10Y", "US30Y", "FEARGREED"]
 
 # 지수 정의: (코드, 표시 이름, 네이버 market, 시장 구분)
 INDICES = [
@@ -302,6 +309,224 @@ def kr_code_map() -> dict:
     return m
 
 
+# ── 미국 탭 6개 지표 차트 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed) ─────────
+def indicator_daily(sym: str, cutoff: str):
+    """Yahoo 일별(2년)에서 cutoff 이하 날짜만 → [(iso_date, close), ...] 오름차순."""
+    seen = {}
+    for d, c in yahoo_day(sym):
+        if d <= cutoff:
+            seen[d] = c
+    pairs = sorted(seen.items())
+    if len(pairs) < 30:
+        raise RuntimeError(f"Yahoo 일별 데이터 부족: {sym} {len(pairs)}")
+    return pairs
+
+
+def indicator_series_block(pairs, nd: int) -> dict:
+    """[(date, close)] → m1(22거래일) / y1(d 250, c 370) 블록."""
+    dates = [p[0] for p in pairs]
+    closes = [round_to(p[1], nd) for p in pairs]
+    m1 = pairs[-M1_DAYS:]
+    return {
+        "m1": {"d": [p[0] for p in m1], "c": [round_to(p[1], nd) for p in m1]},
+        "y1": {"d": dates[-Y1_WINDOW:], "c": closes[-Y1_KEEP_CLOSES:]},
+    }
+
+
+def indicator_d1_from_5m(sym: str, date_str: str, start_hm: tuple, end_hm: tuple, nd: int,
+                         daily_close=None, shift_hm: int = 0) -> dict:
+    """Yahoo 5분봉(5일)에서 date_str 세션만 추출 → d1 블록. shift_hm=KST 변환용 시간 이동."""
+    q = urllib.parse.urlencode({"range": "5d", "interval": "5m"})
+    url = YAHOO_CHART.format(symbol=urllib.parse.quote(sym, safe=""), query=q)
+    data = fetch_json(url, headers={"Referer": "https://finance.yahoo.com/"})
+    res = (data.get("chart") or {}).get("result") or []
+    if not res:
+        raise RuntimeError(f"Yahoo 분봉 결과 없음: {sym}")
+    r = res[0]
+    meta = r.get("meta") or {}
+    off = int(meta.get("gmtoffset") or 0)
+    tz = datetime.timezone(datetime.timedelta(seconds=off))
+    ts = r.get("timestamp") or []
+    closes = ((r.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    pts = []
+    for t, c in zip(ts, closes):
+        if c is None:
+            continue
+        dt = datetime.datetime.fromtimestamp(int(t), tz)
+        if dt.strftime("%Y-%m-%d") != date_str:
+            continue
+        hm = dt.hour * 60 + dt.minute + shift_hm * 60
+        if hm < start_hm[0] * 60 + start_hm[1] or hm > end_hm[0] * 60 + end_hm[1]:
+            continue
+        pts.append((hm, float(c)))
+    dedup = {}
+    for hm, c in pts:
+        dedup[hm] = c
+    pts = sorted(dedup.items())
+    if len(pts) < 2:
+        raise RuntimeError(f"{sym} 분봉 데이터 부족({len(pts)})")
+    times = [f"{(hm // 60) % 24:02d}:{hm % 60:02d}" for hm, _ in pts]
+    out_closes = [round_to(c, nd) for _, c in pts]
+    # 장 마감 마지막 점은 일별 종가로 맞춘다(지수 차트와 같은 규칙)
+    if daily_close is not None:
+        out_closes[-1] = round_to(daily_close, nd)
+    return {"date": date_str, "t": times, "c": out_closes}
+
+
+def cnn_fear_greed(cutoff: str):
+    """CNN Fear & Greed 일별 히스토리 → [(iso_date, score), ...] 오름차순."""
+    d = fetch_json(CNN_FEAR_GREED, headers={
+        "Referer": "https://edition.cnn.com/markets/fear-and-greed",
+        "Origin": "https://edition.cnn.com",
+    })
+    hist = (d.get("fear_and_greed_historical") or {}).get("data") or []
+    by_date = {}
+    for p in hist:
+        y = p.get("y")
+        x = p.get("x")
+        if y is None or x is None:
+            continue
+        dstr = datetime.datetime.fromtimestamp(float(x) / 1000, datetime.timezone.utc).strftime("%Y-%m-%d")
+        if dstr > cutoff:
+            continue
+        by_date[dstr] = float(y)
+    pairs = sorted(by_date.items())
+    if len(pairs) < 30:
+        raise RuntimeError(f"CNN F&G 데이터 부족: {len(pairs)}")
+    return pairs
+
+
+def build_indicator_quote(sym: str, name: str, decimals: int, unit: str, cutoff: str,
+                          d1_start: tuple, d1_end: tuple, use_daily_close: bool,
+                          shift_hm: int, warnings: list) -> dict:
+    """1일(5분)이 있는 지표(VIX·WTI·원/달러). 1일 분봉만 실패하면 1개월·1년만 남긴다."""
+    pairs = indicator_daily(sym, cutoff)
+    last_date, last_close = pairs[-1]
+    prev_close = pairs[-2][1]
+    entry = {
+        "name": name,
+        "decimals": decimals,
+        "unit": unit,
+        "periods": ["d1", "m1", "y1"],
+        "cur": round_to(last_close, decimals),
+        "prev": round_to(prev_close, decimals),
+    }
+    try:
+        entry["d1"] = indicator_d1_from_5m(
+            sym, last_date, d1_start, d1_end, decimals,
+            daily_close=(last_close if use_daily_close else None), shift_hm=shift_hm)
+    except Exception as e:  # noqa: BLE001
+        entry["periods"] = ["m1", "y1"]
+        warnings.append(f"indicator {name} d1: {e}")
+        log(f"지표 {name} 1일 분봉 실패 → 1개월·1년만 유지: {e}")
+    entry.update(indicator_series_block(pairs, decimals))
+    return entry
+
+
+def build_indicator_daily_only(sym: str, name: str, decimals: int, unit: str, cutoff: str) -> dict:
+    """1일 분봉이 없는 지표(미국채 10년·30년)."""
+    pairs = indicator_daily(sym, cutoff)
+    last_close = pairs[-1][1]
+    prev_close = pairs[-2][1]
+    entry = {
+        "name": name,
+        "decimals": decimals,
+        "unit": unit,
+        "periods": ["m1", "y1"],
+        "cur": round_to(last_close, decimals),
+        "prev": round_to(prev_close, decimals),
+    }
+    entry.update(indicator_series_block(pairs, decimals))
+    return entry
+
+
+def build_indicator_feargreed(cutoff: str) -> dict:
+    """CNN Fear & Greed — 1개월·1년."""
+    pairs = cnn_fear_greed(cutoff)
+    entry = {
+        "name": "Fear & Greed",
+        "decimals": 0,
+        "unit": "",
+        "periods": ["m1", "y1"],
+        "cur": round_to(pairs[-1][1], 1),
+        "prev": round_to(pairs[-2][1], 1),
+    }
+    entry.update(indicator_series_block(pairs, 1))
+    return entry
+
+
+def fmt_indicator(v, dec: int, unit: str) -> str:
+    s = f"{v:,.{dec}f}"
+    if unit == "$":
+        return "$" + s
+    if unit == "%":
+        return s + "%"
+    if unit == "원":
+        return s + "원"
+    return s
+
+
+def log_indicator(key: str, e: dict) -> None:
+    unit = e.get("unit", "")
+    dec = int(e.get("decimals") or 0)
+    extra = ""
+    d1 = e.get("d1")
+    if isinstance(d1, dict) and d1.get("c"):
+        extra = (f" · d1 {len(d1['c'])}pt {d1['date']} {d1['t'][0]}~{d1['t'][-1]}"
+                 f" last {fmt_indicator(d1['c'][-1], dec, unit)}")
+    m1, y1 = e["m1"], e["y1"]
+    log(f"지표 {key}({e.get('name', key)}) OK · cur={fmt_indicator(e['cur'], dec, unit)}"
+        f" prev={fmt_indicator(e['prev'], dec, unit)}"
+        f" · periods={e.get('periods')}"
+        f" · m1 {m1['d'][0]}~{m1['d'][-1]} ({len(m1['c'])})"
+        f" · y1 {y1['d'][0]}~{y1['d'][-1]} d{len(y1['d'])}/c{len(y1['c'])}{extra}")
+
+
+def collect_indicators(cutoff: str, old: dict | None = None):
+    """6개 지표를 수집한다. 개별 실패는 기존 charts.json의 해당 값으로 폴백한다."""
+    old = old or {}
+    ind: dict = {}
+    warnings: list[str] = []
+    fresh = 0
+
+    def put(key: str, builder) -> None:
+        nonlocal fresh
+        try:
+            entry = builder()
+            ind[key] = entry
+            fresh += 1
+            log_indicator(key, entry)
+        except Exception as e:  # noqa: BLE001
+            log(f"지표 {key} 실패: {e}")
+            warnings.append(f"indicator {key}: {e}")
+            if isinstance(old.get(key), dict):
+                ind[key] = old[key]
+                log(f"지표 {key} → 기존 charts.json 값 유지")
+
+    put("VIX", lambda: build_indicator_quote("^VIX", "VIX", 2, "", cutoff, (8, 30), (15, 15), True, 0, warnings))
+    put("WTI", lambda: build_indicator_quote("CL=F", "WTI 유가", 2, "$", cutoff, (9, 30), (16, 0), True, 0, warnings))
+    put("USDKRW", lambda: build_indicator_quote("KRW=X", "원/달러 환율", 1, "원", cutoff, (9, 0), (15, 30), False, 9, warnings))
+    put("US10Y", lambda: build_indicator_daily_only("^TNX", "미국채 10년", 3, "%", cutoff))
+    put("US30Y", lambda: build_indicator_daily_only("^TYX", "미국채 30년", 3, "%", cutoff))
+    put("FEARGREED", lambda: build_indicator_feargreed(cutoff))
+
+    # 어떤 이유로든 빠진 키는 기존 값으로라도 채워 통째로 비지 않게 한다
+    for key in INDICATOR_KEYS:
+        if key not in ind and isinstance(old.get(key), dict):
+            ind[key] = old[key]
+            log(f"지표 {key} 누락 → 기존 charts.json 값 유지")
+
+    return ind, warnings, fresh
+
+
+def fallback_us_cutoff(now: datetime.datetime) -> str:
+    """지수 세션을 못 읽었을 때 쓰는 보수적 기준일: 어제(KST)에서 주말을 거슬러 평일로."""
+    d = (now - datetime.timedelta(days=1)).date()
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d.isoformat()
+
+
 def series_tail(pairs, keep):
     """[(date, close)] → 마지막 keep개 (date, close) 리스트."""
     if keep and len(pairs) > keep:
@@ -334,6 +559,19 @@ def main() -> int:
     end_ymd = now.strftime("%Y%m%d")
     start_dt = (now - datetime.timedelta(days=760)).strftime("%Y%m%d") + "0000"
     end_dt = end_ymd + "2359"
+
+    # 기존 charts.json — 일부 수집이 실패해도 해당 값을 유지(폴백)하기 위해 먼저 읽어 둔다
+    old: dict = {}
+    if OUT_JSON.exists():
+        try:
+            loaded = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                old = loaded
+        except Exception as e:  # noqa: BLE001
+            log(f"기존 charts.json 읽기 실패(폴백 생략): {e}")
+    old_indices = old.get("indices") if isinstance(old.get("indices"), dict) else {}
+    old_stocks = old.get("stocks") if isinstance(old.get("stocks"), dict) else {}
+    old_indicators = old.get("indicators") if isinstance(old.get("indicators"), dict) else {}
 
     charts = {
         "generated": now.isoformat(timespec="seconds"),
@@ -419,10 +657,38 @@ def main() -> int:
             errors.append(f"kr stock {name}({ysym}): {e}")
             log(f"KR {name}({ysym}) 실패: {e}")
 
+    # 일시 실패한 지수·종목은 기존 charts.json 값으로 폴백 (기존 구조가 깨지지 않게)
+    for code, _name, _api_market, _mkt in INDICES:
+        if code not in charts["indices"] and isinstance(old_indices.get(code), dict):
+            charts["indices"][code] = old_indices[code]
+            log(f"지수 {code} 실패 → 기존 charts.json 값 유지")
+    carried_stocks = 0
+    for key, val in old_stocks.items():
+        if key not in charts["stocks"] and isinstance(val, dict):
+            charts["stocks"][key] = val
+            carried_stocks += 1
+    if carried_stocks:
+        log(f"종목 {carried_stocks}개 실패 → 기존 charts.json 값 유지")
+
     # 세션 날짜 요약
     for code in charts["indices"]:
-        m = charts["indices"][code]["market"]
-        charts["session"][m] = charts["indices"][code]["d1"]["date"]
+        m = charts["indices"][code].get("market")
+        d1 = charts["indices"][code].get("d1") or {}
+        if m and d1.get("date"):
+            charts["session"][m] = d1["date"]
+    for m, d_ in (old.get("session") or {}).items():
+        charts["session"].setdefault(m, d_)
+
+    # 4) 미국 탭 6개 지표 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed)
+    #    기준일 = 지수 세션의 미국 최근 정규장 날짜(장중 미완성 당일 봉 제외)
+    cutoff = str(charts["session"].get("us") or "").strip() or fallback_us_cutoff(now)
+    log(f"지표 기준일(cutoff) = {cutoff}")
+    indicators, ind_warnings, ind_fresh = collect_indicators(cutoff, old_indicators)
+    charts["indicators"] = {k: indicators[k] for k in INDICATOR_KEYS if k in indicators}
+    for k, v in indicators.items():
+        if k not in charts["indicators"]:
+            charts["indicators"][k] = v
+    errors.extend(ind_warnings)
 
     # 저장
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -431,17 +697,23 @@ def main() -> int:
 
     idx_ok = len(charts["indices"])
     log("──── 요약 ────")
-    log(f"지수 {idx_ok}/5 · 미국 {us_ok}/20 · 국내 {kr_ok}/20")
+    log(f"지수 {idx_ok}/5 · 미국 {us_ok}/20 · 국내 {kr_ok}/20 · 지표 {ind_fresh}/6 (기준일 {cutoff})")
     for code in charts["indices"]:
         ix = charts["indices"][code]
         log(f"  {code}: d1 {len(ix['d1']['c'])}pt ({ix['d1']['date']} {ix['d1']['t'][0]}~{ix['d1']['t'][-1]}) · m1 {len(ix['m1']['c'])} ({ix['m1']['d'][0]}~{ix['m1']['d'][-1]}) · y1 {len(ix['y1']['c'])}c/{len(ix['y1']['d'])}d ({ix['y1']['d'][0]}~{ix['y1']['d'][-1]})")
+    for key in INDICATOR_KEYS:
+        e = charts["indicators"].get(key)
+        if e:
+            log_indicator(key, e)
+        else:
+            log(f"  지표 {key}: 없음")
     log(f"charts.json {OUT_JSON.stat().st_size:,} bytes")
     if errors:
         log(f"실패 {len(errors)}건:")
         for e in errors:
             log("  - " + e)
         return 1
-    if us_ok != 20 or kr_ok != 20 or idx_ok != 5:
+    if us_ok != 20 or kr_ok != 20 or idx_ok != 5 or ind_fresh != 6:
         return 1
     return 0
 
