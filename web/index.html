@@ -48,6 +48,21 @@
     gap: 8px;
     padding: 2px 2px 10px;
   }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: cover;
+  }
   .brand-name {
     flex-shrink: 0;
     font-size: 16px;
@@ -4033,7 +4048,10 @@
 </div>
 <div class="wrap">
   <div class="brand-bar">
-    <span class="brand-name">3분증시</span>
+    <div class="brand-left">
+      <img class="brand-icon" src="./icon-3min.png" alt="" aria-hidden="true" width="25" height="25" decoding="async">
+      <span class="brand-name">3분증시</span>
+    </div>
     <div class="brand-right">
       <span class="brand-tag" id="brandUpdateTag" style="display:none"></span>
       <button type="button" class="info-icon-btn" id="infoIconBtn" aria-label="앱소개" title="앱소개">앱소개</button>
