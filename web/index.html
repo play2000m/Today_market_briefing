@@ -162,6 +162,7 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.03);
   }
   .top-tab {
+    position: relative;
     flex: auto;
     min-width: 0;
     border: none;
@@ -176,6 +177,27 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  .top-tab .tab-n-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #EF4444;
+    color: #FFFFFF;
+    border: 1.5px solid #FFFFFF;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow: 0 1px 2px rgba(239, 68, 68, 0.35);
+  }
+  html[data-theme="dark"] .top-tab .tab-n-badge { border-color: #0F172A; }
   .top-tab.active {
     background: var(--ink);
     color: #FFFFFF;
@@ -9114,6 +9136,7 @@
     topTabs.querySelectorAll(".top-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     if (infoIconBtn) infoIconBtn.classList.toggle("active", t === "info");
     Object.keys(panes).forEach(k => panes[k].classList.toggle("active", k === t));
+    if (typeof window.__hubMarkTabSeen === "function") window.__hubMarkTabSeen(t);
   }
 
   if (infoIconBtn) {
@@ -9534,6 +9557,91 @@
       initNativeBanner();
     }
   }
+})();
+</script>
+<script>
+(function() {
+  const TRACKED_TABS = ["us", "kr", "etf", "macro"];
+  function getTabStamp(t) {
+    try {
+      if (t === "us") return String(localStorage.getItem("hub_us_updated") || "").trim();
+      if (t === "kr") return String(localStorage.getItem("hub_kr_updated") || "").trim();
+      if (t === "etf") {
+        const raw = localStorage.getItem("hub_etf_list");
+        if (!raw) return "";
+        const obj = JSON.parse(raw);
+        return String((obj && obj.updated) || "").trim();
+      }
+      if (t === "macro") {
+        const d = String(localStorage.getItem("hub_macro_updated") || "").trim();
+        const at = String(localStorage.getItem("hub_macro_updated_at") || "").trim();
+        const tt = String(localStorage.getItem("hub_macro_title") || "").trim();
+        return [d, tt, at].filter(Boolean).join("|");
+      }
+    } catch (e) {}
+    return "";
+  }
+  function setBadge(t, show) {
+    const btn = document.querySelector('.top-tab[data-tab="' + t + '"]');
+    if (!btn) return;
+    let el = btn.querySelector(".tab-n-badge");
+    if (show) {
+      if (!el) {
+        el = document.createElement("span");
+        el.className = "tab-n-badge";
+        el.setAttribute("aria-label", "새 업데이트");
+        el.textContent = "N";
+        btn.appendChild(el);
+      }
+    } else if (el) {
+      el.remove();
+    }
+  }
+  function markTabSeen(t) {
+    if (!TRACKED_TABS.includes(t)) return;
+    const stamp = getTabStamp(t);
+    if (stamp) {
+      try { localStorage.setItem("hub_tab_seen_" + t, stamp); } catch (e) {}
+    }
+    setBadge(t, false);
+  }
+  function refreshBadges() {
+    TRACKED_TABS.forEach(function(t) {
+      const stamp = getTabStamp(t);
+      if (!stamp) { setBadge(t, false); return; }
+      const key = "hub_tab_seen_" + t;
+      const seen = localStorage.getItem(key);
+      if (seen === null) {
+        try { localStorage.setItem(key, stamp); } catch (e) {}
+        setBadge(t, false);
+        return;
+      }
+      const btn = document.querySelector('.top-tab[data-tab="' + t + '"]');
+      if (btn && btn.classList.contains("active")) {
+        markTabSeen(t);
+      } else {
+        setBadge(t, seen !== stamp);
+      }
+    });
+  }
+  window.__hubMarkTabSeen = markTabSeen;
+  window.__hubRefreshTabBadges = refreshBadges;
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest(".top-tab");
+    if (btn && btn.dataset && btn.dataset.tab) {
+      setTimeout(function() { markTabSeen(btn.dataset.tab); }, 0);
+    }
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshBadges);
+  } else {
+    refreshBadges();
+  }
+  window.addEventListener("load", function() {
+    refreshBadges();
+    setTimeout(refreshBadges, 1200);
+    setTimeout(refreshBadges, 3000);
+  });
 })();
 </script>
 <script>
