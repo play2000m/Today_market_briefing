@@ -248,7 +248,7 @@
     min-width: 0;
   }
   .home-mini-name { font-size: 10.5px; font-weight: 700; color: #475569; white-space: nowrap; line-height: 1.25; }
-  .home-mini-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.04em; white-space: nowrap; line-height: 1.2; }
+  .home-mini-val { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; }
   .home-mini-chg { font-size: 10.5px; font-weight: 800; margin-top: 1px; white-space: nowrap; line-height: 1.2; }
   .home-kr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .home-kr-box {
@@ -260,7 +260,7 @@
     text-align: center;
   }
   .home-kr-name { font-size: 10.5px; font-weight: 700; color: #475569; line-height: 1.25; }
-  .home-kr-val { font-size: 15.5px; font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.02em; line-height: 1.2; }
+  .home-kr-val { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; }
   .home-kr-chg { font-size: 10.5px; font-weight: 800; margin-top: 1px; line-height: 1.2; }
   /* 국내증시 카드 안 통합: 야간선물 · 삼전닉스 시초예상가 */
   .home-night-sec { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef2f7; }
@@ -279,7 +279,7 @@
     justify-content: center;
   }
   .home-night-name { font-size: 9.5px; font-weight: 700; color: #475569; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .home-night-val { font-size: clamp(13px, 3.9vw, 15.5px); font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+  .home-night-val { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: clamp(16px, 4.5vw, 18px); font-weight: 800; color: #0f172a; margin-top: 1px; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
   .home-night-chg { font-size: 10px; font-weight: 800; margin-top: 1px; line-height: 1.2; white-space: nowrap; }
   .home-etf-list { display: flex; flex-direction: column; gap: 4px; }
   .home-etf-row {
@@ -475,10 +475,10 @@
   }
   .idx-val {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(14px, 3.9vw, 20px);
+    font-size: 18px;
     font-weight: 800;
     text-align: center;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     white-space: nowrap;
     padding: 0 3px;
@@ -540,8 +540,8 @@
   }
   .idx-box.kr-idx .idx-val {
     color: var(--ink);
-    font-size: clamp(20px, 6vw, 28px);
-    line-height: 1.1;
+    font-size: 18px;
+    line-height: 1.15;
     padding: 0 1px;
   }
   .idx-box.kr-idx .idx-chg {
@@ -3806,7 +3806,11 @@
   html[data-font="small"] .theme-col-title { font-size: 12px; }
   html[data-font="small"] .theme-item { font-size: 12.2px; }
   html[data-font="small"] .idx-name { font-size: 10.8px; }
-  html[data-font="small"] .idx-val { font-size: 14.5px; }
+  html[data-font="small"] .idx-val,
+  html[data-font="small"] .idx-box.kr-idx .idx-val,
+  html[data-font="small"] .home-mini-val,
+  html[data-font="small"] .home-kr-val,
+  html[data-font="small"] .home-night-val { font-size: 15.5px; }
   html[data-font="small"] .idx-chg { font-size: 10.8px; }
   html[data-font="small"] .ind-name { font-size: 11.8px; }
   html[data-font="small"] .ind-val { font-size: clamp(13.5px, 3.8vw, 16px); }
@@ -3855,7 +3859,11 @@
   html[data-font="large"] .theme-col-title { font-size: 14px; }
   html[data-font="large"] .theme-item { font-size: 14.5px; }
   html[data-font="large"] .idx-name { font-size: 12.2px; }
-  html[data-font="large"] .idx-val { font-size: 16.5px; }
+  html[data-font="large"] .idx-val,
+  html[data-font="large"] .idx-box.kr-idx .idx-val,
+  html[data-font="large"] .home-mini-val,
+  html[data-font="large"] .home-kr-val,
+  html[data-font="large"] .home-night-val { font-size: 19.5px; }
   html[data-font="large"] .idx-chg { font-size: 12px; }
   html[data-font="large"] .ind-name { font-size: 14px; }
   html[data-font="large"] .ind-val { font-size: clamp(16px, 4.5vw, 20px); }
