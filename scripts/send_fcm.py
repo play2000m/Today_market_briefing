@@ -85,8 +85,12 @@ def save_state(state):
     tmp.replace(STATE_PATH)
 
 
-def evaluate(data, state, today):
-    """발송해야 할 항목과 현재 날짜 필드를 돌려준다."""
+def evaluate(data, state, today, hour_kst=None):
+    """발송해야 할 항목과 현재 날짜 필드를 돌려준다.
+
+    - 00:00~05:59 KST 야간에는 macro 단독 푸시를 보류한다.
+    - morning 푸시가 나갈 때 macro도 새 날짜라면 morning 본문에 합쳐 1번만 발송한다.
+    """
     us = date_token(data.get("hub_us_updated"))
     etf = date_token((data.get("hub_etf_list") or {}).get("updated"))
     kr = date_token(data.get("hub_kr_updated"))
@@ -97,7 +101,10 @@ def evaluate(data, state, today):
     if kr and kr == today and state.get("kr_date") != today:
         due["kr"] = today
     if macro and state.get("macro_updated") != macro:
-        due["macro"] = macro
+        if "morning" in due:
+            due["macro_merged"] = macro
+        elif hour_kst is None or hour_kst >= 6:
+            due["macro"] = macro
     fields = {"us": us, "etf": etf, "kr": kr, "macro": macro}
     return due, fields
 
@@ -269,7 +276,7 @@ def main():
     today = now.strftime("%Y.%m.%d")
     state = load_state()
     local = load_json(LOCAL_MARKET) or {}
-    local_fields = evaluate(local, state, today)[1] if local else {}
+    local_fields = evaluate(local, state, today, now.hour)[1] if local else {}
 
     log("[FCM] 실행 시각(KST): %s / 오늘: %s / dry-run: %s" % (now.strftime("%Y-%m-%d %H:%M:%S"), today, args.dry_run))
     log("[FCM] 현재 상태: %s" % json.dumps(state, ensure_ascii=False))
@@ -316,7 +323,7 @@ def main():
         attempt += 1
         live, info = fetch_live()
         if live is not None:
-            due, fields = evaluate(live, state, today)
+            due, fields = evaluate(live, state, today, now.hour)
             # 저장소 market.json(방금 배포한 값)과 라이브가 같아야 '실제 반영 확인'이 된 것으로 본다.
             propagated = True if not local_fields else (fields == local_fields)
             log("[FCM] 라이브 %s 조회 %d회차: us=%s etf=%s kr=%s macro=%s (저장소와 %s) → 발송 대상=%s"
@@ -360,10 +367,16 @@ def main():
         return
 
     sent = []
-    for kind in ("morning", "kr", "macro"):
-        if kind not in due:
-            continue
+    macro_merged = due.get("macro_merged")
+    expected_kinds = [k for k in ("morning", "kr", "macro") if k in due]
+    for kind in expected_kinds:
         title, body = MESSAGES[kind]
+        if kind == "morning" and macro_merged:
+            macro_title = str(live.get("hub_macro_title") or "").strip()
+            if macro_title:
+                body = "미국증시·해외ETF·경제지표(%s) 업데이트가 완료됐어요." % macro_title
+            else:
+                body = "미국증시·해외ETF·주요 경제지표 업데이트가 완료됐어요."
         stamp = due[kind]
         try:
             resp = send_fcm(token, project_id, kind, title, body, stamp)
@@ -374,6 +387,8 @@ def main():
 
     if "morning" in sent:
         state["morning_date"] = due["morning"]
+        if macro_merged:
+            state["macro_updated"] = macro_merged
     if "kr" in sent:
         state["kr_date"] = due["kr"]
     if "macro" in sent:
@@ -381,7 +396,7 @@ def main():
     if sent:
         save_state(state)
         log("[FCM] 상태 저장: %s" % json.dumps(state, ensure_ascii=False))
-    if len(sent) != len(due):
+    if len(sent) != len(expected_kinds):
         sys.exit(2)
 
 
