@@ -685,6 +685,14 @@
   }
   .ind-val.up { color: var(--up); }
   .ind-val.down { color: var(--down); }
+  /* Fear & Greed 값: 숫자 바로 옆에 한글 등급 괄호를 공백 없이 밀착 (예: 41(공포) · 18(극단공포)) */
+  .ind-val.fg-val { white-space: nowrap; }
+  .ind-val.fg-val .fg-lbl {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.74em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
   .ind-prev-right {
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: clamp(9.5px, 2.5vw, 11px);
@@ -6863,6 +6871,30 @@
     return out;
   }
 
+  // Fear & Greed 등급(CNN 5단계) 한글 괄호 표기: Extreme Fear → 극단공포, Fear → 공포, Neutral → 중립, Greed → 탐욕, Extreme Greed → 극단탐욕
+  const FG_RATING_KO = {
+    "extreme fear": "극단공포", "극단적 공포": "극단공포", "극단 공포": "극단공포", "극단공포": "극단공포",
+    "fear": "공포", "공포": "공포",
+    "neutral": "중립", "중립": "중립",
+    "greed": "탐욕", "탐욕": "탐욕",
+    "extreme greed": "극단탐욕", "극단적 탐욕": "극단탐욕", "극단 탐욕": "극단탐욕", "극단탐욕": "극단탐욕"
+  };
+  // "41(공포)"·"41 · Fear"·"41 · Extreme Fear" 모두 { num: "41", label: "(공포)" }로 분리한다. 한글 등급이 아니면 null.
+  function parseFearGreedVal(raw) {
+    const s = String(raw == null ? "" : raw).trim();
+    const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:[·•ㆍ.\-–—]\s*)?\(?\s*([^()]+?)\s*\)?$/);
+    if (!m) return null;
+    const key = m[2].trim();
+    const lbl = FG_RATING_KO[key.toLowerCase()] || FG_RATING_KO[key];
+    if (!lbl) return null;
+    return { num: m[1], label: "(" + lbl + ")" };
+  }
+  function fearGreedValHtml(raw) {
+    const p = parseFearGreedVal(raw);
+    if (!p) return esc(raw);
+    return esc(p.num) + '<span class="fg-lbl">' + esc(p.label) + "</span>";
+  }
+
   function renderUS() {
     const el = document.getElementById("usDynamic");
     const updated = readLS("hub_us_updated", "");
@@ -6929,10 +6961,11 @@
           </div>`;
           }
           const icid = indChartCode(x.name);
+          const isFG = String(x.name || "").trim().toLowerCase() === "fear & greed";
           return `
           <div class="ind-box" style="padding:7px 5px;"${icid ? ` data-ind-chart="${esc(icid)}" role="button" tabindex="0" aria-label="${esc(x.name)} 차트 보기"` : ""}>
             <div class="ind-name" style="font-size:13px;white-space:nowrap;">${esc(x.name)}</div>
-            <div class="ind-val" style="font-size:clamp(15px,4.2vw,18.5px);">${esc(x.val)}</div>
+            <div class="ind-val${isFG ? " fg-val" : ""}" style="font-size:clamp(15px,4.2vw,18.5px);">${isFG ? fearGreedValHtml(x.val) : esc(x.val)}</div>
             ${x.prev ? `<div class="ind-prev-right" style="margin:1px 0;font-size:11.5px;">전일 ${esc(x.prev)}</div>` : ""}
             <div class="ind-chg ${esc(x.dir || "")}" style="text-align:center;font-size:clamp(9.5px,2.5vw,11px);white-space:nowrap;">${esc(x.chg)}</div>
           </div>`;

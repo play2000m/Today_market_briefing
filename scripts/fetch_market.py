@@ -83,6 +83,15 @@ URL_KR_TREND = (
 )
 URL_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=30"
 
+# CNN Fear & Greed 등급(영문) → 한글 5단계 괄호 표기 (2027-01-01 확정: "41(공포)", 숫자+괄호 밀착)
+FG_RATING_KO = {
+    "extreme fear": "극단공포",
+    "fear": "공포",
+    "neutral": "중립",
+    "greed": "탐욕",
+    "extreme greed": "극단탐욕",
+}
+
 US_INDEX_NAMES = [(".INX", "S&P 500"), (".IXIC", "나스닥 종합"), (".DJI", "다우존스")]
 
 # 미국 시가총액 상위 후보 풀 (Yahoo 심볼, 한국어 표시 이름).
@@ -346,11 +355,12 @@ def build_us_indicators(old_items=None):
         fg = d.get("fear_and_greed") or {}
         score = round(float(fg["score"]))
         prev_score = round(float(fg.get("previous_close", score)))
-        rating = str(fg.get("rating", "")).strip().title() or "—"
+        rating_raw = str(fg.get("rating", "")).strip()
+        rating = FG_RATING_KO.get(rating_raw.lower(), rating_raw or "—")
         diff = score - prev_score
         ratio = (diff / prev_score * 100.0) if prev_score else 0.0
         result["Fear & Greed"] = _indicator(
-            "Fear & Greed", f"{score} · {rating}", str(prev_score),
+            "Fear & Greed", f"{score}({rating})", str(prev_score),
             chg_text(diff, ratio, 0), sign_dir(diff))
     except Exception as err:  # noqa: BLE001
         log(f"Fear & Greed 수집 실패 → 기존 값 유지: {err}")
