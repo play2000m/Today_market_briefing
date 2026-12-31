@@ -700,6 +700,60 @@
     white-space: nowrap;
     letter-spacing: -0.02em;
   }
+  /* 미국채 금리 통합 카드(10년·30년 두 줄, 가운데 정렬) */
+  .ind-box.bond-dual-box {
+    padding: 7px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bond-dual-rows {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 2px;
+    min-width: 0;
+  }
+  .bond-dual-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .bond-dual-row + .bond-dual-row {
+    border-top: 1px solid var(--line);
+    margin-top: 2px;
+    padding-top: 2px;
+  }
+  .bond-dual-lbl {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: clamp(9px, 2.7vw, 12px);
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+  }
+  .bond-dual-val {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(12.2px, 3.55vw, 16px);
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .bond-dual-chg {
+    flex: 0 0 auto;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(9.4px, 2.7vw, 12px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .bond-dual-chg.up { color: var(--up); }
+  .bond-dual-chg.down { color: var(--down); }
+  .bond-dual-chg.flat { color: var(--flat); }
 
   .sec-title {
     font-size: 13px;
@@ -2400,6 +2454,33 @@
     margin: -1px 0 5px;
     min-width: 0;
   }
+  /* 미국채 금리 팝업 상단 10년/30년 전환 탭 */
+  .bond-tabs {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .bond-tab-btn {
+    border: none;
+    background: transparent;
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .bond-tab-btn.active { background: var(--navy); color: #FFFFFF; }
+  .bond-tab-btn:active { opacity: 0.8; }
   .idx-thresh {
     flex: 1 1 auto;
     min-width: 0;
@@ -4279,7 +4360,7 @@
         <div class="info-tab-head"><span class="info-tab-name">홈</span><span class="info-tab-desc">미국·국내 지수 · 해외ETF · 경제지표</span></div>
       </div>
       <div class="info-tab info-tab-line">
-        <div class="info-tab-head"><span class="info-tab-name">미국</span><span class="info-tab-desc" id="infoUsDesc">3대 지수 · 6개 지표 차트 · 시총 Top 20</span></div>
+        <div class="info-tab-head"><span class="info-tab-name">미국</span><span class="info-tab-desc" id="infoUsDesc">3대 지수(1일·1개월·1년 차트) · VIX·공포·탐욕 지수·WTI 유가·미국채 10·30년·금($/온스)·원/달러 환율 6개 지표 · 시총 Top 20</span></div>
       </div>
       <div class="info-tab info-tab-line">
         <div class="info-tab-head"><span class="info-tab-name">국내</span><span class="info-tab-desc" id="infoKrDesc">코스피·코스닥 · 수급 · 시총 Top 20</span></div>
@@ -4370,7 +4451,7 @@
   <div class="disclaimer">
     본 앱은 장 마감 수치와 공개된 경제 일정을 쉽게 요약해 제공하는 참고용 정보 앱이며, 특정 종목의 매수·매도를 권유하지 않습니다.<br />
     <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;display:inline-block;margin-top:6px;">개인정보처리방침</a>
-    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.11</div>
+    <div id="infoAppVersion" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);">앱 버전 v1.12</div>
   </div>
 </div>
 
@@ -4410,7 +4491,7 @@
     </div>
     <div class="set-foot">
       <a href="https://play2000m.github.io/Today_market_briefing/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
-      <span>3분증시 v1.11</span>
+      <span>3분증시 v1.12</span>
     </div>
   </div>
 </div>
@@ -6737,12 +6818,43 @@
     card.innerHTML = items || NEWS_CARD_FALLBACK[cardId];
   }
 
+  // hub_us_indicators: 통합형(bond_dual = 미국채 금리 한 칸)과 기존 분리형(미국채 10년·30년) 모두 처리.
+  // 분리형으로 저장돼 있으면 미국채 금리 통합 카드 하나로 합쳐서 그린다.
+  function normalizeUsIndicators(list) {
+    const arr = Array.isArray(list) ? list.filter(x => x && typeof x === "object") : [];
+    if (arr.some(x => x.type === "bond_dual" || Array.isArray(x.items))) return arr;
+    const i10 = arr.findIndex(x => String(x.name || "").trim() === "미국채 10년");
+    const i30 = arr.findIndex(x => String(x.name || "").trim() === "미국채 30년");
+    if (i10 < 0 || i30 < 0) return arr;
+    const compact = (x) => {
+      const chg = String(x.chg || "").trim();
+      const m = chg.match(/\(\s*([+-]?[\d.,]+)\s*%\s*\)/);
+      const dir = String(x.dir || "").trim();
+      if (m) return (dir === "up" ? "▲" : (dir === "down" ? "▼" : "")) + m[1].replace(/,/g, "").replace(/^[+-]/, "") + "%";
+      return chg.replace(/^([▲▼])\s+/, "$1");
+    };
+    const dual = {
+      name: "미국채 금리",
+      type: "bond_dual",
+      items: [
+        { label: "10년", val: arr[i10].val || "", chg: compact(arr[i10]), dir: arr[i10].dir || "", chart: "US10Y" },
+        { label: "30년", val: arr[i30].val || "", chg: compact(arr[i30]), dir: arr[i30].dir || "", chart: "US30Y" }
+      ]
+    };
+    const out = [];
+    arr.forEach((x, i) => {
+      if (i === i10) out.push(dual);
+      else if (i !== i30) out.push(x);
+    });
+    return out;
+  }
+
   function renderUS() {
     const el = document.getElementById("usDynamic");
     const updated = readLS("hub_us_updated", "");
     const headline = readLS("hub_us_headline", {});
     const indices = readLS("hub_us_indices", []);
-    const indicators = readLS("hub_us_indicators", []);
+    const indicators = normalizeUsIndicators(readLS("hub_us_indicators", []));
     const topStocks = readLS("hub_us_top_stocks", []);
     const themes = readLS("hub_us_themes", { up: [], down: [] });
     const issues = readLS("hub_us_issues", []);
@@ -6778,6 +6890,28 @@
 
       <div class="grid-3">
         ${indicators.map(x => {
+          if (x && (x.type === "bond_dual" || Array.isArray(x.items))) {
+            const items = (Array.isArray(x.items) ? x.items : []).slice(0, 2);
+            const keys = items.map(it => String((it && it.chart) || "")).filter(Boolean);
+            const rows = items.map(it => {
+              const chgTxt = String((it && it.chg) || "").trim();
+              const dir = String((it && it.dir) || "").trim() || (chgTxt.indexOf("▲") >= 0 ? "up" : (chgTxt.indexOf("▼") >= 0 ? "down" : "flat"));
+              return `
+            <div class="bond-dual-row">
+              <span class="bond-dual-lbl">${esc(it.label || "")}</span>
+              <span class="bond-dual-val">${esc(it.val || "")}</span>
+              <span class="bond-dual-chg ${esc(dir)}">${esc(chgTxt)}</span>
+            </div>`;
+            }).join("");
+            const firstCode = keys[0] || "US10Y";
+            const dualName = x.name || "미국채 금리";
+            return `
+          <div class="ind-box bond-dual-box"${keys.length > 1 ? ` data-ind-chart="${esc(firstCode)}" data-bond-dual="${esc(keys.join(","))}" role="button" tabindex="0" aria-label="${esc(dualName)} 차트 보기"` : ""}>
+            <div class="ind-name" style="font-size:13px;white-space:nowrap;">${esc(dualName)}</div>
+            <div class="bond-dual-rows">${rows}
+            </div>
+          </div>`;
+          }
           const icid = indChartCode(x.name);
           return `
           <div class="ind-box" style="padding:7px 5px;"${icid ? ` data-ind-chart="${esc(icid)}" role="button" tabindex="0" aria-label="${esc(x.name)} 차트 보기"` : ""}>
@@ -7683,7 +7817,7 @@
   function renderChartPanel(panel) {
     const period = panel.getAttribute("data-period") || "";
     if (panel.hasAttribute("data-ind-panel")) {
-      panel.innerHTML = renderIndPanelInner(panel.getAttribute("data-ind-panel"), period);
+      panel.innerHTML = renderIndPanelInner(panel.getAttribute("data-ind-panel"), period, panel.getAttribute("data-ind-dual") || "");
     } else if (panel.hasAttribute("data-idx-panel")) {
       panel.innerHTML = renderIdxPanelInner(panel.getAttribute("data-idx-panel"), period);
     }
@@ -7711,7 +7845,8 @@
   function indChartCode(name) {
     const map = {
       "VIX": "VIX", "WTI 유가": "WTI", "원/달러 환율": "USDKRW",
-      "미국채 10년": "US10Y", "미국채 30년": "US30Y", "Fear & Greed": "FEARGREED"
+      "미국채 10년": "US10Y", "미국채 30년": "US30Y", "Fear & Greed": "FEARGREED",
+      "금 ($/온스)": "GOLD"
     };
     return map[String(name || "").trim()] || "";
   }
@@ -7844,6 +7979,7 @@
         case "FEARGREED": return String(Math.round(vv));
         case "VIX": return d > 0 ? mchartCommaFixed(vv, d) : String(Math.round(vv));
         case "WTI": return "$" + (d > 0 ? mchartCommaFixed(vv, d) : mchartCommaInt(vv));
+        case "GOLD": return "$" + (d > 0 ? mchartCommaFixed(vv, d) : mchartCommaInt(vv));
         case "US10Y": case "US30Y": return mchartCommaFixed(vv, Math.max(d, 1)) + "%";
         case "USDKRW": return mchartCommaInt(vv);
         default: return mchartFmt(cfg, vv);
@@ -8193,17 +8329,25 @@
     }));
   }
 
-  function renderIndPanelInner(code, period) {
+  function renderIndPanelInner(code, period, dualCsv) {
     const hc = hubChartData();
     const ind = hc && hc.indicators ? hc.indicators[code] : null;
-    const nm = ind && ind.name ? ind.name : code;
+    const dualKeys = String(dualCsv || "").split(",").map(s => s.trim()).filter(Boolean);
+    const isDual = dualKeys.length > 1;
+    const nm = isDual ? "미국채 금리" : (ind && ind.name ? ind.name : code);
     const periods = (ind && Array.isArray(ind.periods) && ind.periods.length) ? ind.periods : ["m1", "y1"];
     const p = periods.indexOf(period) >= 0 ? period : periods[0];
     const labels = { d1: "1일", m1: "1개월", y1: "1년" };
     const tab = (k) => `<button type="button" class="idx-period-btn${p === k ? " active" : ""}" data-idx-period="${k}" aria-pressed="${p === k ? "true" : "false"}">${labels[k] || k}</button>`;
     const thresh = IND_THRESH[code] || "";
-    const desc = IND_DESC[code] || "";
-    const sub = `${thresh ? `<span class="idx-thresh">${esc(thresh)}</span>` : ""}${p !== "d1" ? maToggleHtml() : ""}`;
+    const desc = isDual ? "" : (IND_DESC[code] || "");
+    const bondTabs = isDual ? `<div class="bond-tabs" role="tablist" aria-label="미국채 만기">${dualKeys.map(k => {
+      const act = k === code;
+      const lbl = k === "US10Y" ? "10년" : (k === "US30Y" ? "30년" : ((ind && ind.name) || k));
+      return `<button type="button" class="bond-tab-btn${act ? " active" : ""}" data-bond-tab="${esc(k)}" role="tab" aria-selected="${act ? "true" : "false"}">${esc(lbl)}</button>`;
+    }).join("")}</div>` : "";
+    const maBtn = p !== "d1" ? maToggleHtml() : "";
+    const sub = isDual ? (bondTabs + maBtn) : `${thresh ? `<span class="idx-thresh">${esc(thresh)}</span>` : ""}${maBtn}`;
     return `
       <div class="idx-chart-top">
         <div class="idx-chart-title-wrap">
@@ -8286,6 +8430,8 @@
     const panel = document.createElement("div");
     panel.className = "idx-chart-panel ind-chart-panel";
     panel.setAttribute("data-ind-panel", code);
+    const dual = box.getAttribute("data-bond-dual");
+    if (dual) panel.setAttribute("data-ind-dual", dual);
     panel.setAttribute("data-period", firstPeriod);
     renderChartPanel(panel);
     grid.insertAdjacentElement("afterend", panel);
@@ -9176,6 +9322,15 @@
     if (t.closest("[data-ma-toggle]")) {
       showMALines = !showMALines;
       refreshMaCharts();
+      return;
+    }
+    const btab = t.closest("[data-bond-tab]");
+    if (btab) {
+      const bpanel = btab.closest(".ind-chart-panel");
+      if (bpanel && bpanel.hasAttribute("data-ind-dual")) {
+        bpanel.setAttribute("data-ind-panel", btab.getAttribute("data-bond-tab") || "");
+        renderChartPanel(bpanel);
+      }
       return;
     }
     const pbtn = t.closest(".idx-period-btn");

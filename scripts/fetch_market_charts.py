@@ -12,10 +12,12 @@
       · 국내 종목: Yahoo Finance .KS 일별 종가
         (네이버 국내 일별 차트 종가가 피클 저장값·3분증시 market.json(네이버 시세 피드)과
          12-23 기준 불일치가 있어, 저장값의 현재가·전일가와 20/20 일치하는 Yahoo .KS로 맞춘다.)
-  - 미국 탭 6개 지표: VIX(^VIX) · WTI 유가(CL=F) · 원/달러 환율(KRW=X) · 미국채 10년(^TNX) ·
-    미국채 30년(^TYX) · Fear & Greed(CNN)
+  - 미국 탭 6개 지표(+금): VIX(^VIX) · WTI 유가(CL=F) · 원/달러 환율(KRW=X) · 미국채 10년(^TNX) ·
+    미국채 30년(^TYX) · Fear & Greed(CNN) · 금($/온스)(GC=F)
       · VIX·WTI·원/달러: 1일(5분) · 1개월(22거래일) · 1년(250거래일 + 60·120일선용 370종가)
-      · 미국채 10년·30년·Fear & Greed: 1개월 · 1년 (1일 분봉 없음)
+      · 미국채 10년·30년: 1일(5분, range=1d) · 1개월 · 1년
+      · Fear & Greed: 1개월 · 1년 (1일 분봉 없음)
+      · 금($/온스): 1개월 · 1년 (GC=F는 24시간 거래라 당일 봉까지 실측 사용)
       · 기준일(cutoff) = 지수 세션의 미국 최근 정규장 날짜 — 장중 미완성 당일 봉은 제외한다.
       · 일부 지표 수집이 실패하면 기존 charts.json의 해당 값을 유지(폴백)한다.
 
@@ -51,7 +53,7 @@ NAVER_FOREIGN_ITEM_DAY = "https://api.stock.naver.com/chart/foreign/item/{symbol
 NAVER_KR_TOP = "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page={page}&pageSize=40"
 YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?{query}"
 CNN_FEAR_GREED = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
-INDICATOR_KEYS = ["VIX", "WTI", "USDKRW", "US10Y", "US30Y", "FEARGREED"]
+INDICATOR_KEYS = ["VIX", "WTI", "USDKRW", "US10Y", "US30Y", "FEARGREED", "GOLD"]
 
 # 지수 정의: (코드, 표시 이름, 네이버 market, 시장 구분)
 INDICES = [
@@ -309,7 +311,7 @@ def kr_code_map() -> dict:
     return m
 
 
-# ── 미국 탭 6개 지표 차트 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed) ─────────
+# ── 미국 탭 6개 보조지표(+금) 차트 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed · 금) ─
 def indicator_daily(sym: str, cutoff: str):
     """Yahoo 일별(2년)에서 cutoff 이하 날짜만 → [(iso_date, close), ...] 오름차순."""
     seen = {}
@@ -399,7 +401,7 @@ def cnn_fear_greed(cutoff: str):
 def build_indicator_quote(sym: str, name: str, decimals: int, unit: str, cutoff: str,
                           d1_start: tuple, d1_end: tuple, use_daily_close: bool,
                           shift_hm: int, warnings: list) -> dict:
-    """1일(5분)이 있는 지표(VIX·WTI·원/달러). 1일 분봉만 실패하면 1개월·1년만 남긴다."""
+    """1일(5분)이 있는 지표(VIX·WTI·원/달러·미국채 10년·30년). 1일 분봉만 실패하면 1개월·1년만 남긴다."""
     pairs = indicator_daily(sym, cutoff)
     last_date, last_close = pairs[-1]
     prev_close = pairs[-2][1]
@@ -424,7 +426,7 @@ def build_indicator_quote(sym: str, name: str, decimals: int, unit: str, cutoff:
 
 
 def build_indicator_daily_only(sym: str, name: str, decimals: int, unit: str, cutoff: str) -> dict:
-    """1일 분봉이 없는 지표(미국채 10년·30년)."""
+    """1일 분봉이 없는 지표(1개월·1년만)."""
     pairs = indicator_daily(sym, cutoff)
     last_close = pairs[-1][1]
     prev_close = pairs[-2][1]
@@ -437,6 +439,23 @@ def build_indicator_daily_only(sym: str, name: str, decimals: int, unit: str, cu
         "prev": round_to(prev_close, decimals),
     }
     entry.update(indicator_series_block(pairs, decimals))
+    return entry
+
+
+def build_indicator_gold() -> dict:
+    """금($/온스) — GC=F 실측 1개월·1년. 24시간 거래라 당일 봉까지 최신 그대로 쓴다."""
+    pairs = [(d, c) for d, c in yahoo_day("GC=F") if c and c > 0]
+    if len(pairs) < 30:
+        raise RuntimeError(f"Yahoo 일별 데이터 부족: GC=F {len(pairs)}")
+    entry = {
+        "name": "금 ($/온스)",
+        "decimals": 1,
+        "unit": "$",
+        "periods": ["m1", "y1"],
+        "cur": round_to(pairs[-1][1], 1),
+        "prev": round_to(pairs[-2][1], 1),
+    }
+    entry.update(indicator_series_block(pairs, 1))
     return entry
 
 
@@ -483,7 +502,8 @@ def log_indicator(key: str, e: dict) -> None:
 
 
 def collect_indicators(cutoff: str, old: dict | None = None):
-    """6개 지표를 수집한다. 개별 실패는 기존 charts.json의 해당 값으로 폴백한다."""
+    """미국 탭 보조지표(VIX·WTI·원/달러·미국채 10년·30년·Fear & Greed·금)를 수집한다.
+    개별 실패는 기존 charts.json의 해당 값으로 폴백한다."""
     old = old or {}
     ind: dict = {}
     warnings: list[str] = []
@@ -506,9 +526,10 @@ def collect_indicators(cutoff: str, old: dict | None = None):
     put("VIX", lambda: build_indicator_quote("^VIX", "VIX", 2, "", cutoff, (8, 30), (15, 15), True, 0, warnings))
     put("WTI", lambda: build_indicator_quote("CL=F", "WTI 유가", 2, "$", cutoff, (9, 30), (16, 0), True, 0, warnings))
     put("USDKRW", lambda: build_indicator_quote("KRW=X", "원/달러 환율", 1, "원", cutoff, (9, 0), (15, 30), False, 9, warnings))
-    put("US10Y", lambda: build_indicator_daily_only("^TNX", "미국채 10년", 3, "%", cutoff))
-    put("US30Y", lambda: build_indicator_daily_only("^TYX", "미국채 30년", 3, "%", cutoff))
+    put("US10Y", lambda: build_indicator_quote("^TNX", "미국채 10년", 3, "%", cutoff, (0, 0), (23, 59), True, 0, warnings))
+    put("US30Y", lambda: build_indicator_quote("^TYX", "미국채 30년", 3, "%", cutoff, (0, 0), (23, 59), True, 0, warnings))
     put("FEARGREED", lambda: build_indicator_feargreed(cutoff))
+    put("GOLD", lambda: build_indicator_gold())
 
     # 어떤 이유로든 빠진 키는 기존 값으로라도 채워 통째로 비지 않게 한다
     for key in INDICATOR_KEYS:
@@ -679,7 +700,7 @@ def main() -> int:
     for m, d_ in (old.get("session") or {}).items():
         charts["session"].setdefault(m, d_)
 
-    # 4) 미국 탭 6개 지표 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed)
+    # 4) 미국 탭 6개 보조지표 + 금 (VIX · WTI · 원/달러 · 미국채 10년·30년 · Fear & Greed · 금)
     #    기준일 = 지수 세션의 미국 최근 정규장 날짜(장중 미완성 당일 봉 제외)
     cutoff = str(charts["session"].get("us") or "").strip() or fallback_us_cutoff(now)
     log(f"지표 기준일(cutoff) = {cutoff}")
@@ -697,7 +718,7 @@ def main() -> int:
 
     idx_ok = len(charts["indices"])
     log("──── 요약 ────")
-    log(f"지수 {idx_ok}/5 · 미국 {us_ok}/20 · 국내 {kr_ok}/20 · 지표 {ind_fresh}/6 (기준일 {cutoff})")
+    log(f"지수 {idx_ok}/5 · 미국 {us_ok}/20 · 국내 {kr_ok}/20 · 지표 {ind_fresh}/{len(INDICATOR_KEYS)} (기준일 {cutoff})")
     for code in charts["indices"]:
         ix = charts["indices"][code]
         log(f"  {code}: d1 {len(ix['d1']['c'])}pt ({ix['d1']['date']} {ix['d1']['t'][0]}~{ix['d1']['t'][-1]}) · m1 {len(ix['m1']['c'])} ({ix['m1']['d'][0]}~{ix['m1']['d'][-1]}) · y1 {len(ix['y1']['c'])}c/{len(ix['y1']['d'])}d ({ix['y1']['d'][0]}~{ix['y1']['d'][-1]})")
@@ -713,7 +734,7 @@ def main() -> int:
         for e in errors:
             log("  - " + e)
         return 1
-    if us_ok != 20 or kr_ok != 20 or idx_ok != 5 or ind_fresh != 6:
+    if us_ok != 20 or kr_ok != 20 or idx_ok != 5 or ind_fresh != len(INDICATOR_KEYS):
         return 1
     return 0
 
