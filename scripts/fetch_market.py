@@ -92,6 +92,15 @@ FG_RATING_KO = {
     "extreme greed": "극단탐욕",
 }
 
+
+def vix_rating_ko(v: float) -> str:
+    """VIX 한글 등급 (2027-01-01 확정: 20 미만 안정 · 20~30 미만 주의 · 30 이상 공포)."""
+    if v < 20:
+        return "안정"
+    if v < 30:
+        return "주의"
+    return "공포"
+
 US_INDEX_NAMES = [(".INX", "S&P 500"), (".IXIC", "나스닥 종합"), (".DJI", "다우존스")]
 
 # 미국 시가총액 상위 후보 풀 (Yahoo 심볼, 한국어 표시 이름).
@@ -339,7 +348,7 @@ def build_us_indicators(old_items=None):
         if close is None or change is None:
             raise RuntimeError("VIX 응답 비어 있음")
         result["VIX"] = _indicator(
-            "VIX", f"{close:,.2f}", f"{close - change:,.2f}",
+            "VIX", f"{close:,.2f}({vix_rating_ko(close)})", f"{close - change:,.2f}",
             chg_text(change, ratio, 2), sign_dir(change))
     except Exception as err:  # noqa: BLE001
         log(f"VIX 수집 실패 → 기존 값 유지: {err}")
