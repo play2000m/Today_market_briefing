@@ -708,68 +708,70 @@
     white-space: nowrap;
     letter-spacing: -0.02em;
   }
-  /* 미국채 금리 통합 카드(10년·30년 두 줄 — 옆 칸 큰숫자·등락률 줄 상·하단 기준선에 일치) */
+  /* 미국채 금리 통합 카드(10년·30년 두 줄 — 옆 칸 큰숫자·등락률 줄 상·하단 기준선에 일치)
+     두 줄이 하나의 CSS Grid(공유 열: 라벨 / 금리 / 등락률)를 쓰므로 라벨·숫자·등락률의 열과 우측 끝·베이스라인이 정확히 맞는다. */
   .ind-box.bond-dual-box {
-    padding: 7px 3px;
+    padding: 7px 2px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
   .bond-dual-rows {
     flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     justify-content: space-between;
+    align-items: baseline;
+    column-gap: 1px;
+    line-height: 1.3;
+    /* 10년 줄 = 옆 칸 .ind-val 줄 높이(1.45 × clamp(15px,4.2vw,18.5px)) 안에, 30년 줄 = 옆 칸 .ind-chg 줄 높이(1.45 × clamp(9.5px,2.5vw,11px)) 안에 세로 가운데 */
+    padding-top: calc((clamp(21.75px, 6.09vw, 26.83px) - clamp(14.69px, 4.615vw, 20.8px)) / 2);
+    padding-bottom: 0;
     margin-top: 0;
     min-width: 0;
     min-height: 0;
+    font-variant-numeric: tabular-nums;
   }
-  .bond-dual-row {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .bond-dual-rows > * {
     min-width: 0;
     white-space: nowrap;
   }
-  /* 10년 줄 높이 = 옆 칸 .ind-val 줄 높이(1.45 × clamp(15px,4.2vw,18.5px)), 30년 줄 높이 = 옆 칸 .ind-chg 줄 높이(1.45 × clamp(9.5px,2.5vw,11px)) */
-  .bond-dual-row:first-child { height: clamp(21.75px, 6.09vw, 26.83px); }
-  .bond-dual-row:last-child { height: clamp(13.775px, 3.625vw, 15.95px); }
-  .bond-dual-line {
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 2px;
-    min-width: 0;
-    white-space: nowrap;
-    line-height: 1.3;
+  /* 30년 줄은 옆 칸 .ind-chg 줄 높이(13.775~15.95px)보다 큰 금리 숫자 줄상자(14.69~20.8px)를 포함하므로,
+     줄상자 절반만큼 내려 옆 칸 등락률 줄 중심에 맞춘다(10년 줄은 padding-top으로 이미 중심 일치) */
+  .bond-dual-rows > :nth-child(n+5) {
+    position: relative;
+    top: calc((clamp(14.69px, 4.615vw, 20.8px) - clamp(13.775px, 3.625vw, 15.95px)) / 2);
   }
   .bond-dual-sep {
-    flex: 0 0 auto;
+    grid-column: 1 / -1;
+    align-self: center;
+    position: relative;
+    top: calc((clamp(21.75px, 6.09vw, 26.83px) - clamp(13.775px, 3.625vw, 15.95px) - clamp(13.775px, 3.625vw, 15.95px) + clamp(14.69px, 4.615vw, 20.8px)) / 4);
     height: 1px;
     margin: 0 2px;
     background: var(--line);
   }
   .bond-dual-lbl {
-    flex: 0 0 auto;
+    text-align: left;
     font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
-    font-size: clamp(9px, 2.7vw, 12px);
+    font-size: clamp(8.4px, 2.7vw, 12px);
     font-weight: 800;
     color: var(--muted);
     letter-spacing: -0.02em;
   }
   .bond-dual-val {
-    flex: 0 0 auto;
+    text-align: right;
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(12.2px, 3.55vw, 16px);
+    font-size: clamp(11.3px, 3.55vw, 16px);
     font-weight: 800;
     color: var(--ink);
     letter-spacing: -0.02em;
   }
   .bond-dual-chg {
-    flex: 0 0 auto;
+    text-align: right;
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-size: clamp(9.4px, 2.7vw, 12px);
+    font-size: clamp(8.6px, 2.7vw, 12px);
     font-weight: 800;
     letter-spacing: -0.02em;
   }
@@ -2400,7 +2402,7 @@
     min-width: 0;
     display: flex;
     align-items: baseline;
-    gap: 5px;
+    gap: 4px;
     overflow: hidden;
   }
   .idx-chart-name {
@@ -2414,10 +2416,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* 지표 차트 제목(이름+괄호 설명): 우측 기간 탭과 겹치지 않게 한 줄 유지, 좁은 화면에선 이름은 줄이지 않고 설명 글자만 살짝 줄여 줄바꿈 없이 한 줄에 들어간다 */
+  .idx-chart-title-wrap .idx-chart-name {
+    flex: 0 0 auto;
+    font-size: clamp(12px, 3.45vw, 13px);
+  }
   .idx-chart-desc {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: 11px;
+    font-size: clamp(9.5px, 2.9vw, 11px);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #64748B;
@@ -2426,6 +2433,7 @@
     text-overflow: ellipsis;
     line-height: 1.2;
   }
+  html[data-theme="dark"] .idx-chart-desc { color: var(--muted); }
   .idx-period-tabs {
     flex: 0 0 auto;
     display: inline-flex;
@@ -2467,6 +2475,13 @@
     line-height: 1;
   }
   .idx-close-btn:active { background: var(--line); }
+  /* 320px대 초소형 화면: 기간 탭을 살짝 조이고 제목(이름+괄호 설명)이 한 줄에 다 들어가게 한다(360px 이상은 기존 그대로) */
+  @media (max-width: 359px) {
+    .idx-chart-top { gap: 4px; }
+    .idx-period-tabs { gap: 1px; padding: 1px; }
+    .idx-period-btn { padding-left: 5px; padding-right: 5px; }
+    .idx-close-btn { min-width: 26px; padding-left: 3px; padding-right: 3px; }
+  }
   /* 차트 헤더 아래 보조 줄: VIX·공포탐욕 기준 한 줄 설명 + 이평선 ON/OFF 토글(1개월·1년 공통) */
   .idx-chart-sub {
     display: flex;
@@ -6961,18 +6976,14 @@
           if (x && (x.type === "bond_dual" || Array.isArray(x.items))) {
             const items = (Array.isArray(x.items) ? x.items : []).slice(0, 2);
             const keys = items.map(it => String((it && it.chart) || "")).filter(Boolean);
-            const rows = items.map(it => {
+            const rows = items.map((it, idx) => {
               const chgTxt = String((it && it.chg) || "").trim();
               const dir = String((it && it.dir) || "").trim() || (chgTxt.indexOf("▲") >= 0 ? "up" : (chgTxt.indexOf("▼") >= 0 ? "down" : "flat"));
-              return `
-            <div class="bond-dual-row">
-              <span class="bond-dual-line">
-                <span class="bond-dual-lbl">${esc(it.label || "")}</span>
-                <span class="bond-dual-val">${esc(it.val || "")}</span>
-                <span class="bond-dual-chg ${esc(dir)}">${esc(chgTxt)}</span>
-              </span>
-            </div>`;
-            }).join('<div class="bond-dual-sep" aria-hidden="true"></div>');
+              return `${idx > 0 ? '<div class="bond-dual-sep" aria-hidden="true"></div>' : ""}
+            <span class="bond-dual-lbl">${esc(it.label || "")}</span>
+            <span class="bond-dual-val">${esc(it.val || "")}</span>
+            <span class="bond-dual-chg ${esc(dir)}">${esc(chgTxt)}</span>`;
+            }).join("");
             const firstCode = keys[0] || "US10Y";
             const dualName = x.name || "미국채 금리";
             return `
@@ -7450,6 +7461,12 @@
     const x = Number(v);
     return (x > 0 ? "+" : x < 0 ? "-" : "") + Math.abs(x).toFixed(2) + "%";
   }
+  // 소수점 1자리 등락률(VIX 차트 전용)
+  function fmtPct1(v) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    const x = Number(v);
+    return (x > 0 ? "+" : x < 0 ? "-" : "") + Math.abs(x).toFixed(1) + "%";
+  }
   // 중심값 ± 오차폭을 정수 % 범위로 표기(총 3%p 폭 유지): +0%~+3% / -2%~+1% / -4%~-1%
   function fmtChgRange(center, err) {
     if (center === null || center === undefined || err === null || err === undefined
@@ -7878,8 +7895,8 @@
   };
   // 지표 차트 제목 오른쪽 한 줄 설명(작은 회색 글씨)
   const IND_DESC = {
-    VIX: "공포지수",
-    FEARGREED: "투자심리",
+    VIX: "공포지수(30일 예상 변동성)",
+    FEARGREED: "(CNN 7지표 심리)",
     WTI: "국제유가",
     US10Y: "대표 장기금리",
     US30Y: "초장기 금리",
@@ -8149,10 +8166,18 @@
     const areaPts = `${padL},${plotBot.toFixed(1)} ${pricePts} ${plotRight.toFixed(1)},${plotBot.toFixed(1)}`;
 
     let prevLine = "";
+    let prevLabelSvg = "";
+    let prevBox = null;
     if (hasPrev) {
-      const py = toY(prevClose).toFixed(1);
-      prevLine = `<line x1="${padL}" y1="${py}" x2="${plotRight.toFixed(1)}" y2="${py}" stroke="#9AA5B5" stroke-width="1" stroke-dasharray="3 3"/>` +
-        `<text x="${(padL + 1.5).toFixed(1)}" y="${(Number(py) - 2.4).toFixed(1)}" text-anchor="start" font-size="7" font-weight="700" fill="#8A94A6" stroke="#FFFFFF" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">${esc("전일 " + mchartFmt(cfg, prevClose))}</text>`;
+      const pyNum = toY(prevClose), py = pyNum.toFixed(1);
+      const prevTxt = "전일 " + mchartFmt(cfg, prevClose);
+      const prevFs = 7, prevX = padL + 1.5, prevBaseY = pyNum - 2.4;
+      const prevW = etfTextW(prevTxt, prevFs);
+      prevBox = { x0: prevX, x1: prevX + prevW, y0: prevBaseY - prevFs * 0.95, y1: prevBaseY + prevFs * 0.35 };
+      prevLine = `<line x1="${padL}" y1="${py}" x2="${plotRight.toFixed(1)}" y2="${py}" stroke="#9AA5B5" stroke-width="1" stroke-dasharray="3 3"/>`;
+      // 전일 라벨은 흰 배경 위에 올려 차트 선·영역과 겹쳐도 읽히게 하고, 아래 라벨들이 겹치지 않게 prevBox로 회피한다
+      prevLabelSvg = `<rect class="etf-label-bg" data-label-bg="prev" x="${(prevBox.x0 - 2.2).toFixed(1)}" y="${(prevBox.y0 - 1.2).toFixed(1)}" width="${(prevW + 4.4).toFixed(1)}" height="${(prevBox.y1 - prevBox.y0 + 2.6).toFixed(1)}" rx="2.6" fill="#FFFFFF" fill-opacity="0.95"/>` +
+        `<text class="etf-prev-label" x="${prevX.toFixed(1)}" y="${prevBaseY.toFixed(1)}" text-anchor="start" font-size="${prevFs}" font-weight="700" fill="#8A94A6" stroke="#FFFFFF" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">${esc(prevTxt)}</text>`;
     }
 
     // 이동평균선 + 우측 끝 라벨
@@ -8206,7 +8231,28 @@
       else if (mx + lw / 2 > plotRight) { anchor = "end"; tx = Math.min(plotRight, mx + lw / 2); }
       else { anchor = "middle"; tx = mx; }
       tx = Math.max(padL, Math.min(plotRight, tx));
-      const ty = above ? my - 10.5 : my + 16.5;
+      let ty = above ? my - 10.5 : my + 16.5;
+      // 라벨 대략 영역: 전일 라벨과 겹치면 아래로 내려 수직 분리하고, 자리가 없으면 오른쪽으로 밀어 수평 분리한다
+      const lbox = (x, anc, y) => {
+        const bw = etfTextW(label, fs);
+        const bx0 = anc === "start" ? x : (anc === "end" ? x - bw : x - bw / 2);
+        return { x0: bx0, x1: bx0 + bw, y0: y - fs * 0.95, y1: y + fs * 0.35 };
+      };
+      let box = lbox(tx, anchor, ty);
+      if (prevBox && box.x0 < prevBox.x1 + 1 && box.x1 > prevBox.x0 - 1 && box.y0 < prevBox.y1 + 0.8 && box.y1 > prevBox.y0 - 0.8) {
+        const downTy = prevBox.y1 + 1.2 + fs * 0.95;
+        if (ty >= prevBox.y1 && downTy + fs * 0.35 <= plotBot - 1) {
+          ty = downTy;
+        } else {
+          const shiftX = prevBox.x1 + 3;
+          if (shiftX + lw <= plotRight) { anchor = "start"; tx = shiftX; }
+          else if (ty < prevBox.y0) { ty = prevBox.y0 - 1.2 - fs * 0.35; }
+        }
+        box = lbox(tx, anchor, ty);
+      }
+      const hlBgSvg = kind === "lo"
+        ? `<rect class="etf-label-bg" data-label-bg="${kind}" x="${(box.x0 - 2.2).toFixed(1)}" y="${(box.y0 - 1.2).toFixed(1)}" width="${(box.x1 - box.x0 + 4.4).toFixed(1)}" height="${(box.y1 - box.y0 + 2.6).toFixed(1)}" rx="2.6" fill="#FFFFFF" fill-opacity="0.95"/>`
+        : "";
       const headLen = 2.6, headHalf = 1.9;
       const tipY = above ? my - 3.6 : my + 3.6;
       const baseY = above ? tipY - headLen : tipY + headLen;
@@ -8216,6 +8262,7 @@
           <circle class="etf-hl-dot" data-hl="${kind}" cx="${mxs}" cy="${my.toFixed(1)}" r="2.6" fill="${c}" stroke="#FFFFFF" stroke-width="1"/>
           <line class="etf-hl-arrow" data-hl="${kind}" x1="${mxs}" y1="${baseY.toFixed(1)}" x2="${mxs}" y2="${shaftEndY.toFixed(1)}" stroke="${c}" stroke-width="1.1" stroke-linecap="round"/>
           <polygon class="etf-hl-head" data-hl="${kind}" points="${mxs},${tipY.toFixed(1)} ${(mx - headHalf).toFixed(1)},${baseY.toFixed(1)} ${(mx + headHalf).toFixed(1)},${baseY.toFixed(1)}" fill="${c}"/>
+          ${hlBgSvg}
           <text class="etf-hl-label" data-hl="${kind}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="${fs}" font-weight="800" fill="${c}" stroke="#FFFFFF" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${esc(label)}</text>`;
     };
     const hiMarker = hlMarker("hi", hiIdx, hi, MCHART_HI_COLOR);
@@ -8253,6 +8300,12 @@
     const curTy = curTyNum.toFixed(1);
     const endLabelClash = endLabels.some(it => Math.abs((it.y + 2.6) - curTyNum) < 11.5);
     const curTx = (endLabelClash ? Math.max(padL + 20, lastXNum - 4.0) : (W - 2)).toFixed(1);
+    const curBgSvg = (() => {
+      const cw = etfTextW(curLabel, 8.5);
+      const cx0 = Number(curTx) - cw;
+      const cy0 = curTyNum - 8.5 * 0.95, cy1 = curTyNum + 8.5 * 0.35;
+      return `<rect class="etf-label-bg" data-label-bg="cur" x="${(cx0 - 2.2).toFixed(1)}" y="${(cy0 - 1.2).toFixed(1)}" width="${(cw + 4.4).toFixed(1)}" height="${(cy1 - cy0 + 2.6).toFixed(1)}" rx="2.6" fill="#FFFFFF" fill-opacity="0.95"/>`;
+    })();
     const curTipY = placeAbove ? lastYNum - 3.6 : lastYNum + 3.6;
     const curHeadBaseY = placeAbove ? curTipY - 2.6 : curTipY + 2.6;
     const curShaftEndY = placeAbove ? Math.min(curHeadBaseY - 2.0, curTyNum + 2.5) : Math.max(curHeadBaseY + 2.0, curTyNum - 7.5);
@@ -8260,6 +8313,7 @@
           <circle class="etf-cur-dot" cx="${lastX}" cy="${lastY}" r="2.6" fill="${color}" stroke="#FFFFFF" stroke-width="1"/>
           <line class="etf-cur-arrow" x1="${lastX}" y1="${curHeadBaseY.toFixed(1)}" x2="${lastX}" y2="${curShaftEndY.toFixed(1)}" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>
           <polygon class="etf-cur-head" points="${lastX},${curTipY.toFixed(1)} ${(lastXNum - 1.9).toFixed(1)},${curHeadBaseY.toFixed(1)} ${(lastXNum + 1.9).toFixed(1)},${curHeadBaseY.toFixed(1)}" fill="${color}"/>
+          ${curBgSvg}
           <text class="etf-cur-label" x="${curTx}" y="${curTy}" text-anchor="end" font-size="8.5" font-weight="800" fill="${color}" stroke="#FFFFFF" stroke-width="2.0" paint-order="stroke" stroke-linejoin="round">${esc(curLabel)}</text>`;
 
     // 아래쪽 눈금: 1일은 시간 3개, 1개월·1년은 월 경계
@@ -8329,7 +8383,7 @@
       <div class="etf-chart-box mchart-box">
         <div class="etf-chart-head">
           <span class="etf-chart-title">${esc(title)}</span>
-          <span class="etf-chart-ret ${retCls}"><span class="pre">${esc(retLabel)}</span>${esc(fmtPct(ret))}</span>
+          <span class="etf-chart-ret ${retCls}"><span class="pre">${esc(retLabel)}</span>${esc(cfg.pctDec === 1 ? fmtPct1(ret) : fmtPct(ret))}</span>
         </div>
         <div class="etf-chart-hl">현재 <b>${esc(mchartFmt(cfg, last))}</b> · 최고 <b>${esc(mchartFmt(cfg, hi))}</b> · 최저 <b>${esc(mchartFmt(cfg, lo))}</b></div>
         <svg class="etf-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
@@ -8341,6 +8395,7 @@
           <polyline class="etf-chart-price" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pricePts}"/>
           ${maPolys.join("")}
           ${hiMarker}${loMarker}${curMarker}
+          ${prevLabelSvg}
           ${endLabelsSvg}
           ${xlabelSvg.join("")}
         </svg>
@@ -8381,7 +8436,9 @@
     if (!ind) return '<div class="mchart-note">차트 데이터를 불러오지 못했습니다.</div>';
     const periods = Array.isArray(ind.periods) && ind.periods.length ? ind.periods : ["m1", "y1"];
     const p = periods.indexOf(period) >= 0 ? period : periods[0];
-    const base = { kind: "indicator", code: code, dec: ind.decimals, unit: ind.unit || "" };
+    // VIX는 차트 안 숫자를 모두 소수점 1자리로 통일(카드 숫자 17.69(안정)는 그대로)
+    const isVix = code === "VIX";
+    const base = { kind: "indicator", code: code, dec: isVix ? 1 : ind.decimals, unit: ind.unit || "", pctDec: isVix ? 1 : 2 };
     if (p === "d1") {
       return buildMChart(Object.assign({}, base, {
         mode: "d1", closes: ind.d1 && ind.d1.c, times: ind.d1 && ind.d1.t, date: ind.d1 && ind.d1.date, prevClose: ind.prev
